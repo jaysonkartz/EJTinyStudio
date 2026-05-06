@@ -92,45 +92,7 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
     [category.products]
   );
 
-  const sendWhatsAppOffer = async ({
-    phone,
-    customerName,
-    productName,
-    price,
-  }: {
-    phone?: string | null;
-    customerName: string;
-    productName: string;
-    price: number;
-  }) => {
-    if (!phone) {
-      throw new Error(`No phone number for ${customerName}`);
-    }
   
-    const res = await fetch("/api/send-whatsapp", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        phone,
-        message: `Hi ${customerName}, we have a special price offer for you.
-  
-  Product: ${productName}
-  Offer Price: $${price.toFixed(2)}
-  
-  Reply us if you would like to order. Thank you.`,
-      }),
-    });
-  
-    const data = await res.json();
-  
-    if (!res.ok) {
-      throw new Error(data?.error || "Failed to send WhatsApp");
-    }
-  
-    return data;
-  };
   const openWhatsAppChat = ({
     phone,
     customerName,
