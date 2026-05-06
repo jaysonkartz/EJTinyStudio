@@ -1638,13 +1638,7 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                             return;
                                           }
                                           try {
-                                            // await sendWhatsAppOffer({
-                                            //   phone: customer.customer_phone,
-                                            //   customerName: customer.customer_name || "Customer",
-                                            //   productName: product.Product,
-                                            //   price: currentOfferPrice,
-                                            // });
-                                            // ADD HERE
+
                                              openWhatsAppChat({
                                               phone: customer.customer_phone,
                                               customerName: customer.customer_name || "Customer",
