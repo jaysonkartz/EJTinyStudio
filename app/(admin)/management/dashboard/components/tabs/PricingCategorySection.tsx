@@ -1,6 +1,6 @@
 "use client";
 
-import React, { memo, useMemo, useState } from "react";
+import React, { memo, useMemo, useState, useEffect } from "react";
 import toast from "react-hot-toast";
 import { supabase } from "@/app/lib/supabaseClient";
 import type { Category } from "../../types";
@@ -91,6 +91,62 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
     () => [...category.products].sort((a, b) => a.Product.localeCompare(b.Product)),
     [category.products]
   );
+
+  const sendWhatsAppOffer = async ({
+    phone,
+    customerName,
+    productName,
+    price,
+  }: {
+    phone?: string | null;
+    customerName: string;
+    productName: string;
+    price: number;
+  }) => {
+    if (!phone) {
+      throw new Error(`No phone number for ${customerName}`);
+    }
+  
+    const res = await fetch("/api/send-whatsapp", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        phone,
+        message: `Hi ${customerName}, we have a special price offer for you.
+  
+  Product: ${productName}
+  Offer Price: $${price.toFixed(2)}
+  
+  Reply us if you would like to order. Thank you.`,
+      }),
+    });
+  
+    const data = await res.json();
+  
+    if (!res.ok) {
+      throw new Error(data?.error || "Failed to send WhatsApp");
+    }
+  
+    return data;
+  };
+  
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+  
+      if (!target.closest(".customer-dropdown-container")) {
+        setIsCustomerDropdownOpen({});
+      }
+    };
+  
+    document.addEventListener("mousedown", handleClickOutside);
+  
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [setIsCustomerDropdownOpen]);
 
   return (
     <div className="bg-white rounded-lg shadow p-4 mb-4">
@@ -942,18 +998,46 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                           }
 
                                           try {
-                                            const offers = selectedCustomerIds.map(
-                                              (customerId) => ({
-                                                customer_id: customerId,
-                                                product_id: product.id,
-                                                offered_price: price,
-                                                previous_price: product.price,
-                                                created_at: new Date().toISOString(),
-                                              })
-                                            );
-
+                                            const offers = selectedCustomerIds.map((customerId) => ({
+                                              customer_id: customerId,
+                                              product_id: product.id,
+                                              offered_price: price,
+                                              previous_price: product.price,
+                                              created_at: new Date().toISOString(),
+                                            }));
+                                            
+                                            // ✅ ADD THIS LINE (YOU MISSED THIS)
                                             await insertPriceOffersWithFallback(offers);
+                                            
+                                            let sentCount = 0;
+                                            let failedCount = 0;
+                                            
+                                            for (const customerId of selectedCustomerIds) {
+                                              const customer = allCustomers.find((c) => String(c.id) === customerId);
+                                            
+                                              if (!customer?.phone) {
+                                                failedCount++;
+                                                continue;
+                                              }
+                                            
+                                              try {
+                                                await sendWhatsAppOffer({
+                                                  phone: customer.phone,
+                                                  customerName: customer.name || "Customer",
+                                                  productName: product.Product,
+                                                  price,
+                                                });
+                                                console.log("Sending to phone:", customer.phone);
+                                                sentCount++;
+                                              } catch (sendError) {
+                                                console.error("Failed to send WhatsApp:", sendError);
+                                                failedCount++;
+                                              }
+                                            }
+                                            
                                             await fetchCategories();
+
+                                            
 
                                             setSelectedCustomersForOffer((prev) => ({
                                               ...prev,
@@ -965,7 +1049,7 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                               return newState;
                                             });
                                             toast.success(
-                                              `Offer sent successfully to ${selectedCustomerIds.length} customer${selectedCustomerIds.length !== 1 ? "s" : ""} for $${price.toFixed(2)}`
+                                              `Offer saved. WhatsApp sent to ${sentCount} customer(s). Failed: ${failedCount}.`
                                             );
                                           } catch (err) {
                                             console.error(
@@ -1561,18 +1645,16 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                             return;
                                           }
                                           try {
-                                            await insertPriceOffersWithFallback([
-                                              {
-                                                customer_id: resolvedCustomerId,
-                                                product_id: product.id,
-                                                offered_price: currentOfferPrice,
-                                                previous_price:
-                                                  customer.last_purchased_price ?? product.price,
-                                                created_at: new Date().toISOString(),
-                                              },
-                                            ]);
+                                            await sendWhatsAppOffer({
+                                              phone: customer.customer_phone,
+                                              customerName: customer.customer_name || "Customer",
+                                              productName: product.Product,
+                                              price: currentOfferPrice,
+                                            });
+                                            // ADD HERE
+                                            console.log("Send message to:", customer.customer_phone);
+                                            
                                             await fetchCategories();
-
                                             setOfferPrices((prev) => {
                                               const newState = { ...prev };
                                               delete newState[key];
