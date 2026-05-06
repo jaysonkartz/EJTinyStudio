@@ -1683,7 +1683,7 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                             //   price: currentOfferPrice,
                                             // });
                                             // ADD HERE
-                                            await  openWhatsAppChat({
+                                             openWhatsAppChat({
                                               phone: customer.customer_phone,
                                               customerName: customer.customer_name || "Customer",
                                               productName: product.Product,
