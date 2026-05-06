@@ -131,6 +131,42 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
   
     return data;
   };
+  const openWhatsAppChat = ({
+    phone,
+    customerName,
+    productName,
+    price,
+  }: {
+    phone?: string | null;
+    customerName: string;
+    productName: string;
+    price: number;
+  }) => {
+    if (!phone) {
+      toast.error(`No phone number for ${customerName}`);
+      return false;
+    }
+  
+    const cleanPhone = String(phone).replace(/\D/g, "");
+    const finalPhone = cleanPhone.startsWith("65")
+      ? cleanPhone
+      : `65${cleanPhone}`;
+  
+    const message = `Hi ${customerName},
+  
+  Special price for you:
+  
+  ${productName}
+  Offer Price: $${price.toFixed(2)}
+  
+  Reply to order. Thank you.`;
+  
+    const whatsappUrl = `https://wa.me/${finalPhone}?text=${encodeURIComponent(message)}`;
+  
+    window.open(whatsappUrl, "_blank");
+  
+    return true;
+  };
   
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -1006,10 +1042,9 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                               created_at: new Date().toISOString(),
                                             }));
                                             
-                                            // ✅ ADD THIS LINE (YOU MISSED THIS)
                                             await insertPriceOffersWithFallback(offers);
-                                            
-                                            let sentCount = 0;
+
+                                            let openedCount = 0;
                                             let failedCount = 0;
                                             
                                             for (const customerId of selectedCustomerIds) {
@@ -1020,36 +1055,32 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                                 continue;
                                               }
                                             
-                                              try {
-                                                await sendWhatsAppOffer({
-                                                  phone: customer.phone,
-                                                  customerName: customer.name || "Customer",
-                                                  productName: product.Product,
-                                                  price,
-                                                });
-                                                console.log("Sending to phone:", customer.phone);
-                                                sentCount++;
-                                              } catch (sendError) {
-                                                console.error("Failed to send WhatsApp:", sendError);
-                                                failedCount++;
-                                              }
+                                              const opened = openWhatsAppChat({
+                                                phone: customer.phone,
+                                                customerName: customer.name || "Customer",
+                                                productName: product.Product,
+                                                price,
+                                              });
+                                            
+                                              if (opened) openedCount++;
+                                              else failedCount++;
                                             }
                                             
                                             await fetchCategories();
-
                                             
-
                                             setSelectedCustomersForOffer((prev) => ({
                                               ...prev,
                                               [product.id]: [],
                                             }));
+                                            
                                             setCustomPriceForSelectedCustomer((prev) => {
                                               const newState = { ...prev };
                                               delete newState[key];
                                               return newState;
                                             });
+                                            
                                             toast.success(
-                                              `Offer saved. WhatsApp sent to ${sentCount} customer(s). Failed: ${failedCount}.`
+                                              `Offer saved. WhatsApp opened for ${openedCount} customer(s). Failed: ${failedCount}.`
                                             );
                                           } catch (err) {
                                             console.error(
@@ -1652,7 +1683,12 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                               price: currentOfferPrice,
                                             });
                                             // ADD HERE
-                                            console.log("Send message to:", customer.customer_phone);
+                                            openWhatsAppChat({
+                                              phone: customer.customer_phone,
+                                              customerName: customer.customer_name || "Customer",
+                                              productName: product.Product,
+                                              price: currentOfferPrice,
+                                            });
                                             
                                             await fetchCategories();
                                             setOfferPrices((prev) => {
