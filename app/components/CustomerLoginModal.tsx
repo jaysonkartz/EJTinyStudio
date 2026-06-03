@@ -626,6 +626,26 @@ export default function CustomerLoginModal({
               {isRegistering && (
                 <>
                   <div>
+                    {/* NAME */}
+<div>
+  <label className="mb-2 block text-sm font-medium text-gray-700">
+    Full Name
+  </label>
+
+  <input
+    required
+    type="text"
+    value={formData.name}
+    onChange={(e) =>
+      setFormData((prev) => ({
+        ...prev,
+        name: e.target.value,
+      }))
+    }
+    placeholder="Enter your full name"
+    className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-blue-500"
+  />
+</div>
                     <div>
                       <label
                         className="block text-sm font-medium text-gray-700 mb-2"
@@ -708,22 +728,7 @@ export default function CustomerLoginModal({
                     </div>
                   </div>
 
-                  <div>
-                    <label
-                      className="block text-sm font-medium text-gray-700 mb-2"
-                      htmlFor="unit_number"
-                    >
-                      Unit Number (Optional)
-                    </label>
-                    <input
-                      className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      id="unit_number"
-                      placeholder="Enter unit number (e.g., 01-123)"
-                      type="text"
-                      value={unitNumber}
-                      onChange={(e) => setUnitNumber(e.target.value)}
-                    />
-                  </div>
+
                   <div>
                     <label
                       className="block text-sm font-medium text-gray-700 mb-2"
@@ -742,19 +747,7 @@ export default function CustomerLoginModal({
                   </div>
 
                   <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <label className="block text-sm font-medium text-gray-700" htmlFor="address">
-                        Address
-                      </label>
-                      <button
-                        className="px-3 py-1.5 text-xs bg-green-600 text-white rounded-md hover:bg-green-700 disabled:bg-green-400"
-                        disabled={isGettingLocation}
-                        type="button"
-                        onClick={getCurrentLocation}
-                      >
-                        {isGettingLocation ? "Getting..." : "Use My Location"}
-                      </button>
-                    </div>
+
                     <div>
                       <div className="flex items-center justify-between mb-2">
                         <label
@@ -773,47 +766,7 @@ export default function CustomerLoginModal({
                         </button>
                       </div>
 
-                      <textarea
-                        required
-                        className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        id="address"
-                        placeholder="Enter your address"
-                        rows={3}
-                        value={(() => {
-                          // Combine address with unit number for display
-                          let displayAddress = formData.address;
-                          if (unitNumber && unitNumber.trim() && displayAddress) {
-                            // Check if unit number is already in address
-                            if (!displayAddress.includes(unitNumber.trim())) {
-                              if (displayAddress.includes("Singapore")) {
-                                displayAddress = displayAddress.replace(
-                                  "Singapore",
-                                  `#${unitNumber.trim()}, Singapore`
-                                );
-                              } else {
-                                displayAddress = `${displayAddress}, #${unitNumber.trim()}`;
-                              }
-                            }
-                          }
-                          return displayAddress;
-                        })()}
-                        onChange={(e) => {
-                          // Extract base address (remove unit number if user edits)
-                          let baseAddress = e.target.value;
-                          if (unitNumber && unitNumber.trim()) {
-                            baseAddress = baseAddress
-                              .replace(`#${unitNumber.trim()}, `, "")
-                              .replace(`, #${unitNumber.trim()}`, "")
-                              .trim();
-                          }
-                          setLocationError("");
-                          setAddressSource("manual");
-                          setFormData((prev) => ({ ...prev, address: baseAddress }));
-                        }}
-                      />
-                      {locationError && (
-                        <p className="text-xs text-red-600 mt-1">{locationError}</p>
-                      )}
+                     
                     </div>
 
                     <textarea
@@ -857,23 +810,6 @@ export default function CustomerLoginModal({
                     {locationError && <p className="text-xs text-red-600 mt-1">{locationError}</p>}
                   </div>
 
-                  <div className="flex items-center">
-                    <input
-                      checked={formData.whatsapp_notifications}
-                      className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                      id="whatsapp_notifications"
-                      type="checkbox"
-                      onChange={(e) =>
-                        setFormData((p) => ({ ...p, whatsapp_notifications: e.target.checked }))
-                      }
-                    />
-                    <label
-                      className="ml-2 block text-sm text-gray-700"
-                      htmlFor="whatsapp_notifications"
-                    >
-                      I want to receive WhatsApp notifications
-                    </label>
-                  </div>
                 </>
               )}
 
@@ -960,7 +896,7 @@ export default function CustomerLoginModal({
                 )}
               </div>
 
-              {!isRegistering && (
+              {/* {!isRegistering && (
                 <div className="text-right">
                   <button
                     className="text-sm text-blue-600 hover:text-blue-500 transition-colors duration-200"
@@ -973,37 +909,49 @@ export default function CustomerLoginModal({
                     Forgot password?
                   </button>
                 </div>
-              )}
+              )} */}
 
-              {isRegistering && (
-                <div className="flex items-center">
-                  <input
-                    checked={formData.whatsapp_notifications}
-                    className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                    id="whatsapp_notifications"
-                    type="checkbox"
-                    onChange={(e) =>
-                      setFormData((prev) => ({ ...prev, whatsapp_notifications: e.target.checked }))
-                    }
-                  />
-                  <label
-                    className="ml-2 block text-sm text-gray-700"
-                    htmlFor="whatsapp_notifications"
-                  >
-                    I want to receive WhatsApp notifications about my orders and updates
-                  </label>
-                </div>
-              )}
+{!isRegistering && (
+  <div className="text-center">
+    <button
+      type="button"
+      className="text-sm text-blue-600 hover:underline"
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onClose();
+        router.push("/forgot-password");
+      }}
+    >
+      Forgot password?
+    </button>
+  </div>
+)}
+<button
+  className="w-full rounded-xl bg-blue-600 py-3 px-4 text-white hover:bg-blue-700 transition-colors disabled:bg-blue-400"
+  disabled={isLoading}
+  type="submit"
+>
+  {isLoading ? "Processing..." : isRegistering ? "Sign Up" : "Sign In"}
+</button>
 
-              <button
-                className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition-colors disabled:bg-blue-400"
-                disabled={isLoading}
-                type="submit"
-              >
-                {isLoading ? "Processing..." : isRegistering ? "Sign Up" : "Sign In"}
-              </button>
+{/* FORGOT PASSWORD */}
+{!isRegistering && (
+  <div className="flex justify-end">
+    <button
+      className="text-sm text-blue-600 hover:text-blue-500 transition-colors duration-200"
+      type="button"
+      onClick={() => {
+        onClose();
+        router.push("/forgot-password");
+      }}
+    >
+      Forgot password?
+    </button>
+  </div>
+)}
 
-              <div className="text-center text-sm text-gray-600">
+<div className="text-center text-sm text-gray-600">
                 <button
                   className="text-blue-600 hover:underline"
                   type="button"
@@ -1014,6 +962,7 @@ export default function CustomerLoginModal({
                     : "New customer? Register here"}
                 </button>
               </div>
+              
             </form>
           </div>
         </div>

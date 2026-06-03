@@ -12,7 +12,7 @@ export interface ProductVariant {
   product_id: number;
   variation_name: string;
   variation_name_ch?: string;
-  price: number;
+  price: number;  
   weight?: string;
   stock_quantity: number;
   image_url?: string;
@@ -48,6 +48,7 @@ export interface ProductGroup {
   title: string;
   products: Product[];
   category: string;
+  category_ch?: string;
 }
 
 export interface SelectedProduct {

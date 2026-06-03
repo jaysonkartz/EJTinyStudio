@@ -1,23 +1,32 @@
-import React, { useMemo, useState } from "react";
-import type { Product, ProductGroup, SelectedOptions, CountryMap } from "@/app/types/product";
+"use client";
 
-interface Props {
+import Image from "next/image";
+import { useMemo, useState } from "react";
+import type { CountryMap, Product, ProductGroup } from "@/app/types/product";
+
+interface ProductCardProps {
   group: ProductGroup;
   isEnglish: boolean;
-  selectedOptions: SelectedOptions;
+  isSessionValid: boolean;
+  userRole: string;
+  selectedOptions: {
+    [groupKey: string]: {
+      variation?: string;
+      countryId?: string;
+      weight?: string;
+    };
+  };
   currentQuantityByProductId: Record<number, number>;
   countryMap: CountryMap;
-  isSessionValid: boolean;
-  isLoggingIn: boolean;
-  userRole: string;
-  reorderedProductIds: number[];
+  reorderedProductIds?: number[];
+  isLoggingIn?: boolean;
   onOptionChange: (
-    groupKey: string,
+    title: string,
     type: "variation" | "countryId" | "weight",
     value: string
   ) => void;
   onAddToOrder: (product: Product) => void;
-  onUpdateQuantity: (productId: number, qty: number) => void;
+  onUpdateQuantity: (productId: number, newQuantity: number) => void;
   onCustomerService: () => void;
   onOpenPhotoEditor: (product: Product) => void;
   onOpenSignupModal: () => void;
@@ -26,252 +35,253 @@ interface Props {
 export const ProductCard = ({
   group,
   isEnglish,
+  isSessionValid,
+  userRole,
   selectedOptions,
   currentQuantityByProductId,
   countryMap,
-  isSessionValid,
-  isLoggingIn,
-  userRole,
-  reorderedProductIds,
+  reorderedProductIds = [],
+  isLoggingIn = false,
   onOptionChange,
   onAddToOrder,
   onUpdateQuantity,
   onCustomerService,
   onOpenPhotoEditor,
   onOpenSignupModal,
-}: Props) => {
-  const [activeImageIndex, setActiveImageIndex] = useState(0);
+}: ProductCardProps) => {
+  const [selectedImage, setSelectedImage] = useState(0);
 
-  const allVariations = useMemo(() => {
-    return Array.from(
-      new Set(group.products.map((p) => p.Variation).filter(Boolean))
-    ) as string[];
-  }, [group.products]);
+  const normalizedRole = String(userRole || "").toLowerCase();
 
-  const allCountries = useMemo(() => {
-    return Array.from(
-      new Set(group.products.map((p) => p.Country).filter(Boolean))
-    ) as string[];
-  }, [group.products]);
+  const canViewPrice =
+    isSessionValid &&
+    (normalizedRole === "admin" || normalizedRole === "user");
+  
+  const canOrder =
+    isSessionValid &&
+    (normalizedRole === "admin" || normalizedRole === "user");
 
-  const allWeights = useMemo(() => {
-    return Array.from(
-      new Set(group.products.map((p) => p.weight).filter(Boolean))
-    ) as string[];
-  }, [group.products]);
+  const selected = selectedOptions[group.groupKey] || {};
 
-  const selectedVariation = selectedOptions[group.groupKey]?.variation ?? "";
-  const selectedCountry = selectedOptions[group.groupKey]?.countryId ?? "";
-  const selectedWeight = selectedOptions[group.groupKey]?.weight ?? "";
+  const currentProduct = useMemo(() => {
+    return (
+      group.products.find((p) => {
+        const variationMatch = selected.variation
+          ? (isEnglish
+              ? p.Variation
+              : p.Variation_CH || p.Variation) === selected.variation
+          : true;
 
-  const matchedProduct =
-    group.products.find((p) => {
-      const variationMatch = selectedVariation ? p.Variation === selectedVariation : true;
-      const countryMatch = selectedCountry ? p.Country === selectedCountry : true;
-      const weightMatch = selectedWeight ? p.weight === selectedWeight : true;
-      return variationMatch && countryMatch && weightMatch;
-    }) ??
-    group.products[0];
+        const countryMatch = selected.countryId
+          ? p.Country === selected.countryId
+          : true;
 
-  const product = matchedProduct;
+        const weightMatch = selected.weight
+          ? p.weight === selected.weight
+          : true;
 
-  const quantity = currentQuantityByProductId[product.id] || 0;
+        return variationMatch && countryMatch && weightMatch;
+      }) || group.products[0]
+    );
+  }, [group.products, selected, isEnglish]);
 
-  const productImages = useMemo(() => {
-    const gallery = (product.product_images ?? [])
-      .filter((img) => !!img.image_url)
-      .sort((a, b) => a.sort_order - b.sort_order);
+  const quantity =
+    currentQuantityByProductId[currentProduct.id] || 0;
 
-    if (gallery.length > 0) return gallery;
+  const displayName = isEnglish
+    ? currentProduct.Product
+    : currentProduct.Product_CH || currentProduct.Product;
 
-    return product.image_url
-      ? [
-          {
-            id: 0,
-            product_id: product.id,
-            image_url: product.image_url,
-            sort_order: 0,
-            is_cover: true,
-          },
-        ]
-      : [];
-  }, [product]);
+  const productImages =
+    currentProduct.product_images?.length
+      ? currentProduct.product_images
+          .sort((a, b) => a.sort_order - b.sort_order)
+          .map((img) => img.image_url)
+          .filter(Boolean)
+      : currentProduct.image_url
+      ? [currentProduct.image_url]
+      : ["/product-placeholder.svg"];
 
-  const activeImage =
-    productImages[activeImageIndex]?.image_url ||
-    product.image_url ||
-    "/product-placeholder.svg";
+  const allVariations = Array.from(
+    new Set(
+      group.products
+        .map((p) =>
+          isEnglish
+            ? p.Variation
+            : p.Variation_CH || p.Variation
+        )
+        .filter(Boolean)
+    )
+  );
 
-  const displayName = isEnglish ? product.Product : product.Product_CH || product.Product;
-  const displayVariation = isEnglish
-    ? product.Variation
-    : product.Variation_CH || product.Variation;
-  const displayCountry = isEnglish
-    ? countryMap[product.Country]?.name || product.Country
-    : countryMap[product.Country]?.chineseName || product.Country_CH || product.Country;
+  const allCountries = Array.from(
+    new Set(group.products.map((p) => p.Country).filter(Boolean))
+  );
 
-  const handleChange = (
-    type: "variation" | "countryId" | "weight",
-    value: string
-  ) => {
-    onOptionChange(group.groupKey, type, value);
-    setActiveImageIndex(0);
-  };
+  const allWeights = Array.from(
+    new Set(group.products.map((p) => p.weight).filter(Boolean))
+  );
 
-  const canOrder = isSessionValid || userRole === "admin";
+  console.log("ProductCard auth debug:", {
+    isSessionValid,
+    userRole,
+  });
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-      <div className="relative aspect-square bg-gray-100">
-        <img
-          src={activeImage}
+    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white">
+      {/* IMAGE */}
+      <div className="relative aspect-square overflow-hidden bg-gray-100">
+        <Image
+          src={productImages[selectedImage] || "/product-placeholder.svg"}
           alt={displayName}
-          className="h-full w-full object-cover"
+          fill
+          className="object-cover"
         />
-
-        {userRole === "admin" && (
-          <button
-            type="button"
-            onClick={() => onOpenPhotoEditor(product)}
-            className="absolute right-2 top-2 rounded-full bg-blue-600 p-2 text-white shadow"
-            aria-label="Edit photo"
-          >
-            📷
-          </button>
-        )}
       </div>
 
+      {/* THUMBNAILS */}
       {productImages.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto px-3 pt-2">
+        <div className="flex gap-2 overflow-x-auto p-2">
           {productImages.map((img, index) => (
             <button
-              key={`${img.id}-${index}`}
+              key={index}
               type="button"
-              onClick={() => setActiveImageIndex(index)}
-              className={`h-14 w-14 shrink-0 overflow-hidden rounded border-2 ${
-                index === activeImageIndex ? "border-blue-500" : "border-gray-200"
+              onClick={() => setSelectedImage(index)}
+              className={`relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg border-2 ${
+                selectedImage === index
+                  ? "border-blue-500"
+                  : "border-gray-200"
               }`}
             >
-              <img
-                src={img.image_url || "/product-placeholder.svg"}
+              <Image
+                src={img || "/product-placeholder.svg"}
                 alt={`${displayName} ${index + 1}`}
-                className="h-full w-full object-cover"
+                fill
+                className="object-cover"
               />
             </button>
           ))}
         </div>
       )}
 
+      {/* CONTENT */}
       <div className="flex flex-1 flex-col p-3">
+        {/* TITLE */}
         <h3 className="line-clamp-2 min-h-[3.5rem] text-base font-semibold leading-6 text-gray-900">
           {displayName}
         </h3>
 
-        <div className="mt-3">
-          <div className="text-3xl font-bold tracking-tight text-gray-900">
-            ${Number(product.price || 0).toFixed(2)}
+        {/* PRICE */}
+        {canViewPrice ? (
+          <div className="mt-3">
+            <div className="text-2xl font-bold tracking-tight text-gray-900">
+              ${Number(currentProduct.price || 0).toFixed(2)}
+            </div>
+
+            <div className="mt-1 text-sm font-semibold text-gray-500">
+              /{currentProduct.uom || currentProduct.UOM || "kg"}
+            </div>
           </div>
-          <div className="mt-1 text-sm font-semibold text-gray-500">/{product.uom || product.UOM}</div>
-        </div>
+        ) : (
+          <div className="mt-3 text-sm font-medium text-gray-500">
+            {isEnglish
+              ? "Login / approval required to view price"
+              : "登录并通过审核后查看价格"}
+          </div>
+        )}
 
+        {/* OPTIONS */}
         <div className="mt-4 space-y-3">
-  {(allVariations.length > 0 || product.Variation) && (
-    <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-2">
-      <span className="text-[11px] uppercase tracking-wide text-gray-400 sm:min-w-[70px]">
-        {isEnglish ? "Type" : "规格"}
-      </span>
+          {allVariations.length > 1 && (
+            <select
+              value={selected.variation || ""}
+              onChange={(e) =>
+                onOptionChange(
+                  group.groupKey,
+                  "variation",
+                  e.target.value
+                )
+              }
+              className="w-full rounded-lg border border-gray-300 px-3 py-2"
+            >
+              {allVariations.map((variation) => (
+                <option key={variation} value={variation}>
+                  {variation}
+                </option>
+              ))}
+            </select>
+          )}
 
-      {allVariations.length > 1 ? (
-        <select
-          className="w-full rounded-lg border border-gray-300 p-2 text-sm sm:flex-1"
-          value={selectedVariation || product.Variation || ""}
-          onChange={(e) => handleChange("variation", e.target.value)}
-        >
-          {allVariations.map((variation) => {
-            const match = group.products.find((p) => p.Variation === variation);
-            const label = isEnglish
-              ? variation
-              : match?.Variation_CH || variation;
+          {allCountries.length > 1 && (
+            <select
+              value={selected.countryId || ""}
+              onChange={(e) =>
+                onOptionChange(
+                  group.groupKey,
+                  "countryId",
+                  e.target.value
+                )
+              }
+              className="w-full rounded-lg border border-gray-300 px-3 py-2"
+            >
+              {allCountries.map((country) => (
+                <option key={country} value={country}>
+                  {isEnglish
+                    ? countryMap[country]?.name || country
+                    : countryMap[country]?.chineseName || country}
+                </option>
+              ))}
+            </select>
+          )}
 
-            return (
-              <option key={variation} value={variation}>
-                {label}
-              </option>
-            );
-          })}
-        </select>
-      ) : (
-        <div className="text-sm text-gray-700 sm:flex-1">
-          {isEnglish
-            ? product.Variation || "-"
-            : product.Variation_CH || product.Variation || "-"}
+          {allWeights.length > 1 && (
+            <select
+              value={selected.weight || ""}
+              onChange={(e) =>
+                onOptionChange(
+                  group.groupKey,
+                  "weight",
+                  e.target.value
+                )
+              }
+              className="w-full rounded-lg border border-gray-300 px-3 py-2"
+            >
+              {allWeights.map((weight) => (
+                <option key={weight} value={weight}>
+                  {weight}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
-      )}
-    </div>
-  )}
 
-  {(allCountries.length > 0 || product.Country) && (
-    <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-2">
-      <span className="text-[11px] uppercase tracking-wide text-gray-400 sm:min-w-[70px]">
-        {isEnglish ? "Origin" : "产地"}
-      </span>
+        {/* INFO */}
+        <div className="mt-4 space-y-2 text-sm">
+          <div className="flex justify-between">
+            <span className="text-gray-400">
+              {isEnglish ? "ORIGIN" : "产地"}
+            </span>
 
-      {allCountries.length > 1 ? (
-        <select
-          className="w-full rounded-lg border border-gray-300 p-2 text-sm sm:flex-1"
-          value={selectedCountry || product.Country || ""}
-          onChange={(e) => handleChange("countryId", e.target.value)}
-        >
-          {allCountries.map((country) => (
-            <option key={country} value={country}>
+            <span className="font-medium text-gray-700">
               {isEnglish
-                ? countryMap[country]?.name || country
-                : countryMap[country]?.chineseName || country}
-            </option>
-          ))}
-        </select>
-      ) : (
-        <div className="text-sm text-gray-700 sm:flex-1">
-          {isEnglish
-            ? countryMap[product.Country]?.name || product.Country || "-"
-            : countryMap[product.Country]?.chineseName ||
-              product.Country_CH ||
-              product.Country ||
-              "-"}
+                ? currentProduct.Country
+                : currentProduct.Country_CH ||
+                  currentProduct.Country}
+            </span>
+          </div>
+
+          <div className="flex justify-between">
+            <span className="text-gray-400">
+              {isEnglish ? "WEIGHT" : "重量"}
+            </span>
+
+            <span className="font-medium text-gray-700">
+              {currentProduct.weight}
+            </span>
+          </div>
         </div>
-      )}
-    </div>
-  )}
 
-  {(allWeights.length > 0 || product.weight) && (
-    <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-2">
-      <span className="text-[11px] uppercase tracking-wide text-gray-400 sm:min-w-[70px]">
-        {isEnglish ? "Weight" : "重量"}
-      </span>
-
-      {allWeights.length > 1 ? (
-        <select
-          className="w-full rounded-lg border border-gray-300 p-2 text-sm sm:flex-1"
-          value={selectedWeight || product.weight || ""}
-          onChange={(e) => handleChange("weight", e.target.value)}
-        >
-          {allWeights.map((weight) => (
-            <option key={weight} value={weight}>
-              {weight}
-            </option>
-          ))}
-        </select>
-      ) : (
-        <div className="text-sm text-gray-700 sm:flex-1">
-          {product.weight || "-"}
-        </div>
-      )}
-    </div>
-  )}
-</div>
-
-
-
+        {/* BUTTON */}
         <div className="mt-auto pt-4">
           {!canOrder ? (
             <button
@@ -291,27 +301,39 @@ export const ProductCard = ({
           ) : quantity <= 0 ? (
             <button
               type="button"
-              onClick={() => onAddToOrder(product)}
+              onClick={() => onAddToOrder(currentProduct)}
               className="w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white"
             >
               {isEnglish ? "Add to Cart" : "加入购物车"}
             </button>
           ) : (
-            <div className="flex items-center overflow-hidden rounded-xl border border-gray-300">
+            <div className="flex items-center justify-between rounded-xl border border-gray-300 px-3 py-2">
               <button
                 type="button"
-                onClick={() => onUpdateQuantity(product.id, Math.max(0, quantity - 1))}
-                className="h-12 w-12 shrink-0 text-xl font-semibold text-gray-700"
+                onClick={() =>
+                  onUpdateQuantity(
+                    currentProduct.id,
+                    quantity - 1
+                  )
+                }
+                className="text-xl font-bold"
               >
-                −
+                -
               </button>
-              <div className="flex h-12 flex-1 items-center justify-center border-x border-gray-300 text-lg font-semibold">
+
+              <span className="font-semibold">
                 {quantity}
-              </div>
+              </span>
+
               <button
                 type="button"
-                onClick={() => onUpdateQuantity(product.id, quantity + 1)}
-                className="h-12 w-12 shrink-0 text-xl font-semibold text-gray-700"
+                onClick={() =>
+                  onUpdateQuantity(
+                    currentProduct.id,
+                    quantity + 1
+                  )
+                }
+                className="text-xl font-bold"
               >
                 +
               </button>

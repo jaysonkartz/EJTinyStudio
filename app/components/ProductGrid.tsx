@@ -26,6 +26,12 @@ interface ProductGridProps {
   onOpenSignupModal: () => void;
 }
 
+const isValidText = (value?: string | number | null) => {
+  if (!value) return false;
+  const text = String(value).trim();
+  return text !== "" && Number.isNaN(Number(text));
+};
+
 export const ProductGrid = memo<ProductGridProps>(
   ({
     productGroups,
@@ -52,18 +58,23 @@ export const ProductGrid = memo<ProductGridProps>(
       return result;
     }, [selectedProducts]);
 
-    const categoryDisplayGroups: Record<string, ProductGroup[]> = useMemo(() => {
+    const categoryDisplayGroups = useMemo(() => {
       const grouped: Record<string, ProductGroup[]> = {};
-
+    
       productGroups.forEach((group) => {
-        if (!grouped[group.category]) {
-          grouped[group.category] = [];
+        const displayCategory = isEnglish
+          ? group.category
+          : group.category_ch || group.category;
+    
+        if (!grouped[displayCategory]) {
+          grouped[displayCategory] = [];
         }
-        grouped[group.category].push(group);
+    
+        grouped[displayCategory].push(group);
       });
-
+    
       return grouped;
-    }, [productGroups]);
+    }, [productGroups, isEnglish]);
 
     return (
       <div className="space-y-8">
@@ -71,7 +82,7 @@ export const ProductGrid = memo<ProductGridProps>(
           <section key={category} className="space-y-4">
             <div className="border-b border-gray-200 pb-2">
               <h2 className="text-xl font-bold text-gray-800 sm:text-2xl">
-                {isEnglish ? category : groups[0]?.products[0]?.Category_CH || category}
+                {category}
               </h2>
             </div>
 
