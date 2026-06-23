@@ -8,13 +8,15 @@ import React from "react";
 import { useRouter } from "next/navigation";
 import toast, { Toaster } from "react-hot-toast";
 import type { Category, DashboardSection, OrderDetail, Product, User } from "./types";
-import OverviewTab from "./components/tabs/OverviewTab";
-import PricingTab from "./components/tabs/PricingTab";
-import HistoryTab from "./components/tabs/HistoryTab";
-import UsersTab from "./components/tabs/UsersTab";
-import SignInMonitoringTab from "./components/tabs/SignInMonitoringTab";
-import InventoryTab from "./components/tabs/InventoryTab";
-import CustomersTab from "./components/tabs/CustomersTab";
+import dynamic from "next/dynamic";
+
+const OverviewTab = dynamic(() => import("./components/tabs/OverviewTab"));
+const PricingTab = dynamic(() => import("./components/tabs/PricingTab"));
+const HistoryTab = dynamic(() => import("./components/tabs/HistoryTab"));
+const UsersTab = dynamic(() => import("./components/tabs/UsersTab"));
+const SignInMonitoringTab = dynamic(() => import("./components/tabs/SignInMonitoringTab"));
+const InventoryTab = dynamic(() => import("./components/tabs/InventoryTab"));
+const CustomersTab = dynamic(() => import("./components/tabs/CustomersTab"));
 
 export default function ManagementDashboard() {
   const [activeSection, setActiveSection] = useState("overview");
@@ -479,16 +481,7 @@ export default function ManagementDashboard() {
           Variation,
           weight,
           UOM,
-          Country,
-          order_items (
-            order_id,
-            price,
-            orders (
-              customer_name,
-              customer_phone,
-              customer_id
-            )
-          )
+          Country
         `
         )
         .order("Category", { ascending: true });
@@ -641,8 +634,7 @@ export default function ManagementDashboard() {
   useEffect(() => {
     if (activeSection === "overview" && !hasLoadedOverviewRef.current) {
       hasLoadedOverviewRef.current = true;
-      fetchTopSellingProducts(undefined, "quantity");
-      fetchTopSellingProducts(undefined, "price");
+      fetchTopSellingProducts();
       fetchRecentOrders();
       fetchSalesChartData();
       fetchDashboardStats();
@@ -823,60 +815,50 @@ export default function ManagementDashboard() {
 
   const fetchDashboardStats = async () => {
     try {
-      const { count: productsCount, error: productsError } = await supabase
-        .from("products")
-        .select("*", { count: "exact", head: true });
+      const [
+        { count: productsCount, error: productsError },
+        { data: salesAggregate, error: salesError },
+        { count: activeCustomersCount, error: customersError },
+        { count: pendingCount, error: pendingError },
+      ] = await Promise.all([
+        supabase.from("products").select("*", { count: "exact", head: true }),
+        supabase
+          .from("orders")
+          .select("total_amount.sum()")
+          .eq("status", "completed")
+          .single(),
+        supabase
+          .from("customers")
+          .select("*", { count: "exact", head: true })
+          .eq("status", true),
+        supabase
+          .from("orders")
+          .select("*", { count: "exact", head: true })
+          .eq("status", "pending"),
+      ]);
 
       if (productsError) {
         console.warn("Dashboard products count failed", productsError);
       }
-
-      const { data: completedOrders, error: salesError } = await supabase
-        .from("orders")
-        .select("total_amount")
-        .eq("status", "completed");
-
       if (salesError) {
         console.warn("Dashboard sales query failed", salesError);
       }
-
-      const totalSales =
-        completedOrders?.reduce((sum: number, order: { total_amount?: string | number | null }) => {
-          const amount =
-            typeof order.total_amount === "string"
-              ? parseFloat(order.total_amount)
-              : order.total_amount || 0;
-          return sum + amount;
-        }, 0) || 0;
-
-      const { data: ordersData, error: customersError } = await supabase
-        .from("orders")
-        .select("customer_phone, customer_name");
-
       if (customersError) {
         console.warn("Dashboard customers query failed", customersError);
       }
-
-      const uniqueCustomers = new Set(
-        ordersData
-          ?.map((order: { customer_phone?: string | null }) => order.customer_phone)
-          .filter(Boolean) || []
-      );
-      const activeCustomers = uniqueCustomers.size;
-
-      const { count: pendingCount, error: pendingError } = await supabase
-        .from("orders")
-        .select("*", { count: "exact", head: true })
-        .eq("status", "pending");
-
       if (pendingError) {
         console.warn("Dashboard pending orders count failed", pendingError);
       }
 
+      const totalSales =
+        (salesAggregate as { sum?: number | string | null } | null)?.sum != null
+          ? Number((salesAggregate as { sum: number | string }).sum) || 0
+          : 0;
+
       setDashboardStats({
         totalProducts: productsCount || 0,
-        totalSales: totalSales,
-        activeCustomers: activeCustomers,
+        totalSales,
+        activeCustomers: activeCustomersCount || 0,
         pendingOrders: pendingCount || 0,
       });
     } catch (error) {
@@ -892,9 +874,10 @@ export default function ManagementDashboard() {
       const today = new Date();
       const twelveMonthsAgo = new Date(today.getFullYear(), today.getMonth() - 11, 1).toISOString();
 
-      const { data: orderItems, error } = await supabase
-        .from("order_items")
-        .select("total_price, created_at")
+      const { data: orders, error } = await supabase
+        .from("orders")
+        .select("total_amount, created_at")
+        .eq("status", "completed")
         .gte("created_at", twelveMonthsAgo);
 
       if (error) {
@@ -903,21 +886,21 @@ export default function ManagementDashboard() {
         return;
       }
 
-      if (!orderItems || orderItems.length === 0) {
+      if (!orders || orders.length === 0) {
         setSalesChartData({ labels: [], sales: [] });
         return;
       }
 
       const monthSalesMap = new Map<string, number>();
 
-      orderItems.forEach((item: { created_at?: string; total_price?: number }) => {
-        if (!item.created_at) return;
+      orders.forEach((order: { created_at?: string; total_amount?: number | string }) => {
+        if (!order.created_at) return;
 
-        const date = new Date(item.created_at);
+        const date = new Date(order.created_at);
         const monthName = date.toLocaleString("default", { month: "long" });
         const year = date.getFullYear();
         const monthKey = `${monthName} ${year}`;
-        const sales = parseFloat(item.total_price?.toString() || "0") || 0;
+        const sales = parseFloat(order.total_amount?.toString() || "0") || 0;
 
         if (monthSalesMap.has(monthKey)) {
           monthSalesMap.set(monthKey, monthSalesMap.get(monthKey)! + sales);

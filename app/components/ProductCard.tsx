@@ -140,29 +140,32 @@ export const ProductCard = ({
       </div>
 
       {/* THUMBNAILS */}
-      {productImages.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto p-2">
-          {productImages.map((img, index) => (
-            <button
-              key={index}
-              type="button"
-              onClick={() => setSelectedImage(index)}
-              className={`relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg border-2 ${
-                selectedImage === index
-                  ? "border-blue-500"
-                  : "border-gray-200"
-              }`}
-            >
-              <Image
-                src={img || "/product-placeholder.svg"}
-                alt={`${displayName} ${index + 1}`}
-                fill
-                className="object-cover"
-              />
-            </button>
-          ))}
-        </div>
-      )}
+      {/* THUMBNAILS */}
+<div className="h-20 p-2">
+  {productImages.length > 1 && (
+    <div className="flex gap-2 overflow-x-auto">
+      {productImages.map((img, index) => (
+        <button
+          key={index}
+          type="button"
+          onClick={() => setSelectedImage(index)}
+          className={`relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg border-2 ${
+            selectedImage === index
+              ? "border-blue-500"
+              : "border-gray-200"
+          }`}
+        >
+          <Image
+            src={img || "/product-placeholder.svg"}
+            alt={`${displayName} ${index + 1}`}
+            fill
+            className="object-cover"
+          />
+        </button>
+      ))}
+    </div>
+  )}
+</div>
 
       {/* CONTENT */}
       <div className="flex flex-1 flex-col p-3">
