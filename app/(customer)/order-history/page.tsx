@@ -229,27 +229,37 @@ export default function OrderHistory() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <div className="mb-8 flex items-center justify-between">
-        <a
-          className="inline-flex items-center rounded-md bg-blue-500 px-4 py-2 text-white transition-colors hover:bg-blue-600"
-          href="/"
-        >
-          <svg className="mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              d="M10 19l-7-7m0 0l7-7m-7 7h18"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-            />
-          </svg>
-          Back to Main Page
-        </a>
-        <h1 className="text-2xl font-bold">Order History</h1>
-      </div>
+      <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+  <a
+    className="inline-flex w-fit items-center rounded-md bg-blue-500 px-4 py-2 text-white transition-colors hover:bg-blue-600"
+    href="/"
+  >
+    <svg
+      className="mr-2 h-5 w-5"
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+    >
+      <path
+        d="M10 19l-7-7m0 0l7-7m-7 7h18"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2}
+      />
+    </svg>
+    Back to Main Page
+  </a>
 
-      {hasChartsData && <OrderHistoryAnalytics orders={chartOrders} />}
+  {/* <h1 className="text-2xl font-bold">Order History</h1> */}
+</div>
+{/* Desktop charts - top */}
+{hasChartsData && (
+  <div className="hidden md:block">
+    <OrderHistoryAnalytics orders={chartOrders} />
+  </div>
+)}
 
-      <div className="space-y-6">
+<div className="space-y-6">
   {orders.length === 0 && !loading ? (
     <div className="py-8 text-center">
       <p className="text-gray-500">No orders found</p>
@@ -373,6 +383,13 @@ export default function OrderHistory() {
     </div>
   )}
 </div>
+
+{/* Mobile charts - bottom */}
+{hasChartsData && (
+  <div className="mt-8 block md:hidden">
+    <OrderHistoryAnalytics orders={chartOrders} />
+  </div>
+)}
     </div>
   );
 }
