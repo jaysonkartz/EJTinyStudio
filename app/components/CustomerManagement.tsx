@@ -733,152 +733,98 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
         )}
       </LazyMotion>
 
-      {/* Customers List */}
-      <div className="bg-white rounded-lg shadow-sm overflow-hidden w-full">
-        <div className="p-4 bg-gray-50 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="text-lg font-semibold text-gray-900">Customers List</h2>
-            <p className="text-sm text-gray-500 mt-1">
-              {customers.length} customer{customers.length !== 1 ? "s" : ""} total
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <label className="text-sm text-gray-600" htmlFor="customer-records-per-page">
-              Records
-            </label>
-            <select
-              className="border border-gray-300 rounded-md px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              id="customer-records-per-page"
-              value={itemsPerPage}
-              onChange={(e) => {
-                setItemsPerPage(Number(e.target.value));
-                setCurrentPage(1);
-              }}
-            >
-              {[10, 25, 50, 100].map((size) => (
-                <option key={size} value={size}>
-                  {size}
-                </option>
-              ))}
-            </select>
-          </div>
+      <div className="space-y-3 p-4 md:hidden">
+  {paginatedCustomers.map((customer) => (
+    <div
+      key={customer.id}
+      className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+    >
+      <div className="space-y-2 text-sm">
+        <div>
+          <span className="font-semibold text-gray-500">
+            Customer Code:
+          </span>{" "}
+          {customer.customer_code || "-"}
         </div>
-        {error ? (
-          <div className="p-4 text-red-500">Error loading customers: {error}</div>
-        ) : isLoading ? (
-          <div className="flex justify-center items-center h-32">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
-          </div>
-        ) : (
-          <div className="w-full overflow-x-hidden overflow-y-visible">
-            {customers.length === 0 ? (
-              <div className="p-8 text-center text-gray-500">
-                <p className="text-lg mb-2">No customers found</p>
-                <p className="text-sm">
-                  Try adding a customer or check the console for debugging information.
-                </p>
-              </div>
-            ) : (
-              <table className="table-fixed w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="w-[10%] px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Customer Code
-                    </th>
-                    <th className="w-[16%] px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Name
-                    </th>
-                    <th className="w-[20%] px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Email
-                    </th>
-                    <th className="w-[12%] px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Phone
-                    </th>
-                    <th className="w-[20%] px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Address
-                    </th>
-                    <th className="w-[8%] px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Status
-                    </th>
-                    <th className="w-[8%] px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      WhatsApp
-                    </th>
-                    <th className="w-[14%] px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {paginatedCustomers.map((customer) => (
-                    <tr key={customer.id} className="hover:bg-gray-50">
-                      <td className="px-3 py-3 text-sm text-gray-700 break-words">
-                        <span
-                          className={`font-medium ${customer.customer_code ? "text-gray-900" : "text-gray-400"}`}
-                        >
-                          {customer.customer_code || "-"}
-                        </span>
-                      </td>
-                      <td className="px-3 py-3 text-sm font-medium text-gray-900 break-words">
-                        {customer.name}
-                      </td>
-                      <td className="px-3 py-3 text-sm text-gray-600 break-all">
-                        {customer.email}
-                      </td>
-                      <td className="px-3 py-3 text-sm text-gray-600 break-words">
-                        {customer.phone || "-"}
-                      </td>
-                      <td className="px-3 py-3 text-sm text-gray-600 break-words">
-                        {customer.address || "-"}
-                      </td>
-                      <td className="px-3 py-3">
-                        <span
-                          className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                            customer.status
-                              ? "bg-green-100 text-green-800"
-                              : "bg-red-100 text-red-800"
-                          }`}
-                        >
-                          {customer.status ? "Active" : "Inactive"}
-                        </span>
-                      </td>
-                      <td className="px-3 py-3">
-                        <span
-                          className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                            customer.whatsapp_notifications !== false
-                              ? "bg-green-100 text-green-800"
-                              : "bg-gray-100 text-gray-800"
-                          }`}
-                        >
-                          {customer.whatsapp_notifications !== false ? "Enabled" : "Disabled"}
-                        </span>
-                      </td>
-                      <td className="px-3 py-3 text-left">
-                        <div className="flex flex-col lg:flex-row lg:items-center gap-2">
-                          <button
-                            className="text-blue-600 hover:text-blue-900 font-medium text-sm text-left break-words"
-                            onClick={() => handleEdit(customer)}
-                          >
-                            Edit
-                          </button>
-                          <button
-                            className={`font-medium text-sm text-left break-words ${
-                              customer.status
-                                ? "text-red-600 hover:text-red-900"
-                                : "text-green-600 hover:text-green-900"
-                            }`}
-                            onClick={() => handleStatusToggle(customer.id, customer.status)}
-                          >
-                            {customer.status ? "Deactivate" : "Activate"}
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
-        )}
+
+        <div>
+          <span className="font-semibold text-gray-500">
+            Name:
+          </span>{" "}
+          {customer.name}
+        </div>
+
+        <div className="break-words">
+          <span className="font-semibold text-gray-500">
+            Email:
+          </span>{" "}
+          {customer.email}
+        </div>
+
+        <div>
+          <span className="font-semibold text-gray-500">
+            Phone:
+          </span>{" "}
+          {customer.phone || "-"}
+        </div>
+
+        <div className="break-words">
+          <span className="font-semibold text-gray-500">
+            Address:
+          </span>{" "}
+          {customer.address || "-"}
+        </div>
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        <span
+          className={`rounded-full px-3 py-1 text-xs font-semibold ${
+            customer.status
+              ? "bg-green-100 text-green-800"
+              : "bg-red-100 text-red-800"
+          }`}
+        >
+          Status: {customer.status ? "Active" : "Inactive"}
+        </span>
+
+        <span
+          className={`rounded-full px-3 py-1 text-xs font-semibold ${
+            customer.whatsapp_notifications !== false
+              ? "bg-green-100 text-green-800"
+              : "bg-gray-100 text-gray-800"
+          }`}
+        >
+          WhatsApp:{" "}
+          {customer.whatsapp_notifications !== false
+            ? "Enabled"
+            : "Disabled"}
+        </span>
+      </div>
+
+      <div className="mt-4 flex gap-3">
+        <button
+          onClick={() => handleEdit(customer)}
+          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white"
+        >
+          Edit
+        </button>
+
+        <button
+          onClick={() =>
+            handleStatusToggle(customer.id, customer.status)
+          }
+          className={`rounded-lg px-4 py-2 text-sm font-medium text-white ${
+            customer.status
+              ? "bg-red-600"
+              : "bg-green-600"
+          }`}
+        >
+          {customer.status ? "Deactivate" : "Activate"}
+        </button>
+      </div>
+    </div>
+  ))}
+
 
         {!isLoading && customers.length > 0 && (
           <div className="bg-white px-4 py-3 flex flex-col gap-3 border-t border-gray-200 sm:px-6">

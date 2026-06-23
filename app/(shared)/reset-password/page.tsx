@@ -57,12 +57,20 @@ export default function ResetPasswordPage() {
       }
 
       if (params.code) {
-        const { data, error } = await supabase.auth.exchangeCodeForSession(params.code);
-        if (error) throw error;
-
-        if (!data?.session) {
-          setError("Unable to validate reset link. Please request a new password reset.");
+        const { error } = await supabase.auth.exchangeCodeForSession(params.code);
+      
+        if (error) {
+          console.warn("PKCE exchange skipped:", error.message);
         }
+      
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+      
+        if (!session) {
+          setError("Invalid or expired reset link. Please request a new password reset.");
+        }
+      
         return;
       }
 

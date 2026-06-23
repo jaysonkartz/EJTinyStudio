@@ -1,9 +1,11 @@
 "use client";
 
-import React, { memo, useMemo, useState, useEffect } from "react";
+import React, { memo, useMemo, useState, useEffect, useRef } from "react";
 import toast from "react-hot-toast";
 import { supabase } from "@/app/lib/supabaseClient";
-import type { Category } from "../../types";
+import type { Category, Product } from "../../types";
+
+type ProductOrderItem = NonNullable<Product["order_items"]>[number];
 
 export type PricingCategorySectionProps = {
   category: Category;
@@ -86,6 +88,15 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
   } = props;
 
   const [isExpanded, setIsExpanded] = useState(false);
+  const [orderItemsByProductId, setOrderItemsByProductId] = useState<
+    Record<number, ProductOrderItem[]>
+  >({});
+  const [loadingOrderItemsProductId, setLoadingOrderItemsProductId] = useState<number | null>(
+    null
+  );
+  const loadedOrderItemsRef = useRef<Set<number>>(new Set());
+
+  const getOrderItems = (productId: number) => orderItemsByProductId[productId] ?? [];
 
   const sortedProducts = useMemo(
     () => [...category.products].sort((a, b) => a.Product.localeCompare(b.Product)),
@@ -130,6 +141,63 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
     return true;
   };
   
+  useEffect(() => {
+    if (selectedProduct === null) return;
+
+    const belongsToCategory = category.products.some((product) => product.id === selectedProduct);
+    if (!belongsToCategory || loadedOrderItemsRef.current.has(selectedProduct)) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadOrderItems = async () => {
+      setLoadingOrderItemsProductId(selectedProduct);
+      try {
+        const { data, error } = await supabase
+          .from("order_items")
+          .select(
+            `
+            order_id,
+            price,
+            orders (
+              customer_name,
+              customer_phone,
+              customer_id
+            )
+          `
+          )
+          .eq("product_id", selectedProduct);
+
+        if (error) throw error;
+
+        if (!cancelled) {
+          loadedOrderItemsRef.current.add(selectedProduct);
+          setOrderItemsByProductId((prev) => ({
+            ...prev,
+            [selectedProduct]: (data || []) as ProductOrderItem[],
+          }));
+        }
+      } catch (err) {
+        if (!cancelled) {
+          loadedOrderItemsRef.current.add(selectedProduct);
+          toast.error(getReadableErrorMessage(err, "Failed to load previous customers"));
+          setOrderItemsByProductId((prev) => ({ ...prev, [selectedProduct]: [] }));
+        }
+      } finally {
+        if (!cancelled) {
+          setLoadingOrderItemsProductId(null);
+        }
+      }
+    };
+
+    void loadOrderItems();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [category.products, getReadableErrorMessage, selectedProduct]);
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
@@ -464,7 +532,7 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                       .replace(/\s+/g, " ")
                                       .toLowerCase();
                                   const uniqueCustomerCount = new Set(
-                                    (product.order_items ?? []).flatMap((oiRaw) => {
+                                    (getOrderItems(product.id)).flatMap((oiRaw) => {
                                       const oi = oiRaw as {
                                         orders?: {
                                           customer_name: string;
@@ -1187,7 +1255,7 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                 }
                               >();
 
-                              (product.order_items ?? []).forEach((oiRaw) => {
+                              (getOrderItems(product.id)).forEach((oiRaw) => {
                                 const oi = oiRaw as {
                                   order_id: number;
                                   price?: number;
@@ -1692,7 +1760,16 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                 );
                               });
                             })()}
-                            {(!product.order_items || product.order_items.length === 0) && (
+                            {loadingOrderItemsProductId === product.id && (
+                              <div className="text-center py-8 px-4 bg-gray-50 rounded-lg border border-gray-200">
+                                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto mb-3" />
+                                <p className="text-sm text-gray-500 font-medium">
+                                  Loading previous customers...
+                                </p>
+                              </div>
+                            )}
+                            {loadingOrderItemsProductId !== product.id &&
+                              getOrderItems(product.id).length === 0 && (
                               <div className="text-center py-8 px-4 bg-gray-50 rounded-lg border border-gray-200">
                                 <svg
                                   className="w-12 h-12 text-gray-400 mx-auto mb-3"

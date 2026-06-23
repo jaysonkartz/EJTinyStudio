@@ -11,6 +11,7 @@ interface ProductGroup {
   title: string;
   products: Product[];
   category: string;
+  category_ch?: string;
 }
 
 interface UseProductsReturn {
@@ -101,71 +102,97 @@ export const useProducts = (
 
   const productGroups = useMemo(() => {
     const normalizeKeyPart = (value?: string | null) =>
-      String(value || "")
-        .trim()
-        .toLowerCase();
-    const categoryGroups: { [category: string]: Product[] } = {};
-
+      String(value || "").trim().toLowerCase();
+  
+    const chineseCategoryMap: Record<string, string> = {
+      "1": "辣椒干",
+      "2": "豆类",
+      "3": "粮油类",
+      "4": "香料",
+      "5": "粮食",
+      "6": "干海产",
+      "7": "农产品",
+      "8": "菌菇类",
+    };
+  
+    const categoryGroups: Record<string, Product[]> = {};
+  
     filteredProducts.forEach((p) => {
-      const category = isEnglish
-        ? getCategoryName(p.Category)
-        : p.Category_CH || getCategoryName(p.Category);
-
+      const englishCategory = getCategoryName(p.Category);
+      const chineseCategory =
+        chineseCategoryMap[String(p.Category)] || englishCategory;
+  
+      const category = isEnglish ? englishCategory : chineseCategory;
+  
       if (!categoryGroups[category]) {
         categoryGroups[category] = [];
       }
+  
       categoryGroups[category].push(p);
     });
-
+  
     const result: ProductGroup[] = [];
-
+  
     Object.entries(categoryGroups).forEach(([category, categoryProducts]) => {
       const englishNameCounts: Record<string, number> = {};
+  
       categoryProducts.forEach((p) => {
         const englishName = normalizeKeyPart(p.Product);
-        englishNameCounts[englishName] = (englishNameCounts[englishName] || 0) + 1;
+        englishNameCounts[englishName] =
+          (englishNameCounts[englishName] || 0) + 1;
       });
-
-      const groupedByTitle: {
-        [groupKey: string]: { title: string; products: Product[] };
-      } = {};
-
+  
+      const groupedByTitle: Record<
+        string,
+        { title: string; products: Product[] }
+      > = {};
+  
       categoryProducts.forEach((p) => {
         const title = isEnglish ? p.Product : p.Product_CH || p.Product;
+  
         const englishName = normalizeKeyPart(p.Product);
         const chineseName = normalizeKeyPart(p.Product_CH);
-        const hasEnglishCollision = (englishNameCounts[englishName] || 0) > 1;
-
-        // If English names collide, force separate cards by Chinese name.
-        // If Chinese is missing, fall back to row id to avoid accidental merges.
+  
+        const hasEnglishCollision =
+          (englishNameCounts[englishName] || 0) > 1;
+  
         const groupKey = hasEnglishCollision
           ? `${englishName}::${chineseName || `id:${p.id}`}`
           : `${englishName}::${chineseName}`;
-
+  
         if (!groupedByTitle[groupKey]) {
           groupedByTitle[groupKey] = {
             title,
             products: [],
           };
         }
+  
         groupedByTitle[groupKey].products.push(p);
       });
-
+  
       Object.entries(groupedByTitle).forEach(([groupKey, group]) => {
         const { products } = group;
+        const firstProduct = products[0];
+  
         result.push({
           groupKey,
-          title: isEnglish ? products[0].Product : products[0].Product_CH || products[0].Product,
+          title: isEnglish
+            ? firstProduct.Product
+            : firstProduct.Product_CH || firstProduct.Product,
           products,
           category,
+          category_ch:
+            chineseCategoryMap[String(firstProduct.Category)] ||
+            getCategoryName(firstProduct.Category),
         });
       });
     });
-
+  
     return result.sort((a, b) => {
       if (a.category !== b.category) {
         return a.category.localeCompare(b.category);
       }
+  
       return a.title.localeCompare(b.title);
     });
   }, [filteredProducts, isEnglish, getCategoryName]);

@@ -1,4 +1,6 @@
 allowBuilds:
+  '@heroui/shared-utils': false
   bcrypt: true
+  esbuild: false
   sharp: true
   unrs-resolver: true
