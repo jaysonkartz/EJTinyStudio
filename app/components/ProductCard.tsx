@@ -16,7 +16,7 @@ interface ProductCardProps {
       weight?: string;
     };
   };
-  currentQuantityByProductId: Record<number, number>;
+  currentQuantityByProductId: Record<string, number>;
   countryMap: CountryMap;
   reorderedProductIds?: number[];
   isLoggingIn?: boolean;
@@ -26,7 +26,7 @@ interface ProductCardProps {
     value: string
   ) => void;
   onAddToOrder: (product: Product) => void;
-  onUpdateQuantity: (productId: number, newQuantity: number) => void;
+  onUpdateQuantity: (cartKey: string, newQuantity: number) => void;
   onCustomerService: () => void;
   onOpenPhotoEditor: (product: Product) => void;
   onOpenSignupModal: () => void;
@@ -53,6 +53,8 @@ export const ProductCard = ({
 
   const normalizedRole = String(userRole || "").toLowerCase();
 
+
+
   const canViewPrice =
     isSessionValid &&
     (normalizedRole === "admin" || normalizedRole === "user");
@@ -71,22 +73,24 @@ export const ProductCard = ({
               ? p.Variation
               : p.Variation_CH || p.Variation) === selected.variation
           : true;
-
+  
         const countryMatch = selected.countryId
-          ? p.Country === selected.countryId
+          ? String(p.Country) === selected.countryId
           : true;
-
+  
         const weightMatch = selected.weight
           ? p.weight === selected.weight
           : true;
-
+  
         return variationMatch && countryMatch && weightMatch;
       }) || group.products[0]
     );
   }, [group.products, selected, isEnglish]);
 
+  const cartKey = `${currentProduct.id}-${currentProduct.Country ?? ""}-${currentProduct.weight ?? ""}`;
+
   const quantity =
-    currentQuantityByProductId[currentProduct.id] || 0;
+    currentQuantityByProductId[cartKey] || 0;
 
   const displayName = isEnglish
     ? currentProduct.Product
@@ -315,7 +319,7 @@ export const ProductCard = ({
                 type="button"
                 onClick={() =>
                   onUpdateQuantity(
-                    currentProduct.id,
+                    cartKey,
                     quantity - 1
                   )
                 }
@@ -332,7 +336,7 @@ export const ProductCard = ({
                 type="button"
                 onClick={() =>
                   onUpdateQuantity(
-                    currentProduct.id,
+                    cartKey,
                     quantity + 1
                   )
                 }

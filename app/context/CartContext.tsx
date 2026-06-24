@@ -28,7 +28,7 @@ export type UseOrderReturn = {
   setCustomerPhone: (phone: string) => void;
   setCustomerAddress: (address: string) => void;
   addToOrder: (product: Product) => void;
-  updateQuantity: (productId: number, newQuantity: number) => void;
+  updateQuantity: (cartKey: string, newQuantity: number) => void;
   clearOrder: () => void;
   replaceOrder: (payload: {
     selectedProducts: OrderCartItem[];
@@ -77,6 +77,9 @@ const clearStored = () => {
   localStorage.removeItem(STORAGE_KEY);
 };
 
+export const getCartKey = (product: Product) =>
+  `${product.id}-${product.Country ?? ""}-${product.weight ?? ""}`;
+
 export default function CartProvider({ children }: { children: React.ReactNode }) {
   const stored = readStored();
 
@@ -103,24 +106,36 @@ export default function CartProvider({ children }: { children: React.ReactNode }
   }, [selectedProducts, customerName, customerPhone, customerAddress]);
 
   const addToOrder = useCallback((product: Product) => {
+    const cartKey = getCartKey(product);
+  
     setSelectedProducts((prev) => {
-      const existingProduct = prev.find((item) => item.product.id === product.id);
+      const existingProduct = prev.find(
+        (item) => getCartKey(item.product) === cartKey
+      );
+  
       if (existingProduct) {
         return prev.map((item) =>
-          item.product.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
+          getCartKey(item.product) === cartKey
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
         );
       }
+  
       return [...prev, { product, quantity: 1 }];
     });
   }, []);
-
-  const updateQuantity = useCallback((productId: number, newQuantity: number) => {
+  
+  const updateQuantity = useCallback((cartKey: string, newQuantity: number) => {
     if (newQuantity < 1) {
-      setSelectedProducts((prev) => prev.filter((item) => item.product.id !== productId));
+      setSelectedProducts((prev) =>
+        prev.filter((item) => getCartKey(item.product) !== cartKey)
+      );
     } else {
       setSelectedProducts((prev) =>
         prev.map((item) =>
-          item.product.id === productId ? { ...item, quantity: newQuantity } : item
+          getCartKey(item.product) === cartKey
+            ? { ...item, quantity: newQuantity }
+            : item
         )
       );
     }

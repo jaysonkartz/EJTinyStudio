@@ -1,6 +1,7 @@
 "use client";
 
 import { useOrder, type OrderCartItem } from "@/app/hooks/useOrder";
+import { getCartKey } from "@/app/context/CartContext";
 import { useState, useCallback } from "react";
 import { Trash2, Minus, Plus, ShoppingBag, ArrowLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
@@ -33,14 +34,14 @@ export default function CartPage() {
   const getOriginLabel = (line: OrderCartItem) =>
     line.product.Country_CH || line.product.Country;
 
-  const resolveCartItemKey = (line: OrderCartItem) => String(line.product.id);
+  const resolveCartItemKey = (line: OrderCartItem) => getCartKey(line.product);
 
   const handleRemoveCartItem = async (line: OrderCartItem) => {
     const itemKey = resolveCartItemKey(line);
     setRemovingItem(itemKey);
     try {
       await new Promise((resolve) => setTimeout(resolve, 300));
-      updateQuantity(line.product.id, 0);
+      updateQuantity(itemKey, 0);
     } finally {
       setRemovingItem(null);
     }
@@ -147,7 +148,7 @@ export default function CartPage() {
                               className="p-2 hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                               disabled={quantity <= 1}
                               onClick={() =>
-                                updateQuantity(product.id, Math.max(0, quantity - 1))
+                                updateQuantity(getCartKey(product), Math.max(0, quantity - 1))
                               }
                             >
                               <Minus className="w-4 h-4" />
@@ -160,7 +161,7 @@ export default function CartPage() {
                               disabled={quantity >= maxQuantity}
                               onClick={() =>
                                 updateQuantity(
-                                  product.id,
+                                  getCartKey(product),
                                   Math.min(maxQuantity, quantity + 1)
                                 )
                               }
