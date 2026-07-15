@@ -262,31 +262,33 @@ export const ProductCard = ({
           )}
         </div>
 
-        {/* INFO */}
-        <div className="mt-4 space-y-2 text-sm">
-          <div className="flex justify-between">
-            <span className="text-gray-400">
-              {isEnglish ? "ORIGIN" : "产地"}
-            </span>
+      {/* INFO */}
+<div className="mt-4 space-y-2 text-sm">
+  <div className="flex justify-between">
+    <span className="text-gray-400">
+      {isEnglish ? "ORIGIN" : "产地"}
+    </span>
 
-            <span className="font-medium text-gray-700">
-              {isEnglish
-                ? currentProduct.Country
-                : currentProduct.Country_CH ||
-                  currentProduct.Country}
-            </span>
-          </div>
+    <span className="font-medium text-gray-700">
+      {isEnglish
+        ? countryMap[String(currentProduct.Country)]?.name ||
+          String(currentProduct.Country || "-")
+        : countryMap[String(currentProduct.Country)]?.chineseName ||
+          currentProduct.Country_CH ||
+          String(currentProduct.Country || "-")}
+    </span>
+  </div>
 
-          <div className="flex justify-between">
-            <span className="text-gray-400">
-              {isEnglish ? "WEIGHT" : "重量"}
-            </span>
+  <div className="flex justify-between">
+    <span className="text-gray-400">
+      {isEnglish ? "WEIGHT" : "重量"}
+    </span>
 
-            <span className="font-medium text-gray-700">
-              {currentProduct.weight}
-            </span>
-          </div>
-        </div>
+    <span className="font-medium text-gray-700">
+      {currentProduct.weight}
+    </span>
+  </div>
+</div>
 
         {/* BUTTON */}
         <div className="mt-auto pt-4">

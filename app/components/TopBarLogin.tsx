@@ -93,7 +93,7 @@ export default function TopBarLogin({
             className="inline-flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50"
             onClick={() => router.push("/order-history")}
           >
-            Order History
+            Purchase Again
           </button>
 
           <div ref={dropdownRef} className="relative">
