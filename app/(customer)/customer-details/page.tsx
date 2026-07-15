@@ -124,47 +124,56 @@ export default function CustomerDetails() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
-        <div className="flex items-center justify-between mb-8">
-          <button
-            className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-            onClick={() => router.push("/")}
-          >
-            <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                d="M10 19l-7-7m0 0l7-7m-7 7h18"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-              />
-            </svg>
-            Back to Main Page
-          </button>
-          {!editMode ? (
-            <button
-              className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700"
-              onClick={handleEdit}
-            >
-              Edit Profile
-            </button>
-          ) : (
-            <div className="space-x-2">
-              <button
-                className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
-                disabled={saving}
-                onClick={handleCancel}
-              >
-                Cancel
-              </button>
-              <button
-                className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700"
-                disabled={saving}
-                onClick={handleSave}
-              >
-                {saving ? "Saving..." : "Save Changes"}
-              </button>
-            </div>
-          )}
-        </div>
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+  {/* Back Button */}
+  <button
+    className="inline-flex h-12 items-center justify-center rounded-md bg-blue-600 px-5 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700"
+    onClick={() => router.push("/")}
+  >
+    <svg
+      className="mr-2 h-5 w-5"
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2}
+        d="M10 19l-7-7m0 0l7-7m-7 7h18"
+      />
+    </svg>
+
+    Back to Main Page
+  </button>
+
+  {!editMode ? (
+    <button
+      className="inline-flex h-12 items-center justify-center rounded-md bg-green-600 px-5 text-sm font-medium text-white shadow-sm transition hover:bg-green-700"
+      onClick={handleEdit}
+    >
+      Edit Profile
+    </button>
+  ) : (
+    <div className="flex flex-col gap-3 sm:flex-row">
+      <button
+        className="inline-flex h-12 items-center justify-center rounded-md border border-gray-300 bg-white px-5 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-50"
+        disabled={saving}
+        onClick={handleCancel}
+      >
+        Cancel
+      </button>
+
+      <button
+        className="inline-flex h-12 items-center justify-center rounded-md bg-green-600 px-5 text-sm font-medium text-white shadow-sm transition hover:bg-green-700 disabled:opacity-50"
+        disabled={saving}
+        onClick={handleSave}
+      >
+        {saving ? "Saving..." : "Save Changes"}
+      </button>
+    </div>
+  )}
+</div>
 
         <div className="bg-white shadow-xl rounded-lg overflow-hidden">
           <div className="bg-blue-600 px-6 py-4">

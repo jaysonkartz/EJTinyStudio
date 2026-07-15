@@ -450,11 +450,11 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
           <h2 className="text-2xl font-bold text-gray-900">
             {view === "pending" ? "Pending Approvals" : "Customer Management"}
           </h2>
-          <p className="text-sm text-gray-500 mt-1">
+          {/* <p className="text-sm text-gray-500 mt-1">
             {view === "pending"
               ? "Review and approve new customer accounts"
               : "Manage your customer database"}
-          </p>
+          </p> */}
         </div>
 
         {view !== "pending" && (
@@ -824,6 +824,58 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
       </div>
     </div>
   ))}
+</div>
+
+{/* Desktop table */}
+<div className="hidden w-full overflow-x-auto md:block">
+  <table className="min-w-[1100px] w-full divide-y divide-gray-200">
+    <thead className="bg-gray-50">
+      <tr>
+        <th className="px-3 py-3 text-left text-xs font-semibold">Customer Code</th>
+        <th className="px-3 py-3 text-left text-xs font-semibold">Name</th>
+        <th className="px-3 py-3 text-left text-xs font-semibold">Email</th>
+        <th className="px-3 py-3 text-left text-xs font-semibold">Phone</th>
+        <th className="px-3 py-3 text-left text-xs font-semibold">Address</th>
+        <th className="px-3 py-3 text-left text-xs font-semibold">Status</th>
+        <th className="px-3 py-3 text-left text-xs font-semibold">WhatsApp</th>
+        <th className="px-3 py-3 text-left text-xs font-semibold">Actions</th>
+      </tr>
+    </thead>
+
+    <tbody className="divide-y divide-gray-200 bg-white">
+      {paginatedCustomers.map((customer) => (
+        <tr key={customer.id}>
+          <td className="px-3 py-4 text-sm">{customer.customer_code || "-"}</td>
+          <td className="px-3 py-4 text-sm font-medium">{customer.name}</td>
+          <td className="px-3 py-4 text-sm break-words">{customer.email}</td>
+          <td className="px-3 py-4 text-sm whitespace-nowrap">{customer.phone || "-"}</td>
+          <td className="px-3 py-4 text-sm break-words">{customer.address || "-"}</td>
+          <td className="px-3 py-4 text-sm whitespace-nowrap">
+            {customer.status ? "Active" : "Inactive"}
+          </td>
+          <td className="px-3 py-4 text-sm whitespace-nowrap">
+            {customer.whatsapp_notifications !== false ? "Enabled" : "Disabled"}
+          </td>
+          <td className="px-3 py-4 text-sm">
+            <div className="flex gap-3 whitespace-nowrap">
+              <button
+                onClick={() => handleEdit(customer)}
+                className="text-blue-600"
+              >
+                Edit
+              </button>
+              <button
+                onClick={() => handleStatusToggle(customer.id, customer.status)}
+                className={customer.status ? "text-red-600" : "text-green-600"}
+              >
+                {customer.status ? "Deactivate" : "Activate"}
+              </button>
+            </div>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
 
 
         {!isLoading && customers.length > 0 && (

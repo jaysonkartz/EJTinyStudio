@@ -8,7 +8,11 @@ interface ProductGridProps {
   isSessionValid: boolean;
   userRole: string;
   selectedOptions: {
-    [groupKey: string]: { variation?: string; countryId?: string; weight?: string };
+    [groupKey: string]: {
+      variation?: string;
+      countryId?: string;
+      weight?: string;
+    };
   };
   selectedProducts: { product: Product; quantity: number }[];
   countryMap: { [key: string]: { name: string; chineseName: string } };
@@ -20,16 +24,14 @@ interface ProductGridProps {
     value: string
   ) => void;
   onAddToOrder: (product: Product) => void;
-  onUpdateQuantity: (productId: number, newQuantity: number) => void;
+  onUpdateQuantity: (cartKey: string, newQuantity: number) => void;
   onCustomerService: () => void;
   onOpenPhotoEditor: (product: Product) => void;
   onOpenSignupModal: () => void;
 }
 
-const isValidText = (value?: string | number | null) => {
-  if (!value) return false;
-  const text = String(value).trim();
-  return text !== "" && Number.isNaN(Number(text));
+const getCartKey = (product: Product) => {
+  return `${product.id}-${product.Country ?? ""}-${product.weight ?? ""}`;
 };
 
 export const ProductGrid = memo<ProductGridProps>(
@@ -50,29 +52,32 @@ export const ProductGrid = memo<ProductGridProps>(
     onOpenPhotoEditor,
     onOpenSignupModal,
   }) => {
-    const quantityByProductId = useMemo(() => {
-      const result: Record<number, number> = {};
+    const quantityByProductKey = useMemo(() => {
+      const result: Record<string, number> = {};
+
       selectedProducts.forEach(({ product, quantity }) => {
-        result[product.id] = quantity;
+        const cartKey = getCartKey(product);
+        result[cartKey] = quantity;
       });
+
       return result;
     }, [selectedProducts]);
 
     const categoryDisplayGroups = useMemo(() => {
       const grouped: Record<string, ProductGroup[]> = {};
-    
+
       productGroups.forEach((group) => {
         const displayCategory = isEnglish
           ? group.category
           : group.category_ch || group.category;
-    
+
         if (!grouped[displayCategory]) {
           grouped[displayCategory] = [];
         }
-    
+
         grouped[displayCategory].push(group);
       });
-    
+
       return grouped;
     }, [productGroups, isEnglish]);
 
@@ -91,7 +96,7 @@ export const ProductGrid = memo<ProductGridProps>(
                 <ProductCard
                   key={group.groupKey}
                   countryMap={countryMap}
-                  currentQuantityByProductId={quantityByProductId}
+                  currentQuantityByProductId={quantityByProductKey}
                   group={group}
                   isEnglish={isEnglish}
                   isLoggingIn={isLoggingIn}

@@ -388,7 +388,7 @@ function HomeContent({
         <ScrollToTop show={showScrollTop} onClick={scrollToTop} />
       </div>
 
-      <OrderPanel
+      {/* <OrderPanel
         countryMap={countryMap}
         customerAddress={customerAddress}
         customerName={customerName}
@@ -404,7 +404,7 @@ function HomeContent({
         onCustomerPhoneChange={setCustomerPhone}
         onSubmitOrder={handleSubmitOrder}
         onUpdateQuantity={updateOrderQuantity}
-      />
+      /> */}
 
       <SignupModal
         isOpen={isSignupModalOpen}

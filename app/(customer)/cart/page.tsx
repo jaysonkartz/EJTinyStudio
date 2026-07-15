@@ -1,46 +1,529 @@
 "use client";
 
-import { useOrder, type OrderCartItem } from "@/app/hooks/useOrder";
-import { useState, useCallback } from "react";
-import { Trash2, Minus, Plus, ShoppingBag, ArrowLeft, Loader2 } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import Link from "next/link";
+import {
+  ArrowLeft,
+  Loader2,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Trash2,
+} from "lucide-react";
+
+import {
+  useOrder,
+  type OrderCartItem,
+} from "@/app/hooks/useOrder";
+
+import { getCartKey } from "@/app/context/CartContext";
+import { supabase } from "@/app/lib/supabaseClient";
+import type { Product } from "@/app/types/product";
+
+type CountryRow = {
+  id: number;
+  country: string;
+  chineseName?: string | null;
+  is_active?: boolean;
+};
+
+type CountryMap = Record<
+  string,
+  {
+    name: string;
+    chineseName?: string;
+  }
+>;
+
+const normalizeText = (
+  value?: string | number | null
+): string => {
+  return String(value ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "");
+};
 
 export default function CartPage() {
-  const { selectedProducts, updateQuantity, clearOrder } = useOrder();
-  const [isCheckingOut, setIsCheckingOut] = useState(false);
-  const [removingItem, setRemovingItem] = useState<null | string | number>(null);
+  const {
+    selectedProducts,
+    updateQuantity,
+    clearOrder,
+    replaceCartItem,
+    setIsOrderPanelOpen,
+  } = useOrder();
 
-  const handleCheckout = async () => {
-    setIsCheckingOut(true);
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+  const [removingItem, setRemovingItem] = useState<
+    string | number | null
+  >(null);
 
-      alert("Order placed successfully! Redirecting to order confirmation...");
-    } catch {
-      alert("Checkout failed. Please try again.");
-    } finally {
-      setIsCheckingOut(false);
-    }
+  const [availableProducts, setAvailableProducts] = useState<
+    Product[]
+  >([]);
+
+  const [countryMap, setCountryMap] =
+    useState<CountryMap>({});
+
+  const [isLoadingOptions, setIsLoadingOptions] =
+    useState(true);
+
+  /*
+   * Load products and countries so the cart can locate
+   * matching product records for another variation/origin.
+   */
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadCartOptions = async () => {
+      try {
+        setIsLoadingOptions(true);
+
+        const [productsResult, countriesResult] =
+          await Promise.all([
+            supabase.from("products").select(`
+              *,
+              product_images (
+                id,
+                product_id,
+                image_url,
+                public_id,
+                sort_order,
+                is_cover
+              )
+            `),
+
+            supabase
+              .from("countries")
+              .select(
+                "id, country, chineseName, is_active"
+              )
+              .eq("is_active", true)
+              .order("country"),
+          ]);
+
+        if (productsResult.error) {
+          throw productsResult.error;
+        }
+
+        if (countriesResult.error) {
+          throw countriesResult.error;
+        }
+
+        if (!isMounted) {
+          return;
+        }
+
+        const normalizedProducts = (
+          productsResult.data || []
+        ).map((product) => ({
+          ...product,
+
+          product_images: [
+            ...(product.product_images || []),
+          ].sort((firstImage, secondImage) => {
+            if (
+              firstImage.is_cover !== secondImage.is_cover
+            ) {
+              return firstImage.is_cover ? -1 : 1;
+            }
+
+            return (
+              Number(firstImage.sort_order || 0) -
+              Number(secondImage.sort_order || 0)
+            );
+          }),
+        })) as Product[];
+
+        const mappedCountries =
+          (
+            countriesResult.data as CountryRow[] | null
+          )?.reduce<CountryMap>((result, country) => {
+            result[String(country.id)] = {
+              name: country.country,
+              chineseName: country.chineseName || "",
+            };
+
+            return result;
+          }, {}) || {};
+
+        setAvailableProducts(normalizedProducts);
+        setCountryMap(mappedCountries);
+      } catch (error) {
+        console.error(
+          "Failed to load cart product options:",
+          error
+        );
+      } finally {
+        if (isMounted) {
+          setIsLoadingOptions(false);
+        }
+      }
+    };
+
+    loadCartOptions();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  /*
+   * Open the existing order review/cart popup.
+   * Do not submit the order from this page.
+   */
+  const handleCheckout = () => {
+    setIsOrderPanelOpen(true);
   };
 
   const getCartTotal = useCallback(
     () =>
-      selectedProducts.reduce((sum, { product, quantity }) => sum + product.price * quantity, 0),
+      selectedProducts.reduce(
+        (total, { product, quantity }) =>
+          total +
+          Number(product.price || 0) * quantity,
+        0
+      ),
     [selectedProducts]
   );
 
-  const getVariationLabel = (line: OrderCartItem) => line.product.Variation;
-  const getOriginLabel = (line: OrderCartItem) =>
-    line.product.Country_CH || line.product.Country;
+  const totalItemCount = useMemo(
+    () =>
+      selectedProducts.reduce(
+        (total, item) => total + item.quantity,
+        0
+      ),
+    [selectedProducts]
+  );
 
-  const resolveCartItemKey = (line: OrderCartItem) => String(line.product.id);
+  const getVariationLabel = (
+    line: OrderCartItem
+  ): string => {
+    return (
+      line.product.Variation ||
+      line.product.Variation_CH ||
+      ""
+    );
+  };
 
-  const handleRemoveCartItem = async (line: OrderCartItem) => {
+  const getCountryDisplayName = useCallback(
+    (
+      countryId?: string | number | null,
+      fallbackChineseName?: string | null
+    ): string => {
+      if (
+        countryId === undefined ||
+        countryId === null ||
+        countryId === ""
+      ) {
+        return fallbackChineseName || "-";
+      }
+
+      const countryKey = String(countryId);
+
+      return (
+        countryMap[countryKey]?.name ||
+        fallbackChineseName ||
+        countryKey
+      );
+    },
+    [countryMap]
+  );
+
+  const getOriginLabel = (
+    line: OrderCartItem
+  ): string => {
+    return getCountryDisplayName(
+      line.product.Country,
+      line.product.Country_CH
+    );
+  };
+
+  const resolveCartItemKey = (
+    line: OrderCartItem
+  ): string => {
+    return getCartKey(line.product);
+  };
+
+  /*
+   * Variation options:
+   * same product + same country + same weight,
+   * while allowing Variation to differ.
+   */
+  const getVariationOptions = useCallback(
+    (currentProduct: Product): Product[] => {
+      const currentProductName = normalizeText(
+        currentProduct.Product
+      );
+
+      const currentCountry = normalizeText(
+        currentProduct.Country
+      );
+
+      const currentWeight = normalizeText(
+        currentProduct.weight
+      );
+
+      const matchingProducts = availableProducts.filter(
+        (candidate) => {
+          const candidateProductName = normalizeText(
+            candidate.Product
+          );
+
+          const candidateCountry = normalizeText(
+            candidate.Country
+          );
+
+          const candidateWeight = normalizeText(
+            candidate.weight
+          );
+
+          const sameProductName =
+            candidateProductName === currentProductName;
+
+          const sameCountry =
+            candidateCountry === currentCountry;
+
+          const sameWeight =
+            !currentWeight ||
+            !candidateWeight ||
+            candidateWeight === currentWeight;
+
+          return (
+            sameProductName && sameCountry && sameWeight
+          );
+        }
+      );
+
+      const uniqueVariations = new Map<string, Product>();
+
+      matchingProducts.forEach((product) => {
+        const variationKey = normalizeText(
+          product.Variation
+        );
+
+        if (
+          variationKey &&
+          !uniqueVariations.has(variationKey)
+        ) {
+          uniqueVariations.set(variationKey, product);
+        }
+      });
+
+      const currentVariationKey = normalizeText(
+        currentProduct.Variation
+      );
+
+      if (
+        currentVariationKey &&
+        !uniqueVariations.has(currentVariationKey)
+      ) {
+        uniqueVariations.set(
+          currentVariationKey,
+          currentProduct
+        );
+      }
+
+      return Array.from(
+        uniqueVariations.values()
+      ).sort((first, second) =>
+        String(first.Variation || "").localeCompare(
+          String(second.Variation || "")
+        )
+      );
+    },
+    [availableProducts]
+  );
+
+  /*
+   * Origin options:
+   * same product + same variation + same weight,
+   * while allowing Country to differ.
+   */
+  const getOriginOptions = useCallback(
+    (currentProduct: Product): Product[] => {
+      const currentProductName = normalizeText(
+        currentProduct.Product
+      );
+
+      const currentVariation = normalizeText(
+        currentProduct.Variation
+      );
+
+      const currentWeight = normalizeText(
+        currentProduct.weight
+      );
+
+      const matchingProducts = availableProducts.filter(
+        (candidate) => {
+          const candidateProductName = normalizeText(
+            candidate.Product
+          );
+
+          const candidateVariation = normalizeText(
+            candidate.Variation
+          );
+
+          const candidateWeight = normalizeText(
+            candidate.weight
+          );
+
+          const sameProductName =
+            candidateProductName === currentProductName;
+
+          const sameVariation =
+            !currentVariation ||
+            !candidateVariation ||
+            candidateVariation === currentVariation;
+
+          const sameWeight =
+            !currentWeight ||
+            !candidateWeight ||
+            candidateWeight === currentWeight;
+
+          return (
+            sameProductName &&
+            sameVariation &&
+            sameWeight
+          );
+        }
+      );
+
+      const uniqueCountries = new Map<string, Product>();
+
+      matchingProducts.forEach((product) => {
+        const countryId = String(
+          product.Country ?? ""
+        );
+
+        if (
+          countryId &&
+          !uniqueCountries.has(countryId)
+        ) {
+          uniqueCountries.set(countryId, product);
+        }
+      });
+
+      const currentCountryId = String(
+        currentProduct.Country ?? ""
+      );
+
+      if (
+        currentCountryId &&
+        !uniqueCountries.has(currentCountryId)
+      ) {
+        uniqueCountries.set(
+          currentCountryId,
+          currentProduct
+        );
+      }
+
+      return Array.from(
+        uniqueCountries.values()
+      ).sort((first, second) => {
+        const firstCountry = getCountryDisplayName(
+          first.Country,
+          first.Country_CH
+        );
+
+        const secondCountry = getCountryDisplayName(
+          second.Country,
+          second.Country_CH
+        );
+
+        return firstCountry.localeCompare(secondCountry);
+      });
+    },
+    [availableProducts, getCountryDisplayName]
+  );
+
+  const handleVariationChange = (
+    currentProduct: Product,
+    quantity: number,
+    newVariation: string
+  ) => {
+    const variationOptions =
+      getVariationOptions(currentProduct);
+
+    const replacementProduct = variationOptions.find(
+      (option) =>
+        normalizeText(option.Variation) ===
+        normalizeText(newVariation)
+    );
+
+    if (!replacementProduct) {
+      console.error(
+        "Replacement variation product not found:",
+        {
+          product: currentProduct.Product,
+          country: currentProduct.Country,
+          weight: currentProduct.weight,
+          requestedVariation: newVariation,
+        }
+      );
+
+      return;
+    }
+
+    replaceCartItem(
+      getCartKey(currentProduct),
+      replacementProduct,
+      quantity
+    );
+  };
+
+  const handleOriginChange = (
+    currentProduct: Product,
+    quantity: number,
+    newCountryId: string
+  ) => {
+    const originOptions =
+      getOriginOptions(currentProduct);
+
+    const replacementProduct = originOptions.find(
+      (option) =>
+        String(option.Country ?? "") ===
+        String(newCountryId)
+    );
+
+    if (!replacementProduct) {
+      console.error(
+        "Replacement origin product not found:",
+        {
+          product: currentProduct.Product,
+          variation: currentProduct.Variation,
+          weight: currentProduct.weight,
+          requestedCountry: newCountryId,
+        }
+      );
+
+      return;
+    }
+
+    replaceCartItem(
+      getCartKey(currentProduct),
+      replacementProduct,
+      quantity
+    );
+  };
+
+  const handleRemoveCartItem = async (
+    line: OrderCartItem
+  ) => {
     const itemKey = resolveCartItemKey(line);
+
     setRemovingItem(itemKey);
+
     try {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      updateQuantity(line.product.id, 0);
+      await new Promise((resolve) =>
+        setTimeout(resolve, 300)
+      );
+
+      updateQuantity(itemKey, 0);
     } finally {
       setRemovingItem(null);
     }
@@ -48,18 +531,24 @@ export default function CartPage() {
 
   if (!selectedProducts.length) {
     return (
-      <div className="container mx-auto p-4 min-h-[60vh] flex flex-col items-center justify-center">
+      <div className="container mx-auto flex min-h-[60vh] flex-col items-center justify-center p-4">
         <div className="text-center">
-          <ShoppingBag className="w-24 h-24 text-gray-300 mx-auto mb-4" />
-          <h1 className="text-3xl font-bold text-gray-600 mb-4">Your cart is empty</h1>
-          <p className="text-gray-500 mb-6">
-            Looks like you haven't added any items to your cart yet.
+          <ShoppingBag className="mx-auto mb-4 h-24 w-24 text-gray-300" />
+
+          <h1 className="mb-4 text-3xl font-bold text-gray-600">
+            Your cart is empty
+          </h1>
+
+          <p className="mb-6 text-gray-500">
+            Looks like you haven&apos;t added any items
+            to your cart yet.
           </p>
+
           <Link
-            className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             href="/"
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-white transition-colors hover:bg-blue-700"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="h-4 w-4" />
             Continue Shopping
           </Link>
         </div>
@@ -68,15 +557,22 @@ export default function CartPage() {
   }
 
   return (
-    <div className="container mx-auto p-4 max-w-6xl">
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-bold text-gray-800">Shopping Cart</h1>
-        <div className="flex items-center gap-4">
+    <div className="container mx-auto max-w-6xl p-4 pb-28">
+      {/* HEADER */}
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-3xl font-bold text-gray-800 sm:text-4xl">
+          Shopping Cart
+        </h1>
+
+        <div className="flex items-center justify-between gap-4 sm:justify-end">
           <span className="text-gray-600">
-            {selectedProducts.length} {selectedProducts.length === 1 ? "item" : "items"}
+            {totalItemCount}{" "}
+            {totalItemCount === 1 ? "item" : "items"}
           </span>
+
           <button
-            className="px-4 py-2 text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
+            type="button"
+            className="rounded-lg px-4 py-2 text-red-600 transition-colors hover:bg-red-50 hover:text-red-700"
             onClick={clearOrder}
           >
             Clear Cart
@@ -84,187 +580,417 @@ export default function CartPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-4">
-          {selectedProducts.map(({ product, quantity }) => {
-            const line: OrderCartItem = { product, quantity };
-            const maxQuantity = product.stock_quantity ?? 999;
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+        {/* CART ITEMS */}
+        <div className="space-y-4 lg:col-span-2">
+          {selectedProducts.map(
+            ({ product, quantity }) => {
+              const line: OrderCartItem = {
+                product,
+                quantity,
+              };
 
-            return (
-              <div
-                key={resolveCartItemKey(line)}
-                className="bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-shadow"
-              >
-                <div className="p-6">
-                  <div className="flex gap-4">
-                    {product.image_url && (
-                      <div className="flex-shrink-0">
+              const itemKey =
+                resolveCartItemKey(line);
+
+              const isRemoving =
+                removingItem === itemKey;
+
+              const maxQuantity = Number(
+                product.stock_quantity ?? 999
+              );
+
+              const variationOptions =
+                getVariationOptions(product);
+
+              const originOptions =
+                getOriginOptions(product);
+
+              const currentVariation = String(
+                product.Variation ?? ""
+              );
+
+              const currentCountryId = String(
+                product.Country ?? ""
+              );
+
+              const productImage =
+                product.image_url ||
+                product.product_images?.[0]
+                  ?.image_url ||
+                "/product-placeholder.png";
+
+              return (
+                <div
+                  key={itemKey}
+                  className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md"
+                >
+                  <div className="p-4 sm:p-6">
+                    <div className="flex flex-col gap-4 sm:flex-row">
+                      {/* PRODUCT IMAGE */}
+                      <div className="flex flex-shrink-0 justify-center sm:block">
                         <img
                           alt={product.Product}
-                          className="w-24 h-24 object-cover rounded-lg"
-                          height={96}
-                          src={product.image_url}
-                          width={96}
-                          onError={(e) => {
-                            const target = e.target as HTMLImageElement;
-                            target.src = "/product-placeholder.png";
+                          className="h-32 w-32 rounded-lg object-cover sm:h-24 sm:w-24"
+                          height={128}
+                          src={productImage}
+                          width={128}
+                          onError={(event) => {
+                            event.currentTarget.src =
+                              "/product-placeholder.png";
                           }}
                         />
                       </div>
-                    )}
 
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-lg text-gray-800 mb-2">{product.Product}</h3>
-                      {(getVariationLabel(line) || getOriginLabel(line)) && (
-                        <div className="mb-3 space-y-1 text-sm text-gray-600">
+                      {/* PRODUCT DETAILS */}
+                      <div className="min-w-0 flex-1">
+                        <h3 className="mb-3 break-words text-xl font-semibold text-gray-800">
+                          {product.Product}
+                        </h3>
+
+                        <div className="mb-4 space-y-3 text-sm text-gray-600">
+                          {/* VARIATION */}
                           {getVariationLabel(line) && (
-                            <p>
-                              Variation:{" "}
-                              <span className="font-medium text-gray-800">
-                                {getVariationLabel(line)}
-                              </span>
-                            </p>
+                            <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
+                              <label
+                                htmlFor={`variation-${itemKey}`}
+                                className="shrink-0"
+                              >
+                                Variation:
+                              </label>
+
+                              {isLoadingOptions ? (
+                                <span className="font-medium text-gray-800">
+                                  {getVariationLabel(line)}
+                                </span>
+                              ) : variationOptions.length >
+                                1 ? (
+                                <select
+                                  id={`variation-${itemKey}`}
+                                  value={currentVariation}
+                                  disabled={isRemoving}
+                                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 font-medium text-gray-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:min-w-[180px]"
+                                  onChange={(event) =>
+                                    handleVariationChange(
+                                      product,
+                                      quantity,
+                                      event.target.value
+                                    )
+                                  }
+                                >
+                                  {variationOptions.map(
+                                    (option) => {
+                                      const variation =
+                                        String(
+                                          option.Variation ??
+                                            ""
+                                        );
+
+                                      return (
+                                        <option
+                                          key={`${option.id}-${variation}`}
+                                          value={variation}
+                                        >
+                                          {variation}
+                                        </option>
+                                      );
+                                    }
+                                  )}
+                                </select>
+                              ) : (
+                                <span className="font-medium text-gray-800">
+                                  {getVariationLabel(line)}
+                                </span>
+                              )}
+                            </div>
                           )}
-                          {getOriginLabel(line) && (
-                            <p>
-                              Origin:{" "}
+
+                          {/* ORIGIN */}
+                          <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
+                            <label
+                              htmlFor={`origin-${itemKey}`}
+                              className="shrink-0"
+                            >
+                              Origin:
+                            </label>
+
+                            {isLoadingOptions ? (
                               <span className="font-medium text-gray-800">
                                 {getOriginLabel(line)}
                               </span>
-                            </p>
-                          )}
-                        </div>
-                      )}
-                      <div className="text-2xl font-bold text-blue-600 mb-4">
-                        ${product.price.toFixed(2)}/{product.UOM}
-                      </div>
+                            ) : originOptions.length >
+                              1 ? (
+                              <select
+                                id={`origin-${itemKey}`}
+                                value={currentCountryId}
+                                disabled={isRemoving}
+                                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 font-medium text-gray-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:min-w-[160px]"
+                                onChange={(event) =>
+                                  handleOriginChange(
+                                    product,
+                                    quantity,
+                                    event.target.value
+                                  )
+                                }
+                              >
+                                {originOptions.map(
+                                  (option) => {
+                                    const countryId =
+                                      String(
+                                        option.Country ??
+                                          ""
+                                      );
 
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <span className="text-gray-600 font-medium">Quantity:</span>
-                          <div className="flex items-center border border-gray-300 rounded-lg">
-                            <button
-                              className="p-2 hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                              disabled={quantity <= 1}
-                              onClick={() =>
-                                updateQuantity(product.id, Math.max(0, quantity - 1))
-                              }
-                            >
-                              <Minus className="w-4 h-4" />
-                            </button>
-                            <span className="px-4 py-2 min-w-[3rem] text-center font-medium">
-                              {quantity}
-                            </span>
-                            <button
-                              className="p-2 hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                              disabled={quantity >= maxQuantity}
-                              onClick={() =>
-                                updateQuantity(
-                                  product.id,
-                                  Math.min(maxQuantity, quantity + 1)
-                                )
-                              }
-                            >
-                              <Plus className="w-4 h-4" />
-                            </button>
+                                    return (
+                                      <option
+                                        key={`${option.id}-${countryId}`}
+                                        value={countryId}
+                                      >
+                                        {getCountryDisplayName(
+                                          option.Country,
+                                          option.Country_CH
+                                        )}
+                                      </option>
+                                    );
+                                  }
+                                )}
+                              </select>
+                            ) : (
+                              <span className="font-medium text-gray-800">
+                                {getOriginLabel(line)}
+                              </span>
+                            )}
                           </div>
-                          <span className="text-sm text-gray-500">Max: {maxQuantity}</span>
+
+                          {/* WEIGHT */}
+                          {product.weight && (
+                            <div className="flex gap-2">
+                              <span>Weight:</span>
+
+                              <span className="font-medium text-gray-800">
+                                {product.weight}
+                              </span>
+                            </div>
+                          )}
                         </div>
 
-                        <button
-                          className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
-                          disabled={removingItem === resolveCartItemKey(line)}
-                          title="Remove item"
-                          onClick={() => handleRemoveCartItem(line)}
-                        >
-                          {removingItem === resolveCartItemKey(line) ? (
-                            <Loader2 className="w-5 h-5 animate-spin" />
-                          ) : (
-                            <Trash2 className="w-5 h-5" />
-                          )}
-                        </button>
+                        {/* PRICE */}
+                        <div className="mb-5 break-words text-2xl font-bold text-blue-600">
+                          $
+                          {Number(
+                            product.price || 0
+                          ).toFixed(2)}
+                          /
+                          {product.uom ||
+                            product.UOM ||
+                            "kg"}
+                        </div>
+
+                        {/* QUANTITY */}
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+                            <span className="font-medium text-gray-600">
+                              Quantity:
+                            </span>
+
+                            <div className="flex w-fit max-w-full items-center overflow-hidden rounded-lg border border-gray-300">
+                              <button
+                                type="button"
+                                className="flex h-11 w-11 shrink-0 items-center justify-center transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+                                disabled={
+                                  quantity <= 1 ||
+                                  isRemoving
+                                }
+                                aria-label="Decrease quantity"
+                                onClick={() =>
+                                  updateQuantity(
+                                    itemKey,
+                                    Math.max(
+                                      0,
+                                      quantity - 1
+                                    )
+                                  )
+                                }
+                              >
+                                <Minus className="h-4 w-4" />
+                              </button>
+
+                              <span className="flex h-11 min-w-[3rem] items-center justify-center border-x border-gray-300 px-3 text-center font-medium">
+                                {quantity}
+                              </span>
+
+                              <button
+                                type="button"
+                                className="flex h-11 w-11 shrink-0 items-center justify-center transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+                                disabled={
+                                  quantity >=
+                                    maxQuantity ||
+                                  isRemoving
+                                }
+                                aria-label="Increase quantity"
+                                onClick={() =>
+                                  updateQuantity(
+                                    itemKey,
+                                    Math.min(
+                                      maxQuantity,
+                                      quantity + 1
+                                    )
+                                  )
+                                }
+                              >
+                                <Plus className="h-4 w-4" />
+                              </button>
+                            </div>
+
+                            <span className="text-xs text-gray-500 sm:text-sm">
+                              Max: {maxQuantity}
+                            </span>
+                          </div>
+
+                          <button
+                            type="button"
+                            className="self-end rounded-lg p-2 text-red-500 transition-colors hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
+                            disabled={isRemoving}
+                            title="Remove item"
+                            aria-label={`Remove ${product.Product}`}
+                            onClick={() =>
+                              handleRemoveCartItem(line)
+                            }
+                          >
+                            {isRemoving ? (
+                              <Loader2 className="h-5 w-5 animate-spin" />
+                            ) : (
+                              <Trash2 className="h-5 w-5" />
+                            )}
+                          </button>
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="mt-4 pt-4 border-t border-gray-100">
-                    <div className="flex justify-between items-center">
-                      <span className="text-gray-600">Item Total:</span>
-                      <span className="text-xl font-bold text-gray-800">
-                        ${(product.price * quantity).toFixed(2)}
-                      </span>
+                    {/* ITEM TOTAL */}
+                    <div className="mt-4 border-t border-gray-100 pt-4">
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="text-gray-600">
+                          Item Total:
+                        </span>
+
+                        <span className="text-xl font-bold text-gray-800">
+                          $
+                          {(
+                            Number(
+                              product.price || 0
+                            ) * quantity
+                          ).toFixed(2)}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            }
+          )}
         </div>
 
+        {/* ORDER SUMMARY */}
         <div className="lg:col-span-1">
-          <div className="bg-white border border-gray-200 rounded-xl p-6 sticky top-4">
-            <h2 className="text-xl font-bold text-gray-800 mb-6">Order Summary</h2>
+          <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6 lg:sticky lg:top-4">
+            <h2 className="mb-6 text-2xl font-bold text-gray-800">
+              Order Summary
+            </h2>
 
-            <div className="space-y-3 mb-6">
-              <div className="max-h-48 overflow-auto pr-1 space-y-2">
-                {selectedProducts.map(({ product, quantity }) => {
-                  const line: OrderCartItem = { product, quantity };
-                  return (
-                    <div
-                      key={`summary-${resolveCartItemKey(line)}`}
-                      className="text-sm text-gray-700"
-                    >
-                      <div className="flex justify-between gap-2">
-                        <span className="truncate">{product.Product}</span>
-                        <span>x{quantity}</span>
-                      </div>
-                      {(getVariationLabel(line) || getOriginLabel(line)) && (
-                        <p className="text-xs text-gray-500 truncate">
-                          {getVariationLabel(line) ? `Variation: ${getVariationLabel(line)}` : ""}
-                          {getVariationLabel(line) && getOriginLabel(line) ? " | " : ""}
-                          {getOriginLabel(line) ? `Origin: ${getOriginLabel(line)}` : ""}
+            <div className="mb-6 space-y-3">
+              <div className="max-h-48 space-y-3 overflow-auto pr-1">
+                {selectedProducts.map(
+                  ({ product, quantity }) => {
+                    const line: OrderCartItem = {
+                      product,
+                      quantity,
+                    };
+
+                    return (
+                      <div
+                        key={`summary-${resolveCartItemKey(
+                          line
+                        )}`}
+                        className="text-sm text-gray-700"
+                      >
+                        <div className="flex justify-between gap-3">
+                          <span className="min-w-0 flex-1 break-words">
+                            {product.Product}
+                          </span>
+
+                          <span className="shrink-0">
+                            x{quantity}
+                          </span>
+                        </div>
+
+                        <p className="mt-1 break-words text-xs text-gray-500">
+                          {getVariationLabel(line)
+                            ? `Variation: ${getVariationLabel(
+                                line
+                              )} | `
+                            : ""}
+
+                          Origin: {getOriginLabel(line)}
+
+                          {product.weight
+                            ? ` | Weight: ${product.weight}`
+                            : ""}
                         </p>
-                      )}
-                    </div>
-                  );
-                })}
+                      </div>
+                    );
+                  }
+                )}
               </div>
-              <div className="flex justify-between text-gray-600">
+
+              <div className="flex justify-between gap-4 text-gray-600">
                 <span>
-                  Subtotal ({selectedProducts.length}{" "}
-                  {selectedProducts.length === 1 ? "item" : "items"})
+                  Subtotal ({totalItemCount}{" "}
+                  {totalItemCount === 1
+                    ? "item"
+                    : "items"}
+                  )
                 </span>
-                <span>${getCartTotal().toFixed(2)}</span>
+
+                <span className="shrink-0">
+                  ${getCartTotal().toFixed(2)}
+                </span>
               </div>
+
               <div className="flex justify-between text-gray-600">
                 <span>Shipping</span>
-                <span className="text-green-600">Free</span>
+
+                <span className="text-green-600">
+                  Free
+                </span>
               </div>
+
               <div className="border-t border-gray-200 pt-3">
                 <div className="flex justify-between text-lg font-bold text-gray-800">
                   <span>Total</span>
-                  <span>${getCartTotal().toFixed(2)}</span>
+
+                  <span>
+                    ${getCartTotal().toFixed(2)}
+                  </span>
                 </div>
               </div>
             </div>
 
+            {/* OPEN ORDER REVIEW POPUP */}
             <button
-              className="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-semibold hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
-              disabled={isCheckingOut}
+              type="button"
+              className="flex w-full items-center justify-center rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={selectedProducts.length === 0}
               onClick={handleCheckout}
             >
-              {isCheckingOut ? (
-                <>
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  Processing...
-                </>
-              ) : (
-                "Proceed to Checkout"
-              )}
+              Proceed to Checkout
             </button>
 
             <div className="mt-4 text-center">
-              <Link className="text-blue-600 hover:text-blue-700 text-sm font-medium" href="/">
+              <Link
+                href="/"
+                className="text-sm font-medium text-blue-600 hover:text-blue-700"
+              >
                 Continue Shopping
               </Link>
             </div>

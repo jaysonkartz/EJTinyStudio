@@ -50,7 +50,7 @@ interface OrderPanelProps {
   isSubmitting: boolean;
   session: any;
   onClose: () => void;
-  onUpdateQuantity: (productId: number, newQuantity: number) => void;
+  onUpdateQuantity: (cartKey: string, newQuantity: number) => void;
   onCustomerNameChange: (name: string) => void;
   onCustomerPhoneChange: (phone: string) => void;
   onCustomerAddressChange: (address: string) => void;
@@ -228,7 +228,6 @@ export const OrderPanel = memo<OrderPanelProps>(
       (sum, item) => sum + item.product.price * item.quantity,
       0
     );
-
     const gstRate = 0.09; // 9% GST
     const gstAmount = subtotal * gstRate;
     const totalAmount = subtotal + gstAmount;
@@ -878,6 +877,7 @@ export const OrderPanel = memo<OrderPanelProps>(
                         const variation = getVariationLabel(product);
                         const origin = getOriginLabel(product);
                         const weight = getWeightLabel(product);
+                        const cartKey = `${product.id}-${product.Country ?? ""}-${product.weight ?? ""}`;
 
                         return (
                           <div key={product.id} className="p-3 bg-gray-50 rounded-lg">
@@ -912,21 +912,21 @@ export const OrderPanel = memo<OrderPanelProps>(
                               <div className="flex items-center gap-2">
                                 <button
                                   className="px-2 py-1 bg-gray-200 rounded hover:bg-gray-300 text-sm"
-                                  onClick={() => onUpdateQuantity(product.id, quantity - 1)}
+                                  onClick={() => onUpdateQuantity(cartKey, quantity - 1)}
                                 >
                                   -
                                 </button>
                                 <span className="text-sm">{quantity}</span>
                                 <button
                                   className="px-2 py-1 bg-gray-200 rounded hover:bg-gray-300 text-sm"
-                                  onClick={() => onUpdateQuantity(product.id, quantity + 1)}
+                                  onClick={() => onUpdateQuantity(cartKey, quantity + 1)}
                                 >
                                   +
                                 </button>
                               </div>
                               <button
                                 className="text-red-500 hover:text-red-700 text-sm"
-                                onClick={() => onUpdateQuantity(product.id, 0)}
+                                onClick={() => onUpdateQuantity(cartKey, 0)}
                               >
                                 {isEnglish ? "Remove" : "移除"}
                               </button>
