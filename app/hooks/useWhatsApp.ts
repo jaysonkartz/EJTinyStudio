@@ -59,75 +59,67 @@ export const useWhatsApp = () => {
       const message = inquiryLines.join("\n");
 
       const whatsappUrl =
-        `https://wa.me/${WHATSAPP_PHONE_NUMBER}` +
-        `?text=${encodeURIComponent(message)}`;
+  `https://wa.me/${WHATSAPP_PHONE_NUMBER}` +
+  `?text=${encodeURIComponent(message)}`;
 
-      window.open(whatsappUrl, "_blank");
+window.open(
+  whatsappUrl,
+  "_blank",
+  "noopener,noreferrer"
+);
     },
     []
   );
 
   const sendWhatsAppNotification = useCallback(
     (orderDetails: OrderDetails) => {
-      const itemLines = orderDetails.items.flatMap(
-        (item, index) => {
-          const lines = [
-            `- ${item.productName} x ${item.quantity} @ $${Number(
-              item.price
-            ).toFixed(2)}`,
-          ];
-
-          if (item.variation) {
-            lines.push(
-              `  Variation: ${item.variation}`
-            );
-          }
-
-          if (item.country) {
-            lines.push(
-              `  Country: ${item.country}`
-            );
-          }
-
-          if (item.weight) {
-            lines.push(
-              `  Weight: ${item.weight}`
-            );
-          }
-
-          if (
-            index <
-            orderDetails.items.length - 1
-          ) {
-            lines.push("");
-          }
-
-          return lines;
+      const itemLines: string[] = [];
+  
+      orderDetails.items.forEach((item, index) => {
+        itemLines.push(
+          `- ${item.productName} x ${item.quantity} @ $${Number(
+            item.price
+          ).toFixed(2)}`
+        );
+  
+        if (item.variation) {
+          itemLines.push(`  Variation: ${item.variation}`);
         }
-      );
-
-      const lines = [
-        "🛍️ *New Order Notification*",
+  
+        if (item.country) {
+          itemLines.push(`  Country: ${item.country}`);
+        }
+  
+        if (item.weight) {
+          itemLines.push(`  Weight: ${item.weight}`);
+        }
+  
+        if (index < orderDetails.items.length - 1) {
+          itemLines.push("");
+        }
+      });
+  
+      const message = [
+        "New Order Notification",
         `Order ID: ${orderDetails.orderId}`,
         `Customer: ${orderDetails.customerName}`,
-        `Total Amount: $${Number(
-          orderDetails.totalAmount
-        ).toFixed(2)}`,
+        `Total Amount: $${Number(orderDetails.totalAmount).toFixed(2)}`,
         "",
-        "*Order Items:*",
+        "Order Items:",
         ...itemLines,
         "",
         "Please check the admin panel for more details.",
-      ];
-
-      const message = lines.join("\n");
-
+      ].join("\n");
+  
       const whatsappUrl =
-        `https://api.whatsapp.com/send` +
-        `?phone=${WHATSAPP_PHONE_NUMBER}` +
-        `&text=${encodeURIComponent(message)}`;
-
-      window.open(whatsappUrl, "_blank");
+        `https://wa.me/${WHATSAPP_PHONE_NUMBER}` +
+        `?text=${encodeURIComponent(message)}`;
+  
+      window.open(
+        whatsappUrl,
+        "_blank",
+        "noopener,noreferrer"
+      );
     },
     []
   );

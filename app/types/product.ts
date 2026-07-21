@@ -65,8 +65,8 @@ export interface SelectedOptions {
 }
 
 export interface Country {
-  id: string;
-  name: string;
+  id: number;
+  country: string;
   chineseName: string;
 }
 
@@ -81,9 +81,13 @@ export interface OrderDetails {
   orderId: number;
   customerName: string;
   totalAmount: number;
+
   items: Array<{
     productName: string;
     quantity: number;
     price: number;
+    variation?: string | null;
+    country?: string | null;
+    weight?: string | null;
   }>;
 }
