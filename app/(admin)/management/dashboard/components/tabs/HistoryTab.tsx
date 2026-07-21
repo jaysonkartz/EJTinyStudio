@@ -108,7 +108,7 @@ export default function HistoryTab(props: HistoryTabProps) {
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">{order.id}</td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          {new Date(order.created_at).toLocaleDateString()}
+                         {new Date(order.created_at).toLocaleDateString("en-GB")}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           {order.customer_name}
