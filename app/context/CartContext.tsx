@@ -620,40 +620,31 @@ const [hasHydrated, setHasHydrated] = useState(false);
             throw orderError;
           }
 
-          const orderItems =
-            selectedProducts.map(
-              (item) => ({
-                order_id:
-                  order.id,
-                product_id:
-                  item.product.id,
-                quantity:
-                  item.quantity,
-                price:
-                  item.product
-                    .price,
-                total_price:
-                  Number(
-                    item.product
-                      .price || 0
-                  ) *
-                  item.quantity,
-                product_name:
-                  isEnglish
-                    ? item.product
-                        .Product
-                    : item.product
-                        .Product_CH ||
-                      item.product
-                        .Product,
-                product_code:
-                  item.product[
-                    "Item Code"
-                  ] || "N/A",
-                created_at:
-                  new Date().toISOString(),
-              })
-            );
+          const orderItems = selectedProducts.map((item) => ({
+            order_id: order.id,
+            product_id: item.product.id,
+          
+            quantity: item.quantity,
+            price: item.product.price,
+            total_price: Number(item.product.price || 0) * item.quantity,
+          
+            product_name: isEnglish
+              ? item.product.Product
+              : item.product.Product_CH || item.product.Product,
+          
+            product_code: item.product["Item Code"] || "N/A",
+          
+            // NEW
+            variation: item.product.Variation ?? null,
+            variation_ch: item.product.Variation_CH ?? null,
+          
+            country: item.product.Country ?? null,
+            country_ch: item.product.Country_CH ?? null,
+          
+            weight: item.product.weight ?? null,
+          
+            created_at: new Date().toISOString(),
+          }));
 
           const {
             error:
@@ -670,24 +661,28 @@ const [hasHydrated, setHasHydrated] = useState(false);
             orderId: order.id,
             customerName,
             totalAmount,
-            items:
-              selectedProducts.map(
-                (item) => ({
-                  productName:
-                    isEnglish
-                      ? item.product
-                          .Product
-                      : item.product
-                          .Product_CH ||
-                        item.product
-                          .Product,
-                  quantity:
-                    item.quantity,
-                  price:
-                    item.product
-                      .price,
-                })
-              ),
+          
+            items: selectedProducts.map((item) => ({
+              productName: isEnglish
+                ? item.product.Product
+                : item.product.Product_CH ||
+                  item.product.Product,
+          
+              variation: isEnglish
+                ? item.product.Variation
+                : item.product.Variation_CH ||
+                  item.product.Variation,
+          
+              country: isEnglish
+                ? item.product.Country
+                : item.product.Country_CH ||
+                  item.product.Country,
+          
+              weight: item.product.weight,
+          
+              quantity: item.quantity,
+              price: Number(item.product.price || 0),
+            })),
           });
 
           clearOrder();
@@ -699,20 +694,27 @@ const [hasHydrated, setHasHydrated] = useState(false);
           );
 
           return true;
-        } catch (error) {
-          console.error(
-            "Error submitting order:",
-            error
-          );
-
+        } catch (error: any) {
+          console.error("Error submitting order:", {
+            message: error?.message,
+            details: error?.details,
+            hint: error?.hint,
+            code: error?.code,
+            fullError: error,
+          });
+        
           alert(
             isEnglish
-              ? "Error submitting order. Please try again."
-              : "提交订单时出错，请重试。"
+              ? `Error submitting order: ${
+                  error?.message || "Unknown database error"
+                }`
+              : `提交订单时出错：${
+                  error?.message || "未知数据库错误"
+                }`
           );
-
+        
           return false;
-        } finally {
+        }finally {
           setIsSubmitting(
             false
           );

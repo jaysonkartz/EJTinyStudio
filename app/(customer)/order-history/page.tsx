@@ -52,35 +52,55 @@ export default function OrderHistory() {
         return;
       }
 
-      const productIds = items.map((i: any) => i.product_id);
-
-      const { data: products, error: productsError } = await (supabase.from("products") as any)
-        .select(
-          `
-          id,
-          "Item Code",
-          Product,
-          Product_CH,
-          Category,
-          weight,
-          UOM,
-          Country,
-          price,
-          uom,
-          stock_quantity,
-          image_url
-        `
+      const productIds = Array.from(
+        new Set(
+          items
+            .map((item: any) => item.product_id)
+            .filter(
+              (
+                id: unknown
+              ): id is string | number =>
+                id !== null &&
+                id !== undefined
+            )
         )
-        .in("id", productIds);
-
-      if (productsError) {
-        console.error("Error fetching product details for reorder:", productsError);
+      );
+      
+      if (productIds.length === 0) {
+        alert("No valid products were found in this order.");
+        return;
       }
+      
+      const { data: products, error: productsError } = await supabase
+        .from("products")
+        .select("*")
+        .in("id", productIds);
+      
+      if (productsError) {
+        console.error("Error fetching product details for reorder:", {
+          message: productsError.message,
+          details: productsError.details,
+          hint: productsError.hint,
+          code: productsError.code,
+          productIds,
+        });
+      
+        alert(`Unable to reorder: ${productsError.message}`);
+        return;
+      }
+      
+      const productMap = new Map(
+        (products ?? []).map((product: any) => [
+          String(product.id),
+          product,
+        ])
+      );
 
-      const productMap = new Map((products || []).map((p: any) => [p.id, p]));
 
       const reorderItems = items.map((item: any) => {
-        const product = productMap.get(item.product_id);
+        const product = productMap.get(
+          String(item.product_id)
+        );
 
         return {
           product: product || {
@@ -156,8 +176,19 @@ export default function OrderHistory() {
         let itemsDataResult: any[] = [];
         if (orderIds.length > 0) {
           const { data = [] } = await (supabase.from("order_items") as any)
-            .select("order_id, product_id, quantity, price, product_name")
-            .in("order_id", orderIds);
+  .select(`
+    order_id,
+    product_id,
+    quantity,
+    price,
+    product_name,
+    variation,
+    variation_ch,
+    country,
+    country_ch,
+    weight
+  `)
+  .in("order_id", orderIds);
           itemsDataResult = data;
         }
 
@@ -291,7 +322,7 @@ export default function OrderHistory() {
                       Order #{order.id}
                     </h3>
                     <p className="text-sm text-gray-500">
-                      {new Date(order.created_at).toLocaleDateString()}
+                     {new Date(order.created_at).toLocaleDateString("en-GB")}
                     </p>
                   </div>
 
@@ -335,21 +366,52 @@ export default function OrderHistory() {
                 <div className="mt-4">
                   <h4 className="mb-2 text-sm font-medium text-gray-500">Items</h4>
                   <div className="space-y-2">
-                    {orderItems[String(order.id)].map(
-                      (
-                        item: { product_name: string; quantity: number; price: number },
-                        index: number
-                      ) => (
-                        <div key={index} className="flex justify-between gap-3 text-sm">
-                          <span className="text-gray-900">
-                            {item.product_name} x {item.quantity}
-                          </span>
-                          <span className="shrink-0 text-gray-500">
-                            ${(item.price * item.quantity).toFixed(2)}
-                          </span>
-                        </div>
-                      )
-                    )}
+                  {orderItems[String(order.id)].map(
+  (item: any, index: number) => {
+    const optionText = [
+      item.variation
+        ? `Variation: ${item.variation}`
+        : null,
+
+      item.country
+        ? `Country: ${item.country}`
+        : null,
+
+      item.weight
+        ? `Weight: ${item.weight}`
+        : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+
+    return (
+      <div
+        key={`${item.product_id}-${index}`}
+        className="flex justify-between gap-3 text-sm"
+      >
+        <div className="min-w-0">
+          <div className="text-gray-900">
+            {item.product_name} x {item.quantity}
+          </div>
+
+          {optionText && (
+            <div className="mt-1 text-xs text-gray-500">
+              {optionText}
+            </div>
+          )}
+        </div>
+
+        <span className="shrink-0 text-gray-500">
+          $
+          {(
+            Number(item.price || 0) *
+            Number(item.quantity || 0)
+          ).toFixed(2)}
+        </span>
+      </div>
+    );
+  }
+)}
                   </div>
                 </div>
               )}
