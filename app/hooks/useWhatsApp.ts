@@ -108,7 +108,7 @@ window.open(
         "Order Items:",
         ...itemLines,
         "",
-        "Please check the admin panel for more details.",
+
       ].join("\n");
   
       const whatsappUrl =
