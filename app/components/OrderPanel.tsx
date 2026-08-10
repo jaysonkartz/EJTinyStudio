@@ -4,6 +4,7 @@ import React, { memo, useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence as FramerAnimatePresence } from "framer-motion";
 import { ChevronLeft, Loader2, Plus } from "lucide-react";
 import { supabase } from "@/app/lib/supabaseClient";
+import { getCartKey } from "@/app/context/CartContext";
 import OrderReview from "./OrderReview";
 
 const AnimatePresence = FramerAnimatePresence as unknown as React.FC<
@@ -877,10 +878,10 @@ export const OrderPanel = memo<OrderPanelProps>(
                         const variation = getVariationLabel(product);
                         const origin = getOriginLabel(product);
                         const weight = getWeightLabel(product);
-                        const cartKey = `${product.id}-${product.Country ?? ""}-${product.weight ?? ""}`;
+                        const cartKey = getCartKey(product);
 
                         return (
-                          <div key={product.id} className="p-3 bg-gray-50 rounded-lg">
+                          <div key={cartKey} className="p-3 bg-gray-50 rounded-lg">
                             <div className="flex justify-between items-start mb-1">
                               <p className="text-sm font-medium">
                                 {isEnglish ? product.Product : product.Product_CH}
@@ -911,6 +912,7 @@ export const OrderPanel = memo<OrderPanelProps>(
                             <div className="flex items-center justify-between mt-2">
                               <div className="flex items-center gap-2">
                                 <button
+                                  type="button"
                                   className="px-2 py-1 bg-gray-200 rounded hover:bg-gray-300 text-sm"
                                   onClick={() => onUpdateQuantity(cartKey, quantity - 1)}
                                 >
@@ -918,6 +920,7 @@ export const OrderPanel = memo<OrderPanelProps>(
                                 </button>
                                 <span className="text-sm">{quantity}</span>
                                 <button
+                                  type="button"
                                   className="px-2 py-1 bg-gray-200 rounded hover:bg-gray-300 text-sm"
                                   onClick={() => onUpdateQuantity(cartKey, quantity + 1)}
                                 >
@@ -925,6 +928,7 @@ export const OrderPanel = memo<OrderPanelProps>(
                                 </button>
                               </div>
                               <button
+                                type="button"
                                 className="text-red-500 hover:text-red-700 text-sm"
                                 onClick={() => onUpdateQuantity(cartKey, 0)}
                               >

@@ -2,7 +2,13 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Autocomplete, AutocompleteItem } from "@heroui/react";
+import { Plus } from "lucide-react";
 import { supabase } from "@/app/lib/supabaseClient";
+import {
+  getCloudinaryCloudName,
+  getCloudinaryUploadPreset,
+} from "@/app/lib/cloudinary";
+import EditProductModal from "@/app/components/EditProductModal";
 import VariantManager from "@/app/components/VariantManager";
 import VariantExtractor from "@/app/components/VariantExtractor";
 import { ProductVariant } from "@/app/types/product";
@@ -123,7 +129,129 @@ export function ProductVariantsSection({
   }, [loadedVariantProductIds]);
 
   const [useNewVariantSystem, setUseNewVariantSystem] = useState(false);
+  const [isAddProductOpen, setIsAddProductOpen] = useState(false);
   const [selectedProductForVariants, setSelectedProductForVariants] = useState<number | null>(null);
+
+  type ModalProduct = NonNullable<
+    React.ComponentProps<typeof EditProductModal>["product"]
+  >;
+
+  const handleProductCreate = useCallback(
+    async (newProduct: Partial<ModalProduct>, imageFile?: File | null) => {
+      const itemCode = newProduct["Item Code"]?.trim();
+
+      if (!itemCode) {
+        throw new Error("Item Code is required");
+      }
+
+      const { data: duplicate, error: duplicateError } = await supabase
+        .from("products")
+        .select("id")
+        .eq("Item Code", itemCode)
+        .maybeSingle();
+
+      if (duplicateError) throw duplicateError;
+      if (duplicate) {
+        throw new Error(`Item Code ${itemCode} already exists`);
+      }
+
+      const {
+        id: _id,
+        variants: _variants,
+        created_at: _createdAt,
+        updated_at: _updatedAt,
+        ...productData
+      } = newProduct;
+
+      const { data: createdProduct, error: insertError } = await supabase
+        .from("products")
+        .insert({
+          ...productData,
+          "Item Code": itemCode,
+          Product: newProduct.Product?.trim(),
+          Product_CH: newProduct.Product_CH?.trim() || null,
+          Category: newProduct.Category?.trim(),
+          Country: String(newProduct.Country ?? ""),
+          Variation: newProduct.Variation?.trim() || null,
+          weight: newProduct.weight?.trim() || null,
+          UOM: newProduct.UOM?.trim() || null,
+          price: Number(newProduct.price) || 0,
+          stock_quantity: Number(newProduct.stock_quantity) || 0,
+        })
+        .select("id")
+        .single();
+
+      if (insertError) throw insertError;
+
+      if (imageFile) {
+        try {
+          const cloudName = getCloudinaryCloudName();
+          const uploadPreset = getCloudinaryUploadPreset();
+
+          if (!cloudName || !uploadPreset) {
+            throw new Error("Cloudinary configuration missing");
+          }
+
+          const formData = new FormData();
+          formData.append("file", imageFile, imageFile.name);
+          formData.append("upload_preset", uploadPreset);
+          formData.append("folder", `products/${createdProduct.id}`);
+
+          const uploadResponse = await fetch(
+            `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+            { method: "POST", body: formData }
+          );
+
+          const uploadText = await uploadResponse.text();
+          if (!uploadResponse.ok) {
+            throw new Error(
+              `Cloudinary upload failed: ${uploadResponse.status} - ${uploadText}`
+            );
+          }
+
+          const uploadedImage = JSON.parse(uploadText) as { secure_url?: string };
+          if (!uploadedImage.secure_url) {
+            throw new Error("Cloudinary did not return an image URL");
+          }
+
+          const { error: imageRowError } = await supabase
+            .from("product_images")
+            .insert({
+              product_id: createdProduct.id,
+              image_url: uploadedImage.secure_url,
+              sort_order: 0,
+              is_cover: true,
+            });
+
+          if (imageRowError) throw imageRowError;
+
+          const { error: coverError } = await supabase
+            .from("products")
+            .update({ image_url: uploadedImage.secure_url })
+            .eq("id", createdProduct.id);
+
+          if (coverError) throw coverError;
+        } catch (imageError) {
+          console.error("Product created, but image upload failed:", imageError);
+          alert(
+            `Product was created, but its photo could not be saved: ${
+              imageError instanceof Error ? imageError.message : "Unknown error"
+            }`
+          );
+        }
+      }
+
+      await fetchCategories();
+      clearVariantCache();
+      setSelectedProductForVariants(createdProduct.id);
+      setIsAddProductOpen(false);
+    },
+    [clearVariantCache, fetchCategories]
+  );
+
+  const handleUnusedProductUpdate = useCallback(async () => {
+    throw new Error("Product update is unavailable in Add Product mode");
+  }, []);
 
   const productVariantOptions = useMemo(() => {
     const uniqueProducts = new Map<string, Product & { categoryName: string }>();
@@ -175,16 +303,37 @@ export function ProductVariantsSection({
         <h2 className="text-2xl font-bold text-gray-900" id="product-variants-heading">
           Product variants
         </h2>
-        <label className="hidden items-center text-sm">
-          <input
-            checked={useNewVariantSystem}
-            className="mr-2"
-            type="checkbox"
-            onChange={(e) => setUseNewVariantSystem(e.target.checked)}
-          />
-          Use New Variant System
-        </label>
+        <div className="flex items-center gap-3">
+          <button
+            className="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+            type="button"
+            onClick={() => setIsAddProductOpen(true)}
+          >
+            <Plus className="h-4 w-4" />
+            Add New Product
+          </button>
+
+          <label className="hidden items-center text-sm">
+            <input
+              checked={useNewVariantSystem}
+              className="mr-2"
+              type="checkbox"
+              onChange={(e) => setUseNewVariantSystem(e.target.checked)}
+            />
+            Use New Variant System
+          </label>
+        </div>
       </div>
+
+      {isAddProductOpen && (
+        <EditProductModal
+          product={null}
+          onClose={() => setIsAddProductOpen(false)}
+          onCreate={handleProductCreate}
+          onUpdate={handleUnusedProductUpdate}
+          onRefetchProducts={fetchCategories}
+        />
+      )}
 
       <Autocomplete
   aria-label="Select product to manage variants"

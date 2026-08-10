@@ -1,10 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { CldImage } from "next-cloudinary";
 import EditUserModal from "@/app/components/EditUserModal";
 import type { User } from "../../types";
+import ResetPasswordModal from "@/app/components/ResetPasswordModal";
 
 export type UsersTabProps = {
   users: User[];
@@ -34,6 +35,8 @@ export default function UsersTab(props: UsersTabProps) {
     setIsEditModalOpen,
     fetchUsers,
   } = props;
+
+  const [resetPasswordUser, setResetPasswordUser] = useState<User | null>(null);
 
   return (
     <motion.div
@@ -122,6 +125,16 @@ export default function UsersTab(props: UsersTabProps) {
                       >
                         Edit
                       </button>
+                      <button
+  type="button"
+  className="mr-4 text-amber-600 hover:text-amber-900"
+  onClick={() => {
+    console.log("Reset password clicked:", user);
+    setResetPasswordUser(user);
+  }}
+>
+  Reset Password
+</button>
                       <button className="text-red-600 hover:text-red-900" onClick={() => {}}>
                         Delete
                       </button>
@@ -271,6 +284,11 @@ export default function UsersTab(props: UsersTabProps) {
         onUpdate={() => {
           fetchUsers(currentUserPage);
         }}
+      />
+      <ResetPasswordModal
+        isOpen={resetPasswordUser !== null}
+        user={resetPasswordUser}
+        onClose={() => setResetPasswordUser(null)}
       />
     </motion.div>
   );

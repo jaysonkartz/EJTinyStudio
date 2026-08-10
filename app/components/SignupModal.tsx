@@ -76,6 +76,16 @@ export default function SignupModal({ isOpen, onClose, onLoginSuccess }: SignupM
   const [isRegistering, setIsRegistering] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
+  useEffect(() => {
+    if (!isOpen) return;
+
+    // Every new modal opening starts as a clean customer login.
+    setIsRegistering(false);
+    setShowPassword(false);
+    setError("");
+    setFormData((prev) => ({ ...prev, password: "" }));
+  }, [isOpen]);
+
   const [isGettingLocation, setIsGettingLocation] = useState(false);
   const [locationError, setLocationError] = useState("");
   const [postalCodeError, setPostalCodeError] = useState("");
@@ -685,10 +695,15 @@ export default function SignupModal({ isOpen, onClose, onLoginSuccess }: SignupM
               <div className="relative">
                 <input
                   required
+                  autoComplete={isRegistering ? "new-password" : "current-password"}
                   className="w-full rounded-md border border-gray-300 px-4 py-2 pr-11 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  id="password"
-                  minLength={8}
-                  placeholder="Enter your password (min 8 chars)"
+                  id={isRegistering ? "register-password" : "login-password"}
+                  minLength={isRegistering ? 8 : undefined}
+                  placeholder={
+                    isRegistering
+                      ? "Enter your password (min 8 chars)"
+                      : "Enter your password"
+                  }
                   type={showPassword ? "text" : "password"}
                   value={formData.password}
                   onChange={(e) => setFormData((prev) => ({ ...prev, password: e.target.value }))}
@@ -703,7 +718,7 @@ export default function SignupModal({ isOpen, onClose, onLoginSuccess }: SignupM
                 </button>
               </div>
 
-              {formData.password && (
+              {isRegistering && formData.password && (
                 <div className="mt-2">
                   <div className="mb-2 h-2 w-full rounded-full bg-gray-200">
                     <div
@@ -760,7 +775,12 @@ export default function SignupModal({ isOpen, onClose, onLoginSuccess }: SignupM
               <button
                 className="text-blue-600 hover:underline"
                 type="button"
-                onClick={() => setIsRegistering((v) => !v)}
+                onClick={() => {
+                  setIsRegistering((prev) => !prev);
+                  setShowPassword(false);
+                  setError("");
+                  setFormData((prev) => ({ ...prev, password: "" }));
+                }}
               >
                 {isRegistering ? "Already have an account? Sign in" : "New customer? Register here"}
               </button>

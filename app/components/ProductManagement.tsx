@@ -45,6 +45,7 @@ export default function ProductManagement() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [isAddingProduct, setIsAddingProduct] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isPhotoEditorOpen, setIsPhotoEditorOpen] = useState(false);
   const [selectedProductForPhoto, setSelectedProductForPhoto] = useState<Product | null>(null);
@@ -173,6 +174,45 @@ export default function ProductManagement() {
     []
   );
 
+  const handleProductCreate = useCallback(
+    async (newProduct: Partial<Product>) => {
+      const itemCode = newProduct["Item Code"]?.trim();
+
+      if (!itemCode) {
+        throw new Error("Item Code is required");
+      }
+
+      const { data: duplicate, error: duplicateError } = await supabase
+        .from("products")
+        .select("id")
+        .eq("Item Code", itemCode)
+        .maybeSingle();
+
+      if (duplicateError) throw duplicateError;
+      if (duplicate) throw new Error(`Item Code ${itemCode} already exists`);
+
+      const { variants: _variants, id: _id, created_at: _createdAt, updated_at: _updatedAt, ...insertData } =
+        newProduct as Partial<Product>;
+
+      const { error: insertError } = await supabase.from("products").insert({
+        ...insertData,
+        "Item Code": itemCode,
+        Product: newProduct.Product?.trim(),
+        Product_CH: newProduct.Product_CH?.trim() || null,
+        Variation: newProduct.Variation?.trim() || null,
+        weight: newProduct.weight?.trim() || null,
+        price: Number(newProduct.price) || 0,
+        stock_quantity: Number(newProduct.stock_quantity) || 0,
+      });
+
+      if (insertError) throw insertError;
+
+      await fetchProducts();
+      setIsAddingProduct(false);
+    },
+    [fetchProducts]
+  );
+
   const handleProductDelete = useCallback(async (productId: number) => {
     if (!confirm("Are you sure you want to delete this product?")) return;
 
@@ -251,8 +291,8 @@ export default function ProductManagement() {
         <button
           className="flex items-center gap-2 bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition-colors"
           onClick={() => {
-            setEditingProduct({} as Product);
-            setIsEditModalOpen(true);
+            setEditingProduct(null);
+            setIsAddingProduct(true);
           }}
         >
           <Plus className="w-4 h-4" />
@@ -396,6 +436,16 @@ export default function ProductManagement() {
             setEditingProduct(null);
             setIsEditModalOpen(false);
           }}
+          onRefetchProducts={fetchProducts}
+          onUpdate={handleProductUpdate}
+        />
+      )}
+
+      {isAddingProduct && (
+        <EditProductModal
+          product={null}
+          onClose={() => setIsAddingProduct(false)}
+          onCreate={handleProductCreate}
           onRefetchProducts={fetchProducts}
           onUpdate={handleProductUpdate}
         />

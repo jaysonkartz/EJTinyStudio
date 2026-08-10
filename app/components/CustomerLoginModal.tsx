@@ -896,20 +896,6 @@ export default function CustomerLoginModal({
                 )}
               </div>
 
-              {/* {!isRegistering && (
-                <div className="text-right">
-                  <button
-                    className="text-sm text-blue-600 hover:text-blue-500 transition-colors duration-200"
-                    type="button"
-                    onClick={() => {
-                      onClose();
-                      router.push("/forgot-password");
-                    }}
-                  >
-                    Forgot password?
-                  </button>
-                </div>
-              )} */}
 
 {!isRegistering && (
   <div className="text-center">
@@ -935,21 +921,6 @@ export default function CustomerLoginModal({
   {isLoading ? "Processing..." : isRegistering ? "Sign Up" : "Sign In"}
 </button>
 
-{/* FORGOT PASSWORD */}
-{!isRegistering && (
-  <div className="flex justify-end">
-    <button
-      className="text-sm text-blue-600 hover:text-blue-500 transition-colors duration-200"
-      type="button"
-      onClick={() => {
-        onClose();
-        router.push("/forgot-password");
-      }}
-    >
-      Forgot password?
-    </button>
-  </div>
-)}
 
 <div className="text-center text-sm text-gray-600">
                 <button
