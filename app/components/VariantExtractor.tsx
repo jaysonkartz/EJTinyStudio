@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence as FramerAnimatePresence } from "framer-motion";
 import { CldImage } from "next-cloudinary";
 import { supabase } from "@/app/lib/supabaseClient";
+import { useCountries } from "@/app/hooks/useCountries";
 import { Plus, Edit3, Trash2, Save, X, Image as ImageIcon } from "lucide-react";
 
 const AnimatePresence = FramerAnimatePresence as unknown as React.FC<
@@ -22,7 +23,7 @@ interface ProductVariant {
   Product_CH?: string;
   "Item Code": string;
   Category: number;
-  Country: number;
+  Country: number | string;
   UOM: string;
 }
 
@@ -42,6 +43,11 @@ export default function VariantExtractor({
   const [error, setError] = useState<string | null>(null);
   const [editingVariant, setEditingVariant] = useState<ProductVariant | null>(null);
   const [isAddingVariant, setIsAddingVariant] = useState(false);
+  const {
+    countryMap,
+    loading: countriesLoading,
+    error: countriesError,
+  } = useCountries();
 
   const fetchVariants = useCallback(async () => {
     try {
@@ -273,6 +279,9 @@ export default function VariantExtractor({
                       <span>Stock: {variant.stock_quantity}</span>
                       {variant.weight && <span>Weight: {variant.weight}</span>}
                       <span>UOM: {variant.UOM}</span>
+                      <span>
+                        Origin: {countryMap[String(variant.Country)]?.name || "Not set"}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -308,6 +317,9 @@ export default function VariantExtractor({
 
       {isAddingVariant && (
         <AddVariantModal
+          countriesError={countriesError}
+          countriesLoading={countriesLoading}
+          countryMap={countryMap}
           productName={productName}
           onClose={() => setIsAddingVariant(false)}
           onSave={handleAddVariant}
@@ -316,6 +328,9 @@ export default function VariantExtractor({
 
       {editingVariant && (
         <EditVariantModal
+          countriesError={countriesError}
+          countriesLoading={countriesLoading}
+          countryMap={countryMap}
           variant={editingVariant}
           onClose={() => setEditingVariant(null)}
           onSave={(updatedData) => handleUpdateVariant(editingVariant.id, updatedData)}
@@ -327,11 +342,21 @@ export default function VariantExtractor({
 
 interface AddVariantModalProps {
   productName: string;
+  countryMap: Record<string, { name: string; chineseName: string }>;
+  countriesLoading: boolean;
+  countriesError: string | null;
   onClose: () => void;
   onSave: (variantData: Omit<ProductVariant, "id">) => void;
 }
 
-function AddVariantModal({ productName, onClose, onSave }: AddVariantModalProps) {
+function AddVariantModal({
+  productName,
+  countryMap,
+  countriesLoading,
+  countriesError,
+  onClose,
+  onSave,
+}: AddVariantModalProps) {
   const [variantData, setVariantData] = useState({
     Product: productName,
     Product_CH: "",
@@ -342,7 +367,7 @@ function AddVariantModal({ productName, onClose, onSave }: AddVariantModalProps)
     stock_quantity: 0,
     UOM: "kg",
     Category: 1,
-    Country: 1,
+    Country: "",
     "Item Code": "",
     image_url: "",
   });
@@ -449,6 +474,38 @@ function AddVariantModal({ productName, onClose, onSave }: AddVariantModalProps)
           </div>
 
           <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Origin *
+            </label>
+            <select
+              required
+              className="w-full p-2 border border-gray-300 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100"
+              disabled={countriesLoading}
+              value={String(variantData.Country)}
+              onChange={(e) =>
+                setVariantData({ ...variantData, Country: e.target.value })
+              }
+            >
+              <option value="">
+                {countriesLoading ? "Loading origins..." : "Select an origin"}
+              </option>
+              {Object.entries(countryMap)
+                .sort(([, a], [, b]) => a.name.localeCompare(b.name))
+                .map(([countryId, country]) => (
+                  <option key={countryId} value={countryId}>
+                    {country.name}
+                    {country.chineseName ? ` / ${country.chineseName}` : ""}
+                  </option>
+                ))}
+            </select>
+            {countriesError && (
+              <p className="mt-1 text-sm text-red-600">
+                Unable to load origins: {countriesError}
+              </p>
+            )}
+          </div>
+
+          <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Item Code</label>
             <input
               className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -481,11 +538,21 @@ function AddVariantModal({ productName, onClose, onSave }: AddVariantModalProps)
 
 interface EditVariantModalProps {
   variant: ProductVariant;
+  countryMap: Record<string, { name: string; chineseName: string }>;
+  countriesLoading: boolean;
+  countriesError: string | null;
   onClose: () => void;
   onSave: (updatedData: Partial<ProductVariant>) => void;
 }
 
-function EditVariantModal({ variant, onClose, onSave }: EditVariantModalProps) {
+function EditVariantModal({
+  variant,
+  countryMap,
+  countriesLoading,
+  countriesError,
+  onClose,
+  onSave,
+}: EditVariantModalProps) {
   const [variantData, setVariantData] = useState({
     Variation: variant.Variation,
     Variation_CH: variant.Variation_CH || "",
@@ -493,6 +560,7 @@ function EditVariantModal({ variant, onClose, onSave }: EditVariantModalProps) {
     weight: variant.weight || "",
     stock_quantity: variant.stock_quantity,
     UOM: variant.UOM,
+    Country: String(variant.Country ?? ""),
     "Item Code": variant["Item Code"],
     image_url: variant.image_url || "",
   });
@@ -596,6 +664,38 @@ function EditVariantModal({ variant, onClose, onSave }: EditVariantModalProps) {
                 <option value="box">box</option>
               </select>
             </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Origin *
+            </label>
+            <select
+              required
+              className="w-full p-2 border border-gray-300 rounded-md bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100"
+              disabled={countriesLoading}
+              value={variantData.Country}
+              onChange={(e) =>
+                setVariantData({ ...variantData, Country: e.target.value })
+              }
+            >
+              <option value="">
+                {countriesLoading ? "Loading origins..." : "Select an origin"}
+              </option>
+              {Object.entries(countryMap)
+                .sort(([, a], [, b]) => a.name.localeCompare(b.name))
+                .map(([countryId, country]) => (
+                  <option key={countryId} value={countryId}>
+                    {country.name}
+                    {country.chineseName ? ` / ${country.chineseName}` : ""}
+                  </option>
+                ))}
+            </select>
+            {countriesError && (
+              <p className="mt-1 text-sm text-red-600">
+                Unable to load origins: {countriesError}
+              </p>
+            )}
           </div>
 
           <div>
