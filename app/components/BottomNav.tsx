@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, ShoppingCart, Package, User } from "lucide-react";
 import { useCart } from "@/app/context/CartContext";
+import { useAccountMenu } from "@/app/context/AccountMenuContext";
 
 const HIDE_ON_PREFIXES = [
   "/login",
@@ -19,6 +20,7 @@ const HIDE_ON_PREFIXES = [
 export default function BottomNav() {
   const pathname = usePathname();
   const { cartCount } = useCart();
+  const { openAccountMenu, isMenuOpen } = useAccountMenu();
 
   const shouldHide = HIDE_ON_PREFIXES.some(
     (p) => pathname === p || pathname.startsWith(p + "/")
@@ -27,33 +29,37 @@ export default function BottomNav() {
   if (shouldHide) return null;
 
   const items: Array<{
-    href: string;
+    href?: string;
     label: string;
     Icon: typeof Home;
     badge?: number;
+    onClick?: () => void;
   }> = [
     { href: "/", label: "Products", Icon: Home },
     { href: "/cart", label: "Cart", Icon: ShoppingCart, badge: cartCount },
     { href: "/order-history", label: "Orders", Icon: Package },
-    { href: "/customer-details", label: "Me", Icon: User },
+    { label: "Me", Icon: User, onClick: openAccountMenu },
   ];
 
   return (
     <nav className="fixed bottom-0 left-1/2 z-50 h-16 w-full max-w-md -translate-x-1/2 rounded-t-2xl border-t bg-white/95 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-white/80 md:hidden">
       <div className="h-full w-full px-3">
         <div className="grid h-full grid-cols-4 items-center">
-          {items.map(({ href, label, Icon, badge }) => {
-            const active =
-              href === "/"
+          {items.map(({ href, label, Icon, badge, onClick }) => {
+            const active = onClick
+              ? isMenuOpen ||
+                pathname === "/customer-details" ||
+                pathname.startsWith("/customer-details/")
+              : href === "/"
                 ? pathname === "/"
-                : pathname === href || pathname.startsWith(href + "/");
+                : Boolean(href) &&
+                  (pathname === href || pathname.startsWith(href + "/"));
 
-            return (
-              <Link
-                key={label}
-                href={href}
-                className="flex flex-col items-center justify-center gap-1 text-[11px] text-gray-600"
-              >
+            const className =
+              "flex flex-col items-center justify-center gap-1 text-[11px] text-gray-600";
+
+            const content = (
+              <>
                 <span className="relative">
                   <Icon className={active ? "h-5 w-5 text-blue-600" : "h-5 w-5"} />
                   {label === "Cart" && badge && badge > 0 ? (
@@ -65,6 +71,20 @@ export default function BottomNav() {
                 <span className={active ? "font-medium text-blue-600" : ""}>
                   {label}
                 </span>
+              </>
+            );
+
+            if (onClick) {
+              return (
+                <button key={label} className={className} type="button" onClick={onClick}>
+                  {content}
+                </button>
+              );
+            }
+
+            return (
+              <Link key={label} href={href!} className={className}>
+                {content}
               </Link>
             );
           })}

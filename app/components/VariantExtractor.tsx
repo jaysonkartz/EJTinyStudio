@@ -2,8 +2,8 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence as FramerAnimatePresence } from "framer-motion";
-import { CldImage } from "next-cloudinary";
 import { supabase } from "@/app/lib/supabaseClient";
+import ProductImage from "@/app/components/ProductImage";
 import { useCountries } from "@/app/hooks/useCountries";
 import { Plus, Edit3, Trash2, Save, X, Image as ImageIcon } from "lucide-react";
 
@@ -252,16 +252,12 @@ export default function VariantExtractor({
                 <div className="flex items-center gap-4">
                   <div className="relative">
                     {variant.image_url ? (
-                      <img
-  alt={variant.Variation}
-  className="w-16 h-16 object-cover rounded-lg border"
-  height={64}
-  src={variant.image_url || "/product-placeholder.svg"}
-  width={64}
-  onError={(e) => {
-    e.currentTarget.src = "/product-placeholder.svg";
-  }}
-/>
+                      <ProductImage
+                        alt={variant.Variation}
+                        className="h-16 w-16 rounded-lg border object-cover"
+                        slot="variantThumb"
+                        src={variant.image_url}
+                      />
                     ) : (
                       <div className="w-16 h-16 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center">
                         <ImageIcon className="w-6 h-6 text-gray-400" />

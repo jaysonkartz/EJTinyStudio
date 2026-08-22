@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useEffect, useRef, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import SignupModal from "@/app/components/SignupModal";
 import ProductPhotoEditor from "@/app/components/ProductPhotoEditor";
 
@@ -10,11 +10,10 @@ import { ErrorState } from "@/app/components/ErrorState";
 import { NoResults } from "@/app/components/NoResults";
 import { LanguageToggle } from "@/app/components/LanguageToggle";
 import { SearchBar } from "@/app/components/SearchBar";
-import { CategoryFilter } from "@/app/components/CategoryFilter";
+import { CategoryBrowse } from "@/app/components/CategoryBrowse";
 import { SearchResultsInfo } from "@/app/components/SearchResultsInfo";
 import { ProductGrid } from "@/app/components/ProductGrid";
 import { FloatingOrderButton } from "@/app/components/FloatingOrderButton";
-import { OrderPanel } from "@/app/components/OrderPanel";
 import { ScrollToTop } from "@/app/components/ScrollToTop";
 
 import { useSession } from "@/app/hooks/useSession";
@@ -24,6 +23,7 @@ import { useCountries } from "@/app/hooks/useCountries";
 import { usePhotoEditor } from "@/app/hooks/usePhotoEditor";
 import { useScroll } from "@/app/hooks/useScroll";
 import { useWhatsApp } from "@/app/hooks/useWhatsApp";
+import { useAccountMenu } from "@/app/context/AccountMenuContext";
 import { revalidateCustomerHome } from "@/app/actions/revalidate-customer";
 import { FORCE_LOADING_RESET_DELAY } from "@/app/constants/app-constants";
 
@@ -86,11 +86,18 @@ function HomeContent({
   submitOrder,
 }: any) {
   const searchParams = useSearchParams();
+  const router = useRouter();
+  const { user } = useAccountMenu();
+  const [hasMounted, setHasMounted] = useState(false);
   const [reorderedProductIds, setReorderedProductIds] = useState<number[]>([]);
   const [reorderSourceOrderId, setReorderSourceOrderId] = useState<string | null>(null);
   const [showReorderBanner, setShowReorderBanner] = useState(false);
   const [pendingOpenReorderCart, setPendingOpenReorderCart] = useState(false);
   const [hasReordered, setHasReordered] = useState(false);
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
   useEffect(() => {
     if (typeof window === "undefined") return;
 
@@ -205,6 +212,20 @@ function HomeContent({
     }
   }, [searchParams, selectedProducts.length, setIsOrderPanelOpen]);
 
+  const handleCategorySelect = useCallback(
+    (categoryId: string) => {
+      setSelectedCategory(categoryId);
+      if (typeof window === "undefined" || categoryId === "all") return;
+
+      window.requestAnimationFrame(() => {
+        document
+          .getElementById(`category-section-${categoryId}`)
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    },
+    [setSelectedCategory]
+  );
+
   const handleOptionChange = useCallback(
     (title: string, type: "variation" | "countryId" | "weight", value: string) => {
       setSelectedOptions((prev: SelectedOptions) => ({
@@ -269,11 +290,35 @@ function HomeContent({
 
   return (
     <div className="w-full">
-      <div className="sticky top-14 z-40 border-b border-gray-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 sm:top-16">
-        <div className="w-full px-3 py-2.5 sm:px-6">
+      {/* Mobile home: language + search replace the shared logo header */}
+      <div className="sticky top-0 z-50 -mx-3 -mt-3 border-b border-gray-200 bg-white/95 px-3 py-2.5 backdrop-blur supports-[backdrop-filter]:bg-white/80 sm:-mx-6 md:hidden">
+        <div className="flex items-center gap-2">
+          <LanguageToggle isEnglish={isEnglish} onToggle={() => setIsEnglish(!isEnglish)} />
+          <div className="min-w-0 flex-1">
+            <SearchBar
+              isEnglish={isEnglish}
+              searchTerm={searchTerm}
+              onClearSearch={handleClearSearch}
+              onSearchChange={handleSearchChange}
+            />
+          </div>
+          {hasMounted && user ? (
+            <button
+              className="inline-flex shrink-0 items-center rounded-md border border-gray-300 bg-white px-2.5 py-2 text-xs font-medium text-gray-700 shadow-sm hover:bg-gray-50"
+              type="button"
+              onClick={() => router.push("/order-history")}
+            >
+              {isEnglish ? "Purchase Again" : "再次购买"}
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      {/* Desktop: keep search under the logo header (no category dropdown) */}
+      <div className="sticky top-14 z-40 hidden border-b border-gray-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 md:block">
+        <div className="w-full px-0 py-2.5">
           <div className="flex flex-wrap items-center gap-2">
             <LanguageToggle isEnglish={isEnglish} onToggle={() => setIsEnglish(!isEnglish)} />
-
             <div className="min-w-[160px] flex-1">
               <SearchBar
                 isEnglish={isEnglish}
@@ -282,20 +327,12 @@ function HomeContent({
                 onSearchChange={handleSearchChange}
               />
             </div>
-
-            <div className="w-full sm:min-w-[220px] sm:w-auto">
-              <CategoryFilter
-                isEnglish={isEnglish}
-                selectedCategory={selectedCategory}
-                onCategoryChange={setSelectedCategory}
-              />
-            </div>
           </div>
         </div>
       </div>
 
       {showReorderBanner && (
-        <div className="mx-auto mt-3 max-w-6xl px-3 sm:px-6">
+        <div className="mx-auto mt-3 max-w-6xl px-0 sm:px-0">
           <div className="animate-[fadeIn_0.35s_ease-out] rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-green-800 shadow-sm">
             <div className="flex items-center justify-between gap-3">
               <div>
@@ -331,7 +368,13 @@ function HomeContent({
         </div>
       )}
 
-      <div className="w-full px-3 py-4 pb-24 sm:px-6">
+      <div className="w-full py-4 pb-24">
+        <CategoryBrowse
+          isEnglish={isEnglish}
+          selectedCategory={selectedCategory}
+          onCategorySelect={handleCategorySelect}
+        />
+
         {searchTerm && (
           <SearchResultsInfo
             isEnglish={isEnglish}
@@ -387,24 +430,6 @@ function HomeContent({
         )}
         <ScrollToTop show={showScrollTop} onClick={scrollToTop} />
       </div>
-
-      {/* <OrderPanel
-        countryMap={countryMap}
-        customerAddress={customerAddress}
-        customerName={customerName}
-        customerPhone={customerPhone}
-        isEnglish={isEnglish}
-        isOpen={isOrderPanelOpen}
-        isSubmitting={isSubmitting}
-        selectedProducts={selectedProducts}
-        session={session}
-        onClose={() => setIsOrderPanelOpen(false)}
-        onCustomerAddressChange={setCustomerAddress}
-        onCustomerNameChange={setCustomerName}
-        onCustomerPhoneChange={setCustomerPhone}
-        onSubmitOrder={handleSubmitOrder}
-        onUpdateQuantity={updateOrderQuantity}
-      /> */}
 
       <SignupModal
         isOpen={isSignupModalOpen}

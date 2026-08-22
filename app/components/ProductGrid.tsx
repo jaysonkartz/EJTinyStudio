@@ -64,27 +64,53 @@ export const ProductGrid = memo<ProductGridProps>(
     }, [selectedProducts]);
 
     const categoryDisplayGroups = useMemo(() => {
-      const grouped: Record<string, ProductGroup[]> = {};
+      const grouped: { categoryId: string; category: string; groups: ProductGroup[] }[] = [];
+      const indexById = new Map<string, number>();
 
       productGroups.forEach((group) => {
-        const displayCategory = isEnglish
+        const categoryId = group.categoryId || group.category;
+        const category = isEnglish
           ? group.category
           : group.category_ch || group.category;
+        const existing = indexById.get(categoryId);
 
-        if (!grouped[displayCategory]) {
-          grouped[displayCategory] = [];
+        if (existing === undefined) {
+          indexById.set(categoryId, grouped.length);
+          grouped.push({ categoryId, category, groups: [group] });
+          return;
         }
 
-        grouped[displayCategory].push(group);
+        grouped[existing].groups.push(group);
       });
 
       return grouped;
     }, [productGroups, isEnglish]);
 
+    const sections = useMemo(() => {
+      let cardIndex = 0;
+      return categoryDisplayGroups.map(({ categoryId, category, groups }) => ({
+        categoryId,
+        category,
+        cards: groups.map((group) => {
+          const index = cardIndex++;
+          return {
+            group,
+            // Only a couple true priority fetches; eager covers the rest of the first viewport rows.
+            priority: index < 2,
+            eager: index < 12,
+          };
+        }),
+      }));
+    }, [categoryDisplayGroups]);
+
     return (
       <div className="space-y-8">
-        {Object.entries(categoryDisplayGroups).map(([category, groups]) => (
-          <section key={category} className="space-y-4">
+        {sections.map(({ categoryId, category, cards }) => (
+          <section
+            key={categoryId || category}
+            className="scroll-mt-16 space-y-4 md:scroll-mt-28"
+            id={categoryId ? `category-section-${categoryId}` : undefined}
+          >
             <div className="border-b border-gray-200 pb-2">
               <h2 className="text-xl font-bold text-gray-800 sm:text-2xl">
                 {category}
@@ -92,15 +118,17 @@ export const ProductGrid = memo<ProductGridProps>(
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-              {groups.map((group) => (
+              {cards.map(({ group, priority, eager }) => (
                 <ProductCard
                   key={group.groupKey}
                   countryMap={countryMap}
                   currentQuantityByProductId={quantityByProductKey}
+                  eager={eager}
                   group={group}
                   isEnglish={isEnglish}
                   isLoggingIn={isLoggingIn}
                   isSessionValid={isSessionValid}
+                  priority={priority}
                   reorderedProductIds={reorderedProductIds}
                   selectedOptions={selectedOptions}
                   userRole={userRole}

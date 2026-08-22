@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { supabase } from "@/app/lib/supabaseClient";
+import ProductImage from "@/app/components/ProductImage";
 
 interface Product {
   id: number;
@@ -77,13 +78,15 @@ export default function ProductModal({ isOpen, onClose, categoryId }: ProductMod
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {products.map((product) => (
                 <div key={product.id} className="border rounded-lg p-4">
-                  <img
-                    alt={product.title}
-                    className="w-full h-48 object-cover rounded mb-2"
-                    height={384}
-                    src={product.heroImage || product.imagesUrl}
-                    width={640}
-                  />
+                  <div className="relative mb-2 h-48 w-full overflow-hidden rounded">
+                    <ProductImage
+                      alt={product.title}
+                      className="object-cover"
+                      publicId={product.heroImage}
+                      slot="galleryHero"
+                      src={product.imagesUrl}
+                    />
+                  </div>
                   <h3 className="font-semibold">{product.title}</h3>
                   <p className="text-gray-600">${product.price}</p>
                   <p className="text-sm text-gray-500">Max Quantity: {product.maxQuantity}</p>

@@ -354,7 +354,8 @@ export default function ProductManagement() {
                 <div className="relative h-48 bg-gray-100">
                   <ProductImage
                     alt={product.Product}
-                    className="w-full h-full object-cover"
+                    className="object-cover"
+                    slot="adminCard"
                     src={getImageSource(product)}
                   />
                   <div className="absolute top-2 right-2 flex gap-1">

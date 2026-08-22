@@ -22,6 +22,8 @@ import {
 } from "@/app/hooks/useOrder";
 
 import { getCartKey } from "@/app/context/CartContext";
+import ProductImage from "@/app/components/ProductImage";
+import { IMAGE_PLACEHOLDER } from "@/app/lib/image";
 import { supabase } from "@/app/lib/supabaseClient";
 import type { Product } from "@/app/types/product";
 
@@ -618,7 +620,7 @@ export default function CartPage() {
                 product.image_url ||
                 product.product_images?.[0]
                   ?.image_url ||
-                "/product-placeholder.png";
+                IMAGE_PLACEHOLDER;
 
               return (
                 <div
@@ -629,16 +631,11 @@ export default function CartPage() {
                     <div className="flex flex-col gap-4 sm:flex-row">
                       {/* PRODUCT IMAGE */}
                       <div className="flex flex-shrink-0 justify-center sm:block">
-                        <img
+                        <ProductImage
                           alt={product.Product}
                           className="h-32 w-32 rounded-lg object-cover sm:h-24 sm:w-24"
-                          height={128}
+                          slot="cartThumb"
                           src={productImage}
-                          width={128}
-                          onError={(event) => {
-                            event.currentTarget.src =
-                              "/product-placeholder.png";
-                          }}
                         />
                       </div>
 

@@ -49,6 +49,8 @@ export interface ProductGroup {
   products: Product[];
   category: string;
   category_ch?: string;
+  /** Raw `products.Category` id, used to match Shop by category filters. */
+  categoryId: string;
 }
 
 export interface SelectedProduct {
