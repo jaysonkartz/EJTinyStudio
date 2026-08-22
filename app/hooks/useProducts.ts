@@ -2,7 +2,11 @@
 
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { supabasePublic, isSupabaseConfigured } from "@/app/lib/supabaseClient";
-import { CATEGORY_ID_NAME_MAP } from "@/app/(admin)/const/category";
+import {
+  CATEGORY_ID_NAME_MAP,
+  CATEGORY_ID_NAME_MAP_CH,
+  categoryGridRank,
+} from "@/app/(admin)/const/category";
 import type { Session } from "@/app/types/common";
 import type { Product, ProductImageRow } from "@/app/types/product";
 
@@ -12,6 +16,7 @@ interface ProductGroup {
   products: Product[];
   category: string;
   category_ch?: string;
+  categoryId: string;
 }
 
 interface UseProductsReturn {
@@ -61,26 +66,25 @@ export const useProducts = (
     let filtered = products;
 
     if (selectedCategory && selectedCategory !== "all") {
+      const selectedIds = selectedCategory.split(",").map((id) => id.trim()).filter(Boolean);
+
       filtered = filtered.filter((product) => {
         const productCategory = product.Category;
-        const selectedCategoryId = selectedCategory;
 
         if (!productCategory) return false;
 
-        if (
-          productCategory === selectedCategoryId ||
-          String(productCategory) === selectedCategoryId ||
-          Number(productCategory) === Number(selectedCategoryId)
-        ) {
-          return true;
-        }
+        return selectedIds.some((selectedCategoryId) => {
+          if (
+            productCategory === selectedCategoryId ||
+            String(productCategory) === selectedCategoryId ||
+            Number(productCategory) === Number(selectedCategoryId)
+          ) {
+            return true;
+          }
 
-        const categoryName = getCategoryName(selectedCategoryId);
-        if (productCategory === categoryName) {
-          return true;
-        }
-
-        return false;
+          const categoryName = getCategoryName(selectedCategoryId);
+          return productCategory === categoryName;
+        });
       });
     }
 
@@ -104,23 +108,12 @@ export const useProducts = (
     const normalizeKeyPart = (value?: string | null) =>
       String(value || "").trim().toLowerCase();
   
-    const chineseCategoryMap: Record<string, string> = {
-      "1": "辣椒干",
-      "2": "豆类",
-      "3": "粮油类",
-      "4": "香料",
-      "5": "粮食",
-      "6": "干海产",
-      "7": "农产品",
-      "8": "菌菇类",
-    };
-  
     const categoryGroups: Record<string, Product[]> = {};
   
     filteredProducts.forEach((p) => {
       const englishCategory = getCategoryName(p.Category);
       const chineseCategory =
-        chineseCategoryMap[String(p.Category)] || englishCategory;
+        CATEGORY_ID_NAME_MAP_CH[String(p.Category)] || englishCategory;
   
       const category = isEnglish ? englishCategory : chineseCategory;
   
@@ -181,18 +174,18 @@ export const useProducts = (
             : firstProduct.Product_CH || firstProduct.Product,
           products,
           category,
+          categoryId: String(firstProduct.Category ?? ""),
           category_ch:
-            chineseCategoryMap[String(firstProduct.Category)] ||
+            CATEGORY_ID_NAME_MAP_CH[String(firstProduct.Category)] ||
             getCategoryName(firstProduct.Category),
         });
       });
     });
   
     return result.sort((a, b) => {
-      if (a.category !== b.category) {
-        return a.category.localeCompare(b.category);
-      }
-  
+      const rank = categoryGridRank(a.categoryId) - categoryGridRank(b.categoryId);
+      if (rank !== 0) return rank;
+
       return a.title.localeCompare(b.title);
     });
   }, [filteredProducts, isEnglish, getCategoryName]);
@@ -207,7 +200,9 @@ export const useProducts = (
         return;
       }
 
-      let query = supabasePublic.from("products").select(`
+      const { data: productsData, error: productsError } = await supabasePublic
+        .from("products")
+        .select(`
           *,
           product_images (
             id,
@@ -217,12 +212,6 @@ export const useProducts = (
             is_cover
           )
         `);
-
-      if (selectedCategory !== "all") {
-        query = query.eq("Category", selectedCategory);
-      }
-
-      const { data: productsData, error: productsError } = await query;
 
       if (productsError) {
         throw productsError;
@@ -306,7 +295,7 @@ export const useProducts = (
     } finally {
       setLoading(false);
     }
-  }, [selectedCategory]);
+  }, []);
 
   const refetchProducts = useCallback(async () => {
     setLoading(true);
@@ -314,11 +303,10 @@ export const useProducts = (
   }, [fetchProducts]);
 
   useEffect(() => {
-    if (skipInitialClientFetch.current && selectedCategory === "all") {
+    if (skipInitialClientFetch.current) {
       skipInitialClientFetch.current = false;
       return;
     }
-    skipInitialClientFetch.current = false;
 
     const loadProducts = async () => {
       try {
@@ -329,7 +317,7 @@ export const useProducts = (
     };
 
     void loadProducts();
-  }, [selectedCategory, fetchProducts]);
+  }, [fetchProducts]);
 
   return {
     products,

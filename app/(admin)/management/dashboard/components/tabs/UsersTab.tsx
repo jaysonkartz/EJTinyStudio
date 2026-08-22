@@ -2,8 +2,8 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { CldImage } from "next-cloudinary";
 import EditUserModal from "@/app/components/EditUserModal";
+import ProductImage from "@/app/components/ProductImage";
 import type { User } from "../../types";
 import ResetPasswordModal from "@/app/components/ResetPasswordModal";
 
@@ -81,12 +81,11 @@ export default function UsersTab(props: UsersTabProps) {
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
                         {user.avatar_url ? (
-                          <CldImage
+                          <ProductImage
                             alt={user.name || "User avatar"}
                             className="h-8 w-8 rounded-full object-cover"
-                            height={32}
+                            slot="avatar"
                             src={user.avatar_url}
-                            width={32}
                           />
                         ) : (
                           <div className="h-8 w-8 rounded-full bg-gray-200" />

@@ -3,9 +3,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { X, Trash2 } from "@/app/lib/icons";
 import { getCloudinaryCloudName, getCloudinaryUploadPreset } from "@/app/lib/cloudinary";
-import { CldImage } from "next-cloudinary";
 import { supabase } from "@/app/lib/supabaseClient";
 import ImageCropEditor from "@/app/components/ImageCropEditor";
+import ProductImage from "@/app/components/ProductImage";
 
 type ProductImageRow = {
   id: number;
@@ -312,13 +312,14 @@ export default function ProductPhotoEditor({
             <div className="rounded-lg border bg-gray-50 p-3">
               <div className="mb-2 text-sm font-medium">Cover</div>
               {coverUrl ? (
-                <img
-                  alt={`${productName} cover image`}
-                  className="h-56 w-full rounded bg-white object-contain"
-                  height={560}
-                  src={coverUrl}
-                  width={1200}
-                />
+                <div className="relative h-56 w-full overflow-hidden rounded bg-white">
+                  <ProductImage
+                    alt={`${productName} cover image`}
+                    className="object-contain"
+                    slot="editorCover"
+                    src={coverUrl}
+                  />
+                </div>
               ) : (
                 <div className="flex h-56 items-center justify-center text-gray-400">
                   No image yet
@@ -371,13 +372,14 @@ export default function ProductPhotoEditor({
                       }
                     }}
                   >
-                    <img
-                      alt={`${productName} thumbnail`}
-                      className="h-24 w-full object-cover"
-                      height={192}
-                      src={img.image_url}
-                      width={320}
-                    />
+                    <div className="relative h-24 w-full">
+                      <ProductImage
+                        alt={`${productName} thumbnail`}
+                        className="object-cover"
+                        slot="editorThumb"
+                        src={img.image_url}
+                      />
+                    </div>
                   </div>
 
                   <div className="absolute inset-x-0 bottom-0 flex gap-1 bg-black/40 p-1 opacity-0 transition group-hover:opacity-100">

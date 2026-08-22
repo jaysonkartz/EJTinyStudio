@@ -7,10 +7,11 @@ export default function CompanyLogo() {
       <Image
         priority
         alt="HongGuan Logo"
-        className="rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
-        height={1000}
+        className="cursor-pointer rounded-lg transition-opacity hover:opacity-90"
+        height={100}
         src="/HongGuan_Icon.jpg"
-        width={1000}
+        style={{ width: "auto", height: "auto", maxWidth: 200 }}
+        width={200}
       />
     </Link>
   );

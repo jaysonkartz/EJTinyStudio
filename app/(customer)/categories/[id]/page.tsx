@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/app/lib/supabaseClient";
-import { IMAGE_PLACEHOLDER, resolveImageSrc } from "@/app/lib/image";
+import ProductImage from "@/app/components/ProductImage";
 
 interface Product {
   id: number;
@@ -79,16 +79,13 @@ export default function CategoryPage({ params }: { params: { id: string } }) {
           <button className="mb-4 text-blue-500 hover:text-blue-700" onClick={() => router.back()}>
             ← Back to Categories
           </button>
-          <div className="relative w-[100px] h-[200px] rounded-lg overflow-hidden mb-4">
-            <img
+          <div className="relative mb-4 h-[200px] w-[100px] overflow-hidden rounded-lg">
+            <ProductImage
               alt={category.name}
-              className="w-full h-full object-cover"
-              height={200}
-              src={resolveImageSrc(category.imageUrl, category.public_id)}
-              width={100}
-              onError={(e) => {
-                e.currentTarget.src = IMAGE_PLACEHOLDER;
-              }}
+              className="object-cover"
+              publicId={category.public_id}
+              slot="galleryHero"
+              src={category.imageUrl}
             />
           </div>
           <h1 className="text-3xl font-bold mb-4">{category.name}</h1>
@@ -98,16 +95,13 @@ export default function CategoryPage({ params }: { params: { id: string } }) {
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
         {products.map((product) => (
           <div key={product.id} className="border rounded-lg overflow-hidden shadow-md">
-            <div className="relative w-full h-[150px]">
-              <img
+            <div className="relative h-[150px] w-full">
+              <ProductImage
                 alt={product.title}
-                className="w-full h-full object-cover"
-                height={150}
-                src={resolveImageSrc(product.imageUrl, product.public_id)}
-                width={600}
-                onError={(e) => {
-                  e.currentTarget.src = IMAGE_PLACEHOLDER;
-                }}
+                className="object-cover"
+                publicId={product.public_id}
+                slot="galleryHero"
+                src={product.imageUrl}
               />
             </div>
             <div className="p-4">

@@ -33,7 +33,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
       <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
       <input
         aria-label={isEnglish ? "Search products" : "搜索产品"}
-        className="pl-10 pr-4 py-2 border border-gray-200 rounded-full bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full sm:w-72"
+        className="w-full rounded-full border border-gray-200 bg-white py-2 pl-10 pr-4 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500 md:w-72"
         placeholder={isEnglish ? "Search products..." : "搜索产品..."}
         type="text"
         value={inputValue}

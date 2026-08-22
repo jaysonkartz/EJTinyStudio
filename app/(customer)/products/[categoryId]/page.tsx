@@ -8,10 +8,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/app/lib/supabaseClient";
-import {
-  IMAGE_PLACEHOLDER,
-  resolveImageSrc,
-} from "@/app/lib/image";
+import ProductImage from "@/app/components/ProductImage";
 
 interface ProductImageRow {
   id: number;
@@ -614,20 +611,13 @@ export default function ProductsPage({
                 </h3>
 
                 {activeImage && (
-                  <div className="my-2">
-                    <img
-                      alt={
-                        selectedProduct.title
-                      }
-                      className="h-48 w-full rounded object-cover"
-                      src={resolveImageSrc(
-                        activeImage,
-                        selectedProduct.public_id
-                      )}
-                      onError={(event) => {
-                        event.currentTarget.src =
-                          IMAGE_PLACEHOLDER;
-                      }}
+                  <div className="relative my-2 h-48 w-full overflow-hidden rounded">
+                    <ProductImage
+                      alt={selectedProduct.title}
+                      className="object-cover"
+                      publicId={selectedProduct.public_id}
+                      slot="galleryHero"
+                      src={activeImage}
                     />
                   </div>
                 )}
@@ -663,21 +653,16 @@ export default function ProductsPage({
                               )
                             }
                           >
-                            <img
+                            <ProductImage
                               alt={`${selectedProduct.title} ${
                                 index + 1
                               }`}
                               className="h-14 w-14 object-cover"
-                              src={resolveImageSrc(
-                                image,
+                              publicId={
                                 selectedProduct.public_id
-                              )}
-                              onError={(
-                                event
-                              ) => {
-                                event.currentTarget.src =
-                                  IMAGE_PLACEHOLDER;
-                              }}
+                              }
+                              slot="galleryThumb"
+                              src={image}
                             />
                           </button>
                         )

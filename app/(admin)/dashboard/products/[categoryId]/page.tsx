@@ -4,7 +4,6 @@ import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/app/lib/supabaseClient";
 import ProductImage from "@/app/components/ProductImage";
-import { IMAGE_PLACEHOLDER } from "@/app/lib/image";
 
 interface Product {
   id: number;
@@ -69,26 +68,16 @@ export default function ProductsPage({ params }: { params: { categoryId: string 
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {products.map((product) => {
-          const hasFullUrl = !!product.imagesUrl?.trim();
-          const hasPublicId = !!product.heroImage?.trim();
-
           return (
             <div key={product.id} className="rounded-lg border p-4">
-              <div className="mb-2 h-48 overflow-hidden rounded bg-gray-100">
-                {hasFullUrl || hasPublicId ? (
-                  <ProductImage
-                    src={product.imagesUrl || ""}
-                    publicId={hasFullUrl ? "" : product.heroImage || ""}
-                    alt={product.title}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <img
-                    src={IMAGE_PLACEHOLDER}
-                    alt={product.title}
-                    className="h-full w-full object-cover"
-                  />
-                )}
+              <div className="relative mb-2 h-48 overflow-hidden rounded bg-gray-100">
+                <ProductImage
+                  alt={product.title}
+                  className="object-cover"
+                  publicId={product.heroImage}
+                  slot="adminCard"
+                  src={product.imagesUrl}
+                />
               </div>
 
               <h3 className="font-semibold">{product.title}</h3>

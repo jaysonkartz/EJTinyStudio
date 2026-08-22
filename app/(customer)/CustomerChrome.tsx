@@ -1,9 +1,13 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import ApprovalGate from "@/app/components/ApprovalGate";
-import BottomNav from "@/app/components/BottomNav";
 import GlobalOrderPanel from "@/app/components/GlobalOrderPanel";
 import CartProvider from "@/app/context/CartContext";
+
+const BottomNav = dynamic(() => import("@/app/components/BottomNav"), {
+  ssr: false,
+});
 
 export default function CustomerChrome({
   children,

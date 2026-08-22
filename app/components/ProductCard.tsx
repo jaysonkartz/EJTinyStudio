@@ -1,8 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { useMemo, useState } from "react";
 import type { CountryMap, Product, ProductGroup } from "@/app/types/product";
+import ProductImage from "@/app/components/ProductImage";
+import { IMAGE_PLACEHOLDER } from "@/app/lib/image";
 
 interface ProductCardProps {
   group: ProductGroup;
@@ -20,6 +21,10 @@ interface ProductCardProps {
   countryMap: CountryMap;
   reorderedProductIds?: number[];
   isLoggingIn?: boolean;
+  /** Eager-load above-the-fold hero image (LCP). */
+  priority?: boolean;
+  /** Load early without full priority (covers more of the first viewport). */
+  eager?: boolean;
   onOptionChange: (
     title: string,
     type: "variation" | "countryId" | "weight",
@@ -42,6 +47,8 @@ export const ProductCard = ({
   countryMap,
   reorderedProductIds = [],
   isLoggingIn = false,
+  priority = false,
+  eager = false,
   onOptionChange,
   onAddToOrder,
   onUpdateQuantity,
@@ -135,41 +142,42 @@ export const ProductCard = ({
     <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white">
       {/* IMAGE */}
       <div className="relative aspect-square overflow-hidden bg-gray-100">
-        <Image
-          src={productImages[selectedImage] || "/product-placeholder.svg"}
+        <ProductImage
           alt={displayName}
-          fill
           className="object-cover"
+          eager={eager}
+          priority={priority}
+          slot="productCard"
+          src={productImages[selectedImage] || IMAGE_PLACEHOLDER}
         />
       </div>
 
       {/* THUMBNAILS */}
-      {/* THUMBNAILS */}
-<div className="h-20 p-2">
-  {productImages.length > 1 && (
-    <div className="flex gap-2 overflow-x-auto">
-      {productImages.map((img, index) => (
-        <button
-          key={index}
-          type="button"
-          onClick={() => setSelectedImage(index)}
-          className={`relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg border-2 ${
-            selectedImage === index
-              ? "border-blue-500"
-              : "border-gray-200"
-          }`}
-        >
-          <Image
-            src={img || "/product-placeholder.svg"}
-            alt={`${displayName} ${index + 1}`}
-            fill
-            className="object-cover"
-          />
-        </button>
-      ))}
-    </div>
-  )}
-</div>
+      <div className="h-20 p-2">
+        {productImages.length > 1 && (
+          <div className="flex gap-2 overflow-x-auto">
+            {productImages.map((img, index) => (
+              <button
+                key={index}
+                type="button"
+                onClick={() => setSelectedImage(index)}
+                className={`relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg border-2 ${
+                  selectedImage === index
+                    ? "border-blue-500"
+                    : "border-gray-200"
+                }`}
+              >
+                <ProductImage
+                  alt={`${displayName} ${index + 1}`}
+                  className="object-cover"
+                  slot="productCardThumb"
+                  src={img || IMAGE_PLACEHOLDER}
+                />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* CONTENT */}
       <div className="flex flex-1 flex-col p-3">

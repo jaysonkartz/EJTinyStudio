@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { supabase } from "@/app/lib/supabaseClient";
 import { Edit3, Save, X, Camera, Image as ImageIcon, Plus } from "lucide-react";
 import ProductPhotoEditor from "./ProductPhotoEditor";
+import ProductImage from "./ProductImage";
 import VariantManager from "./VariantManager";
 import { ProductVariant } from "@/app/types/product";
 
@@ -369,12 +370,21 @@ export default function EditProductModal({
 
               {(isCreateMode ? newProductImagePreview : currentImageUrl) ? (
                 <div className="relative inline-block">
-                  <img
-                    alt={editedProduct.Product}
-                    className="h-32 w-32 rounded-lg border object-cover"
-                    src={isCreateMode ? newProductImagePreview : currentImageUrl}
-                    width={128}
-                  />
+                  {isCreateMode ? (
+                    <img
+                      alt={editedProduct.Product}
+                      className="h-32 w-32 rounded-lg border object-cover"
+                      src={newProductImagePreview}
+                      width={128}
+                    />
+                  ) : (
+                    <ProductImage
+                      alt={editedProduct.Product}
+                      className="h-32 w-32 rounded-lg border object-cover"
+                      slot="cartThumb"
+                      src={currentImageUrl}
+                    />
+                  )}
                   <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-black bg-opacity-0 transition-all hover:bg-opacity-20">
                     <Edit3 className="h-6 w-6 text-white opacity-0 transition-opacity hover:opacity-100" />
                   </div>
