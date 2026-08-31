@@ -24,6 +24,7 @@ import { usePhotoEditor } from "@/app/hooks/usePhotoEditor";
 import { useScroll } from "@/app/hooks/useScroll";
 import { useWhatsApp } from "@/app/hooks/useWhatsApp";
 import { useAccountMenu } from "@/app/context/AccountMenuContext";
+import { useLanguage } from "@/app/context/LanguageContext";
 import { revalidateCustomerHome } from "@/app/actions/revalidate-customer";
 import { FORCE_LOADING_RESET_DELAY } from "@/app/constants/app-constants";
 
@@ -291,7 +292,7 @@ function HomeContent({
   return (
     <div className="w-full">
       {/* Mobile home: language + search replace the shared logo header */}
-      <div className="sticky top-0 z-50 -mx-3 -mt-3 border-b border-gray-200 bg-white/95 px-3 py-2.5 backdrop-blur supports-[backdrop-filter]:bg-white/80 sm:-mx-6 md:hidden">
+      <div className="sticky top-16 z-40 -mx-3 -mt-3 border-b border-gray-200 bg-white/95 px-3 py-2.5 backdrop-blur supports-[backdrop-filter]:bg-white/80 sm:-mx-6 md:hidden">
         <div className="flex items-center gap-2">
           <LanguageToggle isEnglish={isEnglish} onToggle={() => setIsEnglish(!isEnglish)} />
           <div className="min-w-0 flex-1">
@@ -461,7 +462,7 @@ function HomeContent({
 
 export default function HomePageClient({ initialProducts }: { initialProducts?: Product[] }) {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const [isEnglish, setIsEnglish] = useState(true);
+  const { isEnglish, setIsEnglish } = useLanguage();
 
   const [isSignupModalOpen, setIsSignupModalOpen] = useState(false);
   const [isLoggingIn, setIsLoggingIn] = useState(false);

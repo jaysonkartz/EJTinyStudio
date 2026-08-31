@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 
 import { OrderPanel } from "@/app/components/OrderPanel";
 import { useOrder } from "@/app/hooks/useOrder";
@@ -9,8 +9,7 @@ import { useCountries } from "@/app/hooks/useCountries";
 import { useWhatsApp } from "@/app/hooks/useWhatsApp";
 
 import type { OrderReviewData } from "@/app/types/common";
-
-const LANGUAGE_STORAGE_KEY = "sandy_pos_language";
+import { useLanguage } from "@/app/context/LanguageContext";
 
 export default function GlobalOrderPanel() {
   const {
@@ -45,76 +44,7 @@ export default function GlobalOrderPanel() {
     submitOrder,
   } = useOrder();
 
-  /*
-   * Start with English on both the server and browser.
-   * The saved language is loaded only after mounting,
-   * which avoids hydration mismatch.
-   */
-  const [isEnglish, setIsEnglish] =
-    useState(true);
-
-  useEffect(() => {
-    try {
-      const savedLanguage =
-        window.localStorage.getItem(
-          LANGUAGE_STORAGE_KEY
-        );
-
-      if (savedLanguage === "zh") {
-        setIsEnglish(false);
-      } else if (savedLanguage === "en") {
-        setIsEnglish(true);
-      }
-    } catch (error) {
-      console.error(
-        "Failed to read language preference:",
-        error
-      );
-    }
-  }, []);
-
-  /*
-   * Listen for language updates from other components.
-   *
-   * HomePageClient can dispatch:
-   *
-   * window.dispatchEvent(
-   *   new CustomEvent("sandy-language-change", {
-   *     detail: { isEnglish: true }
-   *   })
-   * );
-   */
-  useEffect(() => {
-    const handleLanguageChange = (
-      event: Event
-    ) => {
-      const customEvent =
-        event as CustomEvent<{
-          isEnglish?: boolean;
-        }>;
-
-      if (
-        typeof customEvent.detail
-          ?.isEnglish === "boolean"
-      ) {
-        setIsEnglish(
-          customEvent.detail.isEnglish
-        );
-      }
-    };
-
-    window.addEventListener(
-      "sandy-language-change",
-      handleLanguageChange
-    );
-
-    return () => {
-      window.removeEventListener(
-        "sandy-language-change",
-        handleLanguageChange
-      );
-    };
-  }, []);
+  const { isEnglish } = useLanguage();
 
   const handleClose = useCallback(() => {
     setIsOrderPanelOpen(false);

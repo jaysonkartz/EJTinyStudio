@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Home, ShoppingCart, Package, User } from "lucide-react";
 import { useCart } from "@/app/context/CartContext";
 import { useAccountMenu } from "@/app/context/AccountMenuContext";
+import { useLanguage } from "@/app/context/LanguageContext";
 
 const HIDE_ON_PREFIXES = [
   "/login",
@@ -21,6 +22,7 @@ export default function BottomNav() {
   const pathname = usePathname();
   const { cartCount } = useCart();
   const { openAccountMenu, isMenuOpen } = useAccountMenu();
+  const { isEnglish } = useLanguage();
 
   const shouldHide = HIDE_ON_PREFIXES.some(
     (p) => pathname === p || pathname.startsWith(p + "/")
@@ -29,23 +31,24 @@ export default function BottomNav() {
   if (shouldHide) return null;
 
   const items: Array<{
+    key: "products" | "cart" | "orders" | "me";
     href?: string;
     label: string;
     Icon: typeof Home;
     badge?: number;
     onClick?: () => void;
   }> = [
-    { href: "/", label: "Products", Icon: Home },
-    { href: "/cart", label: "Cart", Icon: ShoppingCart, badge: cartCount },
-    { href: "/order-history", label: "Orders", Icon: Package },
-    { label: "Me", Icon: User, onClick: openAccountMenu },
+    { key: "products", href: "/", label: isEnglish ? "Products" : "产品", Icon: Home },
+    { key: "cart", href: "/cart", label: isEnglish ? "Cart" : "购物车", Icon: ShoppingCart, badge: cartCount },
+    { key: "orders", href: "/order-history", label: isEnglish ? "Orders" : "订单", Icon: Package },
+    { key: "me", label: isEnglish ? "Me" : "我的", Icon: User, onClick: openAccountMenu },
   ];
 
   return (
     <nav className="fixed bottom-0 left-1/2 z-50 h-16 w-full max-w-md -translate-x-1/2 rounded-t-2xl border-t bg-white/95 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-white/80 md:hidden">
       <div className="h-full w-full px-3">
         <div className="grid h-full grid-cols-4 items-center">
-          {items.map(({ href, label, Icon, badge, onClick }) => {
+          {items.map(({ key, href, label, Icon, badge, onClick }) => {
             const active = onClick
               ? isMenuOpen ||
                 pathname === "/customer-details" ||
@@ -62,7 +65,7 @@ export default function BottomNav() {
               <>
                 <span className="relative">
                   <Icon className={active ? "h-5 w-5 text-blue-600" : "h-5 w-5"} />
-                  {label === "Cart" && badge && badge > 0 ? (
+                  {key === "cart" && badge && badge > 0 ? (
                     <span className="absolute -right-3 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] text-white">
                       {badge > 99 ? "99+" : badge}
                     </span>
@@ -76,14 +79,14 @@ export default function BottomNav() {
 
             if (onClick) {
               return (
-                <button key={label} className={className} type="button" onClick={onClick}>
+                <button key={key} className={className} type="button" onClick={onClick}>
                   {content}
                 </button>
               );
             }
 
             return (
-              <Link key={label} href={href!} className={className}>
+              <Link key={key} href={href!} className={className}>
                 {content}
               </Link>
             );

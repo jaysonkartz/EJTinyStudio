@@ -9,8 +9,9 @@ import {
   useState,
 } from "react";
 import { useRouter } from "next/navigation";
-import { ShoppingBag } from "lucide-react";
+import { Eye, ShoppingBag } from "lucide-react";
 import { supabase } from "@/app/lib/supabaseClient";
+import OrderDetailsModal from "@/app/components/OrderDetailsModal";
 
 const OrderHistoryAnalytics = dynamic(
   () =>
@@ -31,7 +32,7 @@ const OrderHistoryAnalytics = dynamic(
 const REORDER_PAYLOAD_KEY =
   "reorder_payload_v2";
 
-type OrderRecord = {
+export type OrderRecord = {
   id: string | number;
   created_at: string;
   total_amount: number;
@@ -39,9 +40,12 @@ type OrderRecord = {
   customer_name?: string | null;
   customer_phone?: string | null;
   customer_address?: string | null;
+  remarks?: string | null;
+  purchase_order?: string | null;
+  uploaded_files?: unknown;
 };
 
-type OrderItemRecord = {
+export type OrderItemRecord = {
   order_id: string | number;
   product_id: string | number;
   quantity: number;
@@ -81,6 +85,9 @@ export default function OrderHistory() {
     loadingMore,
     setLoadingMore,
   ] = useState(false);
+
+  const [selectedOrder, setSelectedOrder] =
+    useState<OrderRecord | null>(null);
 
   const userIdRef =
     useRef<string | null>(null);
@@ -511,7 +518,10 @@ export default function OrderHistory() {
                 status,
                 customer_name,
                 customer_phone,
-                customer_address
+                customer_address,
+                remarks,
+                purchase_order,
+                uploaded_files
               `,
               {
                 count:
@@ -880,37 +890,30 @@ export default function OrderHistory() {
                             : "Unknown"}
                         </span>
 
-                        <button
-                          type="button"
-                          className={`inline-flex w-full shrink-0 items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition-all duration-200 sm:w-auto ${
-                            reorderingId ===
-                            String(
-                              order.id
-                            )
-                              ? "cursor-not-allowed bg-gray-200 text-gray-500"
-                              : "bg-green-500 text-white shadow hover:-translate-y-0.5 hover:bg-green-600 hover:shadow-md"
-                          }`}
-                          disabled={
-                            reorderingId ===
-                            String(
-                              order.id
-                            )
-                          }
-                          onClick={() =>
-                            handleReorder(
-                              order.id
-                            )
-                          }
-                        >
-                          <ShoppingBag className="mr-2 h-4 w-4" />
+                        <div className="flex w-full gap-2 sm:w-auto">
+                          <button
+                            type="button"
+                            className="inline-flex flex-1 items-center justify-center rounded-md border border-blue-500 px-4 py-2 text-sm font-medium text-blue-600 hover:bg-blue-50 sm:flex-none"
+                            onClick={() => setSelectedOrder(order)}
+                          >
+                            <Eye className="mr-2 h-4 w-4" />
+                            View Details
+                          </button>
 
-                          {reorderingId ===
-                          String(
-                            order.id
-                          )
-                            ? "Preparing..."
-                            : "Reorder"}
-                        </button>
+                          <button
+                            type="button"
+                            className={`inline-flex flex-1 items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition-all duration-200 sm:flex-none ${
+                              reorderingId === String(order.id)
+                                ? "cursor-not-allowed bg-gray-200 text-gray-500"
+                                : "bg-green-500 text-white shadow hover:-translate-y-0.5 hover:bg-green-600 hover:shadow-md"
+                            }`}
+                            disabled={reorderingId === String(order.id)}
+                            onClick={() => handleReorder(order.id)}
+                          >
+                            <ShoppingBag className="mr-2 h-4 w-4" />
+                            {reorderingId === String(order.id) ? "Preparing..." : "Reorder"}
+                          </button>
+                        </div>
                       </div>
                     </div>
 
@@ -1051,6 +1054,14 @@ export default function OrderHistory() {
             }
           />
         </div>
+      )}
+
+      {selectedOrder && (
+        <OrderDetailsModal
+          items={orderItems[String(selectedOrder.id)] ?? []}
+          order={selectedOrder}
+          onClose={() => setSelectedOrder(null)}
+        />
       )}
     </div>
   );
