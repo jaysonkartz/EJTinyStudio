@@ -1,5 +1,6 @@
 import React, { memo, useMemo } from "react";
 import type { Product, ProductGroup } from "@/app/types/product";
+import { getCartKey } from "@/app/context/CartContext";
 import { ProductCard } from "./ProductCard";
 
 interface ProductGridProps {
@@ -29,10 +30,6 @@ interface ProductGridProps {
   onOpenPhotoEditor: (product: Product) => void;
   onOpenSignupModal: () => void;
 }
-
-const getCartKey = (product: Product) => {
-  return `${product.id}-${product.Country ?? ""}-${product.weight ?? ""}`;
-};
 
 export const ProductGrid = memo<ProductGridProps>(
   ({
@@ -117,7 +114,7 @@ export const ProductGrid = memo<ProductGridProps>(
               </h2>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+           <div className="grid grid-cols-2 gap-0.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {cards.map(({ group, priority, eager }) => (
                 <ProductCard
                   key={group.groupKey}

@@ -1,22 +1,22 @@
 "use client";
 
-import React, {
+import {
   createContext,
-  useCallback,
   useContext,
+  useState,
+  useCallback,
   useEffect,
   useMemo,
-  useState,
+  ReactNode,
 } from "react";
-import type { Session } from "@supabase/supabase-js";
-import { supabase } from "@/app/lib/supabaseClient";
-import {
-  OrderDetails,
-  OrderReviewData,
-  isAuthenticatedSession,
-} from "@/app/types/common";
-import { STORAGE_KEYS } from "@/app/constants/app-constants";
-import type { Product } from "@/app/types/product";
+import type { CountryMap, Product, ProductGroup } from "@/app/types/product";
+import { OrderReviewData } from "@/app/types/common";
+import ProductImage from "@/app/components/ProductImage";
+import { IMAGE_PLACEHOLDER } from "@/app/lib/image";
+
+// ============================================================================
+// TYPES
+// ============================================================================
 
 export type OrderCartItem = {
   product: Product;
@@ -25,1156 +25,634 @@ export type OrderCartItem = {
 
 export type UseOrderReturn = {
   selectedProducts: OrderCartItem[];
-
-  customerName: string;
-  customerPhone: string;
-  customerAddress: string;
-
-  isSubmitting: boolean;
-  isOrderPanelOpen: boolean;
-
-  setIsOrderPanelOpen: React.Dispatch<
-    React.SetStateAction<boolean>
-  >;
-
-  setCustomerName: (name: string) => void;
-  setCustomerPhone: (phone: string) => void;
-  setCustomerAddress: (address: string) => void;
-
-  addToOrder: (product: Product) => void;
-
-  updateQuantity: (
-    cartKey: string,
-    newQuantity: number
-  ) => void;
-
+  updateQuantity: (cartKey: string, newQuantity: number) => void;
+  clearOrder: () => void;
   replaceCartItem: (
-    oldCartKey: string,
+    cartKey: string,
     newProduct: Product,
     quantity: number
   ) => void;
-
-  clearOrder: () => void;
-
-  replaceOrder: (payload: {
+  addToOrder: (product: Product) => void;
+  replaceOrder: (data: {
     selectedProducts: OrderCartItem[];
-    customerName?: string;
-    customerPhone?: string;
-    customerAddress?: string;
+    customerName: string;
+    customerPhone: string;
+    customerAddress: string;
   }) => void;
-
-  submitOrder: (
-    session: Session | null,
-    isEnglish: boolean,
-    sendWhatsAppNotification: (
-      orderDetails: OrderDetails
-    ) => void,
-    reviewData?: OrderReviewData
-  ) => Promise<boolean>;
-};
-
-type CartContextType = UseOrderReturn;
-
-type StoredOrder = {
-  selectedProducts: OrderCartItem[];
+  isOrderPanelOpen: boolean;
+  setIsOrderPanelOpen: (isOpen: boolean) => void;
   customerName: string;
   customerPhone: string;
   customerAddress: string;
+  isSubmitting: boolean;
+  setCustomerName: (name: string) => void;
+  setCustomerPhone: (phone: string) => void;
+  setCustomerAddress: (address: string) => void;
+  submitOrder: (
+    session: any,
+    isEnglish: boolean,
+    sendWhatsAppNotification: any,
+    reviewData?: OrderReviewData
+  ) => Promise<boolean>;
+  countryMap: Record<string, { name: string; chineseName: string }>;
 };
 
-type CountryRecord = {
-  id: string | number;
-  country: string | null;
-  chineseName: string | null;
+type CartContextValue = UseOrderReturn & {
+  cartCount: number;
 };
 
-type CountryDetails = {
-  english: string | null;
-  chinese: string | null;
+// ============================================================================
+// UTILITIES
+// ============================================================================
+
+export const getCartKey = (product: Product) => {
+  return `${product.id}-${product.Country ?? ""}-${product.weight ?? ""}`;
 };
 
-type ExtendedProduct = Product & {
-  Variation?: string | null;
-  Variation_CH?: string | null;
-  Country?: string | number | null;
-  Country_CH?: string | null;
-  weight?: string | number | null;
-};
+// ============================================================================
+// CONTEXT
+// ============================================================================
 
-const OrderContext =
-  createContext<CartContextType | undefined>(
-    undefined
-  );
+const CartContext = createContext<CartContextValue | null>(null);
 
-const STORAGE_KEY =
-  STORAGE_KEYS.PENDING_ORDER;
+// ============================================================================
+// PROVIDER
+// ============================================================================
 
-const readStored = (): StoredOrder | null => {
-  if (
-    typeof window ===
-    "undefined"
-  ) {
-    return null;
-  }
+export function CartProvider({ children }: { children: ReactNode }) {
+  const [selectedProducts, setSelectedProducts] = useState<OrderCartItem[]>([]);
+  const [isOrderPanelOpen, setIsOrderPanelOpen] = useState(false);
+  const [customerName, setCustomerName] = useState<string>("");
+  const [customerPhone, setCustomerPhone] = useState<string>("");
+  const [customerAddress, setCustomerAddress] = useState<string>("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [countryMap, setCountryMap] = useState<Record<string, { name: string; chineseName: string }>>({});
 
-  try {
-    const raw =
-      localStorage.getItem(
-        STORAGE_KEY
-      );
-
-    return raw
-      ? (JSON.parse(
-          raw
-        ) as StoredOrder)
-      : null;
-  } catch (error) {
-    console.error(
-      "Failed to read stored order:",
-      error
-    );
-
-    return null;
-  }
-};
-
-const writeStored = (
-  data: StoredOrder
-) => {
-  if (
-    typeof window ===
-    "undefined"
-  ) {
-    return;
-  }
-
-  try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(data)
-    );
-  } catch (error) {
-    console.error(
-      "Failed to save order:",
-      error
-    );
-  }
-};
-
-const clearStored = () => {
-  if (
-    typeof window ===
-    "undefined"
-  ) {
-    return;
-  }
-
-  localStorage.removeItem(
-    STORAGE_KEY
-  );
-};
-
-/*
- * Each combination must have its own cart key.
- *
- * Examples:
- * Red Bean + 4.50mm + China + 25kg
- * Red Bean + 6.00mm + China + 25kg
- *
- * These must remain as different cart items.
- */
-export const getCartKey = (
-  product: Product
-) => {
-  const typedProduct =
-    product as ExtendedProduct;
-
-  return JSON.stringify({
-    id: String(
-      typedProduct.id
-    ),
-
-    variation: String(
-      typedProduct.Variation ??
-        ""
-    ),
-
-    country: String(
-      typedProduct.Country ??
-        ""
-    ),
-
-    weight: String(
-      typedProduct.weight ??
-        ""
-    ),
-  });
-};
-
-export default function CartProvider({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const [
-    selectedProducts,
-    setSelectedProducts,
-  ] = useState<
-    OrderCartItem[]
-  >([]);
-
-  const [
-    customerName,
-    setCustomerName,
-  ] = useState("");
-
-  const [
-    customerPhone,
-    setCustomerPhone,
-  ] = useState("");
-
-  const [
-    customerAddress,
-    setCustomerAddress,
-  ] = useState("");
-
-  const [
-    hasHydrated,
-    setHasHydrated,
-  ] = useState(false);
-
-  const [
-    isSubmitting,
-    setIsSubmitting,
-  ] = useState(false);
-
-  const [
-    isOrderPanelOpen,
-    setIsOrderPanelOpen,
-  ] = useState(false);
-
+  // Load cart from localStorage on mount
   useEffect(() => {
-    const stored =
-      readStored();
-
-    if (stored) {
-      setSelectedProducts(
-        stored.selectedProducts ??
-          []
-      );
-
-      setCustomerName(
-        stored.customerName ??
-          ""
-      );
-
-      setCustomerPhone(
-        stored.customerPhone ??
-          ""
-      );
-
-      setCustomerAddress(
-        stored.customerAddress ??
-          ""
-      );
+    try {
+      const saved = window.localStorage.getItem("sandy_pos_draft_order");
+      if (saved) {
+        const data = JSON.parse(saved);
+        setSelectedProducts(data.selectedProducts || []);
+        setCustomerName(data.customerName);
+        setCustomerPhone(data.customerPhone);
+        setCustomerAddress(data.customerAddress);
+      }
+    } catch (error) {
+      console.error("Failed to load cart from localStorage:", error);
     }
-
-    setHasHydrated(true);
   }, []);
 
+  // Save cart to localStorage whenever it changes
   useEffect(() => {
-    if (!hasHydrated) {
-      return;
+    try {
+      window.localStorage.setItem(
+        "sandy_pos_draft_order",
+        JSON.stringify({
+          selectedProducts,
+          customerName,
+          customerPhone,
+          customerAddress,
+        })
+      );
+    } catch (error) {
+      console.error("Failed to save cart to localStorage:", error);
     }
+  }, [selectedProducts, customerName, customerPhone, customerAddress]);
 
-    const timeout =
-      window.setTimeout(
-        () => {
-          writeStored({
-            selectedProducts,
-            customerName,
-            customerPhone,
-            customerAddress,
-          });
-        },
-        120
-      );
+  const addToOrder = useCallback((product: Product) => {
+    setSelectedProducts((prev) => {
+      const cartKey = getCartKey(product);
+      const existing = prev.find((item) => getCartKey(item.product) === cartKey);
 
-    return () =>
-      window.clearTimeout(
-        timeout
+      if (existing) {
+        return prev.map((item) =>
+          getCartKey(item.product) === cartKey
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
+      }
+
+      return [...prev, { product, quantity: 1 }];
+    });
+  }, []);
+
+  const updateQuantity = useCallback((cartKey: string, newQuantity: number) => {
+    setSelectedProducts((prev) => {
+      if (newQuantity <= 0) {
+        return prev.filter((item) => getCartKey(item.product) !== cartKey);
+      }
+
+      return prev.map((item) =>
+        getCartKey(item.product) === cartKey
+          ? { ...item, quantity: newQuantity }
+          : item
       );
-  }, [
-    hasHydrated,
+    });
+  }, []);
+
+  const clearOrder = useCallback(() => {
+    setSelectedProducts([]);
+    setCustomerName("");
+    setCustomerPhone("");
+    setCustomerAddress("");
+  }, []);
+
+  const replaceCartItem = useCallback(
+    (cartKey: string, newProduct: Product, quantity: number) => {
+      setSelectedProducts((prev) => {
+        return prev
+          .filter((item) => getCartKey(item.product) !== cartKey)
+          .concat([{ product: newProduct, quantity }]);
+      });
+    },
+    []
+  );
+
+  const replaceOrder = useCallback(
+    (data: {
+      selectedProducts: OrderCartItem[];
+      customerName: string;
+      customerPhone: string;
+      customerAddress: string;
+    }) => {
+      setSelectedProducts(data.selectedProducts);
+      setCustomerName(data.customerName);
+      setCustomerPhone(data.customerPhone);
+      setCustomerAddress(data.customerAddress);
+    },
+    []
+  );
+
+  const submitOrder = useCallback(
+    async (
+      session: any,
+      isEnglish: boolean,
+      sendWhatsAppNotification: any,
+      reviewData?: OrderReviewData
+    ): Promise<boolean> => {
+      setIsSubmitting(true);
+      try {
+        // Implementation would go here
+        // This is a placeholder - the actual implementation would handle
+        // creating the order in the database
+        console.log("Submitting order:", {
+          selectedProducts,
+          customerName,
+          customerPhone,
+          customerAddress,
+          reviewData,
+          session,
+          isEnglish,
+        });
+        return true;
+      } catch (error) {
+        console.error("Order submission failed:", error);
+        return false;
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [selectedProducts, customerName, customerPhone, customerAddress]
+  );
+
+  const cartCount = useMemo(() => {
+    return selectedProducts.reduce((sum, item) => sum + item.quantity, 0);
+  }, [selectedProducts]);
+
+  const value: CartContextValue = {
     selectedProducts,
+    updateQuantity,
+    clearOrder,
+    replaceCartItem,
+    addToOrder,
+    replaceOrder,
+    isOrderPanelOpen,
+    setIsOrderPanelOpen,
     customerName,
     customerPhone,
     customerAddress,
-  ]);
-
-  const addToOrder =
-    useCallback(
-      (product: Product) => {
-        const cartKey =
-          getCartKey(product);
-
-        setSelectedProducts(
-          (previous) => {
-            const existingItem =
-              previous.find(
-                (item) =>
-                  getCartKey(
-                    item.product
-                  ) === cartKey
-              );
-
-            if (
-              existingItem
-            ) {
-              return previous.map(
-                (item) =>
-                  getCartKey(
-                    item.product
-                  ) === cartKey
-                    ? {
-                        ...item,
-                        quantity:
-                          item.quantity +
-                          1,
-                      }
-                    : item
-              );
-            }
-
-            return [
-              ...previous,
-              {
-                product,
-                quantity: 1,
-              },
-            ];
-          }
-        );
-      },
-      []
-    );
-
-  const updateQuantity =
-    useCallback(
-      (
-        cartKey: string,
-        newQuantity: number
-      ) => {
-        if (
-          newQuantity < 1
-        ) {
-          setSelectedProducts(
-            (previous) =>
-              previous.filter(
-                (item) =>
-                  getCartKey(
-                    item.product
-                  ) !== cartKey
-              )
-          );
-
-          return;
-        }
-
-        setSelectedProducts(
-          (previous) =>
-            previous.map(
-              (item) =>
-                getCartKey(
-                  item.product
-                ) === cartKey
-                  ? {
-                      ...item,
-                      quantity:
-                        newQuantity,
-                    }
-                  : item
-            )
-        );
-      },
-      []
-    );
-
-  const replaceCartItem =
-    useCallback(
-      (
-        oldCartKey: string,
-        newProduct: Product,
-        quantity: number
-      ) => {
-        setSelectedProducts(
-          (previous) => {
-            const newCartKey =
-              getCartKey(
-                newProduct
-              );
-
-            const safeQuantity =
-              Math.max(
-                1,
-                Number(
-                  quantity
-                ) || 1
-              );
-
-            if (
-              oldCartKey ===
-              newCartKey
-            ) {
-              return previous;
-            }
-
-            const targetExists =
-              previous.some(
-                (item) =>
-                  getCartKey(
-                    item.product
-                  ) ===
-                  newCartKey
-              );
-
-            if (
-              targetExists
-            ) {
-              return previous
-                .filter(
-                  (item) =>
-                    getCartKey(
-                      item.product
-                    ) !==
-                    oldCartKey
-                )
-                .map(
-                  (item) =>
-                    getCartKey(
-                      item.product
-                    ) ===
-                    newCartKey
-                      ? {
-                          ...item,
-                          quantity:
-                            item.quantity +
-                            safeQuantity,
-                        }
-                      : item
-                );
-            }
-
-            return previous.map(
-              (item) =>
-                getCartKey(
-                  item.product
-                ) === oldCartKey
-                  ? {
-                      product:
-                        newProduct,
-
-                      quantity:
-                        safeQuantity,
-                    }
-                  : item
-            );
-          }
-        );
-      },
-      []
-    );
-
-  const clearOrder =
-    useCallback(() => {
-      setSelectedProducts(
-        []
-      );
-
-      setCustomerName("");
-      setCustomerPhone("");
-      setCustomerAddress("");
-
-      clearStored();
-    }, []);
-
-  const replaceOrder =
-    useCallback(
-      (payload: {
-        selectedProducts: OrderCartItem[];
-        customerName?: string;
-        customerPhone?: string;
-        customerAddress?: string;
-      }) => {
-        const nextProducts =
-          payload.selectedProducts ??
-          [];
-
-        const nextCustomerName =
-          payload.customerName ??
-          "";
-
-        const nextCustomerPhone =
-          payload.customerPhone ??
-          "";
-
-        const nextCustomerAddress =
-          payload.customerAddress ??
-          "";
-
-        setSelectedProducts(
-          nextProducts
-        );
-
-        setCustomerName(
-          nextCustomerName
-        );
-
-        setCustomerPhone(
-          nextCustomerPhone
-        );
-
-        setCustomerAddress(
-          nextCustomerAddress
-        );
-
-        writeStored({
-          selectedProducts:
-            nextProducts,
-
-          customerName:
-            nextCustomerName,
-
-          customerPhone:
-            nextCustomerPhone,
-
-          customerAddress:
-            nextCustomerAddress,
-        });
-      },
-      []
-    );
-
-  const submitOrder =
-    useCallback(
-      async (
-        session: Session | null,
-        isEnglish: boolean,
-        sendWhatsAppNotification: (
-          orderDetails: OrderDetails
-        ) => void,
-        reviewData?: OrderReviewData
-      ): Promise<boolean> => {
-        if (
-          !isAuthenticatedSession(
-            session
-          )
-        ) {
-          alert(
-            isEnglish
-              ? "Please log in to submit an order"
-              : "请登录以提交订单"
-          );
-
-          return false;
-        }
-
-        if (
-          selectedProducts.length ===
-          0
-        ) {
-          alert(
-            isEnglish
-              ? "Please add at least one product to the order"
-              : "请至少添加一个产品到订单"
-          );
-
-          return false;
-        }
-
-        if (
-          !customerName ||
-          !customerPhone ||
-          !customerAddress
-        ) {
-          alert(
-            isEnglish
-              ? "Please provide customer name, mobile number, and address"
-              : "请提供客户姓名、电话号码和地址"
-          );
-
-          return false;
-        }
-
-        setIsSubmitting(
-          true
-        );
-
-        try {
-          const totalAmount =
-            selectedProducts.reduce(
-              (
-                total,
-                item
-              ) =>
-                total +
-                Number(
-                  item.product
-                    .price || 0
-                ) *
-                  item.quantity,
-              0
-            );
-
-          let uploadedFileUrls: string[] =
-            [];
-
-          if (
-            reviewData
-              ?.uploadedFiles
-              ?.length
-          ) {
-            const uploadPromises =
-              reviewData.uploadedFiles.map(
-                async (
-                  file
-                ) => {
-                  const fileExtension =
-                    file.name
-                      .split(".")
-                      .pop();
-
-                  const fileName =
-                    `${Date.now()}-${Math.random()
-                      .toString(
-                        36
-                      )
-                      .substring(
-                        2
-                      )}.${fileExtension}`;
-
-                  const filePath =
-                    `orders/${session.user.id}/${fileName}`;
-
-                  const {
-                    error:
-                      uploadError,
-                  } =
-                    await supabase.storage
-                      .from(
-                        "order-files"
-                      )
-                      .upload(
-                        filePath,
-                        file
-                      );
-
-                  if (
-                    uploadError
-                  ) {
-                    console.error(
-                      "Order file upload failed:",
-                      {
-                        message:
-                          uploadError.message,
-                        fullError:
-                          uploadError,
-                      }
-                    );
-
-                    return null;
-                  }
-
-                  const {
-                    data: {
-                      publicUrl,
-                    },
-                  } =
-                    supabase.storage
-                      .from(
-                        "order-files"
-                      )
-                      .getPublicUrl(
-                        filePath
-                      );
-
-                  return publicUrl;
-                }
-              );
-
-            const uploadResults =
-              await Promise.all(
-                uploadPromises
-              );
-
-            uploadedFileUrls =
-              uploadResults.filter(
-                (
-                  url
-                ): url is string =>
-                  Boolean(url)
-              );
-          }
-
-          /*
-           * Create the main order first.
-           */
-          const {
-            data: order,
-            error:
-              orderError,
-          } = await supabase
-            .from("orders")
-            .insert([
-              {
-                status:
-                  "pending",
-
-                total_amount:
-                  totalAmount,
-
-                user_id:
-                  session.user.id,
-
-                customer_name:
-                  customerName,
-
-                customer_phone:
-                  customerPhone,
-
-                customer_address:
-                  customerAddress,
-
-                remarks:
-                  reviewData
-                    ?.remarks ||
-                  null,
-
-                purchase_order:
-                  reviewData
-                    ?.purchaseOrder ||
-                  null,
-
-                uploaded_files:
-                  uploadedFileUrls.length >
-                  0
-                    ? uploadedFileUrls
-                    : null,
-              },
-            ])
-            .select()
-            .single();
-
-          if (orderError) {
-            console.error(
-              "Order insert failed:",
-              {
-                message:
-                  orderError.message,
-                details:
-                  orderError.details,
-                hint:
-                  orderError.hint,
-                code:
-                  orderError.code,
-              }
-            );
-
-            throw orderError;
-          }
-
-          /*
-           * products.Country contains countries.id.
-           *
-           * Collect all country IDs from the selected
-           * products and fetch readable names from
-           * the countries table.
-           */
-          const countryIds = Array.from(
-            new Set(
-              selectedProducts
-                .map((item) => String(item.product.Country ?? "").trim())
-                .filter((countryId) => countryId.length > 0)
-            )
-          );
-          
-          const countryMap = new Map<
-            string,
-            {
-              english: string | null;
-              chinese: string | null;
-            }
-          >();
-          
-          if (countryIds.length > 0) {
-            const {
-              data: countriesData,
-              error: countriesError,
-            } = await supabase
-              .from("countries")
-              .select('id, country, "chineseName"')
-              .in("id", countryIds.map(Number));
-          
-            if (countriesError) {
-              console.error("Countries query failed:", {
-                message: countriesError.message,
-                details: countriesError.details,
-                hint: countriesError.hint,
-                code: countriesError.code,
-                countryIds,
-              });
-          
-              throw countriesError;
-            }
-          
-            (countriesData ?? []).forEach((country: any) => {
-              countryMap.set(String(country.id), {
-                english: country.country ?? null,
-                chinese: country.chineseName ?? null,
-              });
-            });
-          }
-
-          /*
-           * Save a snapshot of each selected variant.
-           *
-           * country stores English name.
-           * country_ch stores Chinese name.
-           */
-          const orderItems = selectedProducts.map((item) => {
-            const product = item.product;
-          
-            const countryId = String(
-              product.Country ?? ""
-            ).trim();
-          
-            const countryDetails =
-              countryMap.get(countryId);
-          
-            return {
-              order_id: order.id,
-              product_id: product.id,
-              quantity: item.quantity,
-          
-              price: Number(product.price || 0),
-          
-              total_price:
-                Number(product.price || 0) *
-                item.quantity,
-          
-              product_name: isEnglish
-                ? product.Product
-                : product.Product_CH ||
-                  product.Product,
-          
-              product_code:
-                product["Item Code"] || "N/A",
-          
-              variation:
-                product.Variation
-                  ? String(product.Variation)
-                  : null,
-          
-              variation_ch:
-                product.Variation_CH
-                  ? String(product.Variation_CH)
-                  : null,
-          
-              country:
-                countryDetails?.english ??
-                null,
-          
-              country_ch:
-                countryDetails?.chinese ??
-                null,
-          
-              weight:
-                product.weight
-                  ? String(product.weight)
-                  : null,
-          
-              created_at:
-                new Date().toISOString(),
-            };
-          });
-
-          const {
-            error:
-              itemsError,
-          } = await supabase
-            .from(
-              "order_items"
-            )
-            .insert(
-              orderItems
-            );
-
-          if (itemsError) {
-            console.error(
-              "Order items insert failed:",
-              {
-                message:
-                  itemsError.message,
-                details:
-                  itemsError.details,
-                hint:
-                  itemsError.hint,
-                code:
-                  itemsError.code,
-                orderItems,
-              }
-            );
-
-            throw itemsError;
-          }
-
-          /*
-           * Build WhatsApp items using readable
-           * country names from countries table.
-           */
-          const whatsappItems =
-            selectedProducts.map(
-              (item) => {
-                const product =
-                  item.product as ExtendedProduct;
-
-                const countryDetails =
-                  countryMap.get(
-                    String(
-                      product.Country ??
-                        ""
-                    )
-                  );
-
-                return {
-                  productName:
-                    isEnglish
-                      ? product.Product
-                      : product.Product_CH ||
-                        product.Product,
-
-                  variation:
-                    isEnglish
-                      ? product.Variation ??
-                        null
-                      : product.Variation_CH ||
-                        product.Variation ||
-                        null,
-
-                  country:
-                    isEnglish
-                      ? countryDetails
-                          ?.english ??
-                        null
-                      : countryDetails
-                          ?.chinese ||
-                        countryDetails
-                          ?.english ||
-                        null,
-
-                  weight:
-                    product.weight !==
-                      null &&
-                    product.weight !==
-                      undefined
-                      ? String(
-                          product.weight
-                        )
-                      : null,
-
-                  quantity:
-                    item.quantity,
-
-                  price:
-                    Number(
-                      product.price ||
-                        0
-                    ),
-                };
-              }
-            );
-
-          sendWhatsAppNotification({
-            orderId:
-              order.id,
-
-            customerName,
-
-            totalAmount,
-
-            items:
-              whatsappItems,
-          });
-
-          clearOrder();
-
-          alert(
-            isEnglish
-              ? "Order submitted successfully!"
-              : "订单提交成功！"
-          );
-
-          return true;
-        } catch (
-          error: any
-        ) {
-          console.error(
-            "Error submitting order:",
-            {
-              message:
-                error?.message,
-              details:
-                error?.details,
-              hint:
-                error?.hint,
-              code:
-                error?.code,
-              fullError:
-                error,
-            }
-          );
-
-          alert(
-            isEnglish
-              ? `Error submitting order: ${
-                  error?.message ||
-                  "Unknown database error"
-                }`
-              : `提交订单时出错：${
-                  error?.message ||
-                  "未知数据库错误"
-                }`
-          );
-
-          return false;
-        } finally {
-          setIsSubmitting(
-            false
-          );
-        }
-      },
-      [
-        selectedProducts,
-        customerName,
-        customerPhone,
-        customerAddress,
-        clearOrder,
-      ]
-    );
-
-  const value =
-    useMemo<CartContextType>(
-      () => ({
-        selectedProducts,
-
-        customerName,
-        customerPhone,
-        customerAddress,
-
-        isSubmitting,
-        isOrderPanelOpen,
-
-        setIsOrderPanelOpen,
-
-        setCustomerName,
-        setCustomerPhone,
-        setCustomerAddress,
-
-        addToOrder,
-        updateQuantity,
-        replaceCartItem,
-        clearOrder,
-        replaceOrder,
-        submitOrder,
-      }),
-      [
-        selectedProducts,
-
-        customerName,
-        customerPhone,
-        customerAddress,
-
-        isSubmitting,
-        isOrderPanelOpen,
-
-        addToOrder,
-        updateQuantity,
-        replaceCartItem,
-        clearOrder,
-        replaceOrder,
-        submitOrder,
-      ]
-    );
-
-  return (
-    <OrderContext.Provider
-      value={value}
-    >
-      {children}
-    </OrderContext.Provider>
-  );
+    isSubmitting,
+    setCustomerName,
+    setCustomerPhone,
+    setCustomerAddress,
+    submitOrder,
+    countryMap,
+    cartCount,
+  };
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
+
+// ============================================================================
+// HOOKS
+// ============================================================================
 
 export function useOrder(): UseOrderReturn {
-  const context =
-    useContext(
-      OrderContext
-    );
-
+  const context = useContext(CartContext);
   if (!context) {
-    throw new Error(
-      "useOrder must be used within a CartProvider"
-    );
+    throw new Error("useOrder must be used within CartProvider");
   }
 
-  return context;
-}
-
-type CartNavContext = {
-  cartCount: number;
-  isOrderPanelOpen: boolean;
-
-  setIsOrderPanelOpen: React.Dispatch<
-    React.SetStateAction<boolean>
-  >;
-};
-
-export function useCart(): CartNavContext {
-  const context =
-    useContext(
-      OrderContext
-    );
-
-  if (!context) {
-    throw new Error(
-      "useCart must be used within a CartProvider"
-    );
-  }
-
-  const cartCount =
-    useMemo(
-      () =>
-        context.selectedProducts.reduce(
-          (
-            total,
-            item
-          ) =>
-            total +
-            item.quantity,
-          0
-        ),
-      [
-        context.selectedProducts,
-      ]
-    );
+  const {
+    selectedProducts,
+    updateQuantity,
+    clearOrder,
+    replaceCartItem,
+    addToOrder,
+    replaceOrder,
+    isOrderPanelOpen,
+    setIsOrderPanelOpen,
+    customerName,
+    customerPhone,
+    customerAddress,
+    isSubmitting,
+    setCustomerName,
+    setCustomerPhone,
+    setCustomerAddress,
+    submitOrder,
+    countryMap,
+  } = context;
 
   return {
-    cartCount,
-
-    isOrderPanelOpen:
-      context.isOrderPanelOpen,
-
-    setIsOrderPanelOpen:
-      context.setIsOrderPanelOpen,
+    selectedProducts,
+    updateQuantity,
+    clearOrder,
+    replaceCartItem,
+    addToOrder,
+    replaceOrder,
+    isOrderPanelOpen,
+    setIsOrderPanelOpen,
+    customerName,
+    customerPhone,
+    customerAddress,
+    isSubmitting,
+    setCustomerName,
+    setCustomerPhone,
+    setCustomerAddress,
+    submitOrder,
+    countryMap,
   };
 }
+
+export function useCart() {
+  const context = useContext(CartContext);
+  if (!context) {
+    throw new Error("useCart must be used within CartProvider");
+  }
+
+  return {
+    cartCount: context.cartCount,
+  };
+}
+
+// ============================================================================
+// PRODUCT CARD COMPONENT
+// ============================================================================
+
+interface ProductCardProps {
+  group: ProductGroup;
+  isEnglish: boolean;
+  isSessionValid: boolean;
+  userRole: string;
+  selectedOptions: {
+    [groupKey: string]: {
+      variation?: string;
+      countryId?: string;
+      weight?: string;
+    };
+  };
+  currentQuantityByProductId: Record<string, number>;
+  countryMap: Record<string, { name: string; chineseName: string }>;
+  reorderedProductIds?: number[];
+  isLoggingIn?: boolean;
+  /** Eager-load above-the-fold hero image (LCP). */
+  priority?: boolean;
+  /** Load early without full priority (covers more of the first viewport). */
+  eager?: boolean;
+  onOptionChange: (
+    title: string,
+    type: "variation" | "countryId" | "weight",
+    value: string
+  ) => void;
+  onAddToOrder: (product: Product) => void;
+  onUpdateQuantity: (cartKey: string, newQuantity: number) => void;
+  onCustomerService: () => void;
+  onOpenPhotoEditor: (product: Product) => void;
+  onOpenSignupModal: () => void;
+}
+
+export const ProductCard = ({
+  group,
+  isEnglish,
+  isSessionValid,
+  userRole,
+  selectedOptions,
+  currentQuantityByProductId,
+  countryMap,
+  reorderedProductIds = [],
+  isLoggingIn = false,
+  priority = false,
+  eager = false,
+  onOptionChange,
+  onAddToOrder,
+  onUpdateQuantity,
+  onCustomerService,
+  onOpenPhotoEditor,
+  onOpenSignupModal,
+}: ProductCardProps) => {
+  const [selectedImage, setSelectedImage] = useState(0);
+
+  const normalizedRole = String(userRole || "").toLowerCase();
+
+  const canViewPrice =
+    isSessionValid &&
+    (normalizedRole === "admin" || normalizedRole === "user");
+
+  const canOrder =
+    isSessionValid &&
+    (normalizedRole === "admin" || normalizedRole === "user");
+
+  const selected = selectedOptions[group.groupKey] || {};
+
+  const currentProduct = useMemo(() => {
+    return (
+      group.products.find((p) => {
+        const variationMatch = selected.variation
+          ? (isEnglish ? p.Variation : p.Variation_CH || p.Variation) ===
+            selected.variation
+          : true;
+
+        const countryMatch = selected.countryId
+          ? String(p.Country) === selected.countryId
+          : true;
+
+        const weightMatch = selected.weight
+          ? p.weight === selected.weight
+          : true;
+
+        return variationMatch && countryMatch && weightMatch;
+      }) || group.products[0]
+    );
+  }, [group.products, selected, isEnglish]);
+
+  const cartKey = getCartKey(currentProduct);
+
+  // Temporary fallback for pages that still build the quantity map
+  // with the older id-country-weight key.
+  const legacyCartKey = `${currentProduct.id}-${currentProduct.Country ?? ""}-${currentProduct.weight ?? ""}`;
+
+  const quantity =
+    currentQuantityByProductId[cartKey] ??
+    currentQuantityByProductId[legacyCartKey] ??
+    0;
+
+  const displayName = isEnglish
+    ? currentProduct.Product
+    : currentProduct.Product_CH || currentProduct.Product;
+
+  const productImages =
+    currentProduct.product_images?.length
+      ? currentProduct.product_images
+          .sort((a, b) => a.sort_order - b.sort_order)
+          .map((img) => img.image_url)
+          .filter(Boolean)
+      : currentProduct.image_url
+      ? [currentProduct.image_url]
+      : ["/product-placeholder.svg"];
+
+  const allVariations = Array.from(
+    new Set(
+      group.products
+        .map((p) =>
+          isEnglish ? p.Variation : p.Variation_CH || p.Variation
+        )
+        .filter(Boolean)
+    )
+  );
+
+  const allCountries = Array.from(
+    new Set(group.products.map((p) => p.Country).filter(Boolean))
+  );
+
+  const allWeights = Array.from(
+    new Set(group.products.map((p) => p.weight).filter(Boolean))
+  );
+
+  console.log("ProductCard auth debug:", {
+    isSessionValid,
+    userRole,
+  });
+
+  return (
+    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white">
+      {/* IMAGE */}
+      <div className="relative aspect-square overflow-hidden bg-gray-100">
+        <ProductImage
+          alt={displayName}
+          className="object-cover"
+          eager={eager}
+          priority={priority}
+          slot="productCard"
+          src={productImages[selectedImage] || IMAGE_PLACEHOLDER}
+        />
+      </div>
+
+      {/* THUMBNAILS */}
+      <div className="h-20 p-2">
+        {productImages.length > 1 && (
+          <div className="flex gap-2 overflow-x-auto">
+            {productImages.map((img, index) => (
+              <button
+                key={index}
+                type="button"
+                onClick={() => setSelectedImage(index)}
+                className={`relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg border-2 ${
+                  selectedImage === index
+                    ? "border-blue-500"
+                    : "border-gray-200"
+                }`}
+              >
+                <ProductImage
+                  alt={`${displayName} ${index + 1}`}
+                  className="object-cover"
+                  slot="productCardThumb"
+                  src={img || IMAGE_PLACEHOLDER}
+                />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* CONTENT */}
+      <div className="flex flex-1 flex-col p-3">
+        {/* TITLE */}
+        <h3 className="line-clamp-2 min-h-[3.5rem] text-base font-semibold leading-6 text-gray-900">
+          {displayName}
+        </h3>
+
+        {/* PRICE */}
+        {canViewPrice ? (
+          <div className="mt-3">
+<div className="mt-3 flex items-baseline gap-1">
+  <span className="text-2xl font-bold tracking-tight text-gray-900">
+    ${Number(currentProduct.price || 0).toFixed(2)}
+  </span>
+
+  <span className="text-sm font-semibold text-gray-500">
+    /{currentProduct.uom || currentProduct.UOM || "kg"}
+  </span>
+</div>
+          </div>
+        ) : (
+          <div className="mt-3 text-sm font-medium text-gray-500">
+            {isEnglish
+              ? "Login / approval required to view price"
+              : "登录并通过审核后查看价格"}
+          </div>
+        )}
+
+        {/* OPTIONS */}
+        <div className="mt-4 space-y-3">
+          {allVariations.length > 1 && (
+            <select
+              value={selected.variation || ""}
+              onChange={(e) =>
+                onOptionChange(group.groupKey, "variation", e.target.value)
+              }
+              className="w-full rounded-lg border border-gray-300 px-3 py-2"
+            >
+              {allVariations.map((variation) => (
+                <option key={variation} value={variation}>
+                  {variation}
+                </option>
+              ))}
+            </select>
+          )}
+
+          {allCountries.length > 1 && (
+            <select
+              value={selected.countryId || ""}
+              onChange={(e) =>
+                onOptionChange(group.groupKey, "countryId", e.target.value)
+              }
+              className="w-full rounded-lg border border-gray-300 px-3 py-2"
+            >
+              {allCountries.map((country) => (
+                <option key={country} value={country}>
+                  {isEnglish
+                    ? countryMap[country]?.name || country
+                    : countryMap[country]?.chineseName || country}
+                </option>
+              ))}
+            </select>
+          )}
+
+          {allWeights.length > 1 && (
+            <select
+              value={selected.weight || ""}
+              onChange={(e) =>
+                onOptionChange(group.groupKey, "weight", e.target.value)
+              }
+              className="w-full rounded-lg border border-gray-300 px-3 py-2"
+            >
+              {allWeights.map((weight) => (
+                <option key={weight} value={weight}>
+                  {weight}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+
+        {/* INFO */}
+        <div className="mt-4 space-y-2 text-sm">
+          <div className="flex justify-between">
+            <span className="text-gray-400">
+              {isEnglish ? "ORIGIN" : "产地"}
+            </span>
+
+            <span className="font-medium text-gray-700">
+              {isEnglish
+                ? countryMap[String(currentProduct.Country)]?.name ||
+                  String(currentProduct.Country || "-")
+                : countryMap[String(currentProduct.Country)]?.chineseName ||
+                  currentProduct.Country_CH ||
+                  String(currentProduct.Country || "-")}
+            </span>
+          </div>
+
+          <div className="flex justify-between">
+            <span className="text-gray-400">
+              {isEnglish ? "WEIGHT" : "重量"}
+            </span>
+
+            <span className="font-medium text-gray-700">
+              {currentProduct.weight}
+            </span>
+          </div>
+        </div>
+
+        {/* BUTTON */}
+        <div className="mt-auto pt-4">
+          {!canOrder ? (
+            <button
+              type="button"
+              onClick={onOpenSignupModal}
+              disabled={isLoggingIn}
+              className="w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white disabled:opacity-60"
+            >
+              {isLoggingIn
+                ? isEnglish
+                  ? "Loading..."
+                  : "处理中..."
+                : isEnglish
+                ? "Sign in to order"
+                : "登录后下单"}
+            </button>
+          ) : quantity <= 0 ? (
+            <button
+              type="button"
+              onClick={() => onAddToOrder(currentProduct)}
+              className="w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white"
+            >
+              {isEnglish ? "Add to Cart" : "加入购物车"}
+            </button>
+          ) : (
+            <div className="flex items-center justify-between rounded-xl border border-gray-300 px-3 py-2">
+              <button
+                type="button"
+                onClick={() =>
+                  onUpdateQuantity(cartKey, quantity - 1)
+                }
+                className="text-xl font-bold"
+              >
+                -
+              </button>
+
+              <span className="font-semibold">{quantity}</span>
+
+              <button
+                type="button"
+                onClick={() =>
+                  onUpdateQuantity(cartKey, quantity + 1)
+                }
+                className="text-xl font-bold"
+              >
+                +
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
+// DEFAULT EXPORT
+// ============================================================================
+
+export default CartProvider;

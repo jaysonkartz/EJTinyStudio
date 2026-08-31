@@ -6,9 +6,9 @@ import CompanyLogo from "@/app/ui/company-logo";
 export default function SideNav() {
   return (
     <div className="flex h-full flex-col px-3 py-4 md:px-2">
-      <div className="mb-2 flex h-20 items-end justify-start rounded-md bg-yellow-800 p-4 md:h-30">
-        <CompanyLogo />
-      </div>
+<div className="mb-2 flex min-h-[130px] items-center justify-center rounded-md bg-yellow-800 p-3 md:min-h-[160px]">
+  <CompanyLogo />
+</div>
       <div className="flex flex-wrap flex-row justify-between space-x-2 md:flex-col md:space-x-0 md:space-y-2">
         <NavLinks />
         <div className="hidden h-auto w-full flex-wrap rounded-md bg-gray-50 md:block" />

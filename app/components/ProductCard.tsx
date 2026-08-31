@@ -153,31 +153,31 @@ export const ProductCard = ({
       </div>
 
       {/* THUMBNAILS */}
-      <div className="h-20 p-2">
-        {productImages.length > 1 && (
+      {productImages.length > 1 && (
+        <div className="h-20 p-2">
           <div className="flex gap-2 overflow-x-auto">
-            {productImages.map((img, index) => (
-              <button
-                key={index}
-                type="button"
-                onClick={() => setSelectedImage(index)}
-                className={`relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg border-2 ${
-                  selectedImage === index
-                    ? "border-blue-500"
-                    : "border-gray-200"
-                }`}
-              >
-                <ProductImage
-                  alt={`${displayName} ${index + 1}`}
-                  className="object-cover"
-                  slot="productCardThumb"
-                  src={img || IMAGE_PLACEHOLDER}
-                />
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+      {productImages.map((img, index) => (
+        <button
+          key={index}
+          type="button"
+          className={`relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg border-2 ${
+            selectedImage === index
+              ? "border-blue-500"
+              : "border-gray-200"
+          }`}
+          onClick={() => setSelectedImage(index)}
+        >
+          <ProductImage
+            alt={`${displayName} ${index + 1}`}
+            className="object-cover"
+            slot="productCardThumb"
+            src={img || IMAGE_PLACEHOLDER}
+          />
+        </button>
+      ))}
+        </div>
+        </div>
+      )}
 
       {/* CONTENT */}
       <div className="flex flex-1 flex-col p-3">
@@ -188,15 +188,15 @@ export const ProductCard = ({
 
         {/* PRICE */}
         {canViewPrice ? (
-          <div className="mt-3">
-            <div className="text-2xl font-bold tracking-tight text-gray-900">
-              ${Number(currentProduct.price || 0).toFixed(2)}
-            </div>
+         <div className="mt-3 flex items-baseline gap-1">
+  <span className="text-2xl font-bold tracking-tight text-gray-900">
+    ${Number(currentProduct.price || 0).toFixed(2)}
+  </span>
 
-            <div className="mt-1 text-sm font-semibold text-gray-500">
-              /{currentProduct.uom || currentProduct.UOM || "kg"}
-            </div>
-          </div>
+  <span className="text-sm font-semibold text-gray-500">
+    /{currentProduct.uom || currentProduct.UOM || "kg"}
+  </span>
+</div>
         ) : (
           <div className="mt-3 text-sm font-medium text-gray-500">
             {isEnglish
@@ -338,9 +338,20 @@ export const ProductCard = ({
                 -
               </button>
 
-              <span className="font-semibold">
-                {quantity}
-              </span>
+<input
+  type="number"
+  min={1}
+  value={quantity}
+  className="w-16 rounded-md border border-gray-300 px-2 py-1 text-center font-semibold"
+  onFocus={(event) => event.currentTarget.select()}
+  onChange={(event) => {
+    const newQuantity = Number(event.target.value);
+
+    if (Number.isInteger(newQuantity) && newQuantity >= 1) {
+      onUpdateQuantity(cartKey, newQuantity);
+    }
+  }}
+/>
 
               <button
                 type="button"

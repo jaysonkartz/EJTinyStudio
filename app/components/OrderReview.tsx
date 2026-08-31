@@ -62,6 +62,7 @@ export const OrderReview = ({
   onBackToEdit,
 }: OrderReviewProps) => {
   const getVariationLabel = (product: Product) =>
+    (!isEnglish ? product.Variation_CH : product.Variation) ??
     product.Variation ??
     (product as Product & { variation?: string; variation_name?: string }).variation ??
     (product as Product & { variation_name?: string }).variation_name ??
@@ -154,7 +155,7 @@ export const OrderReview = ({
             <div key={product.id} className="flex justify-between items-start py-2 border-b">
               <div className="flex-1">
                 <p className="font-medium text-sm">
-                  {isEnglish ? product.Product : product.Product_CH}
+                  {isEnglish ? product.Product : product.Product_CH || product.Product}
                 </p>
                 {variation && (
                   <p className="text-xs text-gray-500">

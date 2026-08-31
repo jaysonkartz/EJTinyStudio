@@ -81,6 +81,7 @@ export const OrderPanel = memo<OrderPanelProps>(
     onSubmitOrder,
   }) => {
     const getVariationLabel = (product: Product) =>
+      (!isEnglish ? product.Variation_CH : product.Variation) ??
       product.Variation ??
       (product as Product & { variation?: string; variation_name?: string }).variation ??
       (product as Product & { variation_name?: string }).variation_name ??
