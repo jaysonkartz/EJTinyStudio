@@ -192,10 +192,6 @@ export const ProductCard = ({
   <span className="text-2xl font-bold tracking-tight text-gray-900">
     ${Number(currentProduct.price || 0).toFixed(2)}
   </span>
-
-  <span className="text-sm font-semibold text-gray-500">
-    /{currentProduct.uom || currentProduct.UOM || "kg"}
-  </span>
 </div>
         ) : (
           <div className="mt-3 text-sm font-medium text-gray-500">

@@ -5,6 +5,8 @@ import { motion, AnimatePresence as FramerAnimatePresence } from "framer-motion"
 import { supabase } from "@/app/lib/supabaseClient";
 import ProductImage from "@/app/components/ProductImage";
 import { useCountries } from "@/app/hooks/useCountries";
+import { useTranslations } from "next-intl";
+import { useLanguage } from "@/app/context/LanguageContext";
 import { Plus, Edit3, Trash2, Save, X, Image as ImageIcon } from "lucide-react";
 
 const AnimatePresence = FramerAnimatePresence as unknown as React.FC<
@@ -38,6 +40,8 @@ export default function VariantExtractor({
   productName,
   onVariantsChange,
 }: VariantExtractorProps) {
+  const t = useTranslations("Admin.variants");
+  const { isEnglish } = useLanguage();
   const [variants, setVariants] = useState<ProductVariant[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -219,7 +223,7 @@ export default function VariantExtractor({
           className="mt-2 px-3 py-1 bg-red-500 text-white rounded text-sm hover:bg-red-600"
           onClick={fetchVariants}
         >
-          Retry
+          {t("retry")}
         </button>
       </div>
     );
@@ -228,13 +232,13 @@ export default function VariantExtractor({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold">Product Variants ({variants.length})</h3>
+        <h3 className="text-lg font-semibold">{t("listTitle", { count: variants.length })}</h3>
         <button
           className="flex items-center gap-2 bg-blue-500 text-white px-3 py-2 rounded-md hover:bg-blue-600 transition-colors"
           onClick={() => setIsAddingVariant(true)}
         >
           <Plus className="w-4 h-4" />
-          Add Variant
+          {t("add")}
         </button>
       </div>
 
@@ -266,17 +270,17 @@ export default function VariantExtractor({
                   </div>
 
                   <div>
-                    <h4 className="font-medium">{variant.Variation}</h4>
+                    <h4 className="font-medium">{isEnglish ? variant.Variation : variant.Variation_CH || variant.Variation}</h4>
                     {variant.Variation_CH && (
                       <p className="text-sm text-gray-600">{variant.Variation_CH}</p>
                     )}
                     <div className="flex gap-4 text-sm text-gray-600">
-                      <span>Price: ${variant.price.toFixed(2)}</span>
-                      <span>Stock: {variant.stock_quantity}</span>
-                      {variant.weight && <span>Weight: {variant.weight}</span>}
-                      <span>UOM: {variant.UOM}</span>
+                      <span>{t("price")}: ${variant.price.toFixed(2)}</span>
+                      <span>{t("stock")}: {variant.stock_quantity}</span>
+                      {variant.weight && <span>{t("weight")}: {variant.weight}</span>}
+                      <span>{t("uom")}: {variant.UOM}</span>
                       <span>
-                        Origin: {countryMap[String(variant.Country)]?.name || "Not set"}
+                        {t("origin")}: {(isEnglish ? countryMap[String(variant.Country)]?.name : countryMap[String(variant.Country)]?.chineseName || countryMap[String(variant.Country)]?.name) || t("notSet")}
                       </span>
                     </div>
                   </div>
@@ -285,14 +289,14 @@ export default function VariantExtractor({
                 <div className="flex gap-2">
                   <button
                     className="p-2 text-gray-600 hover:bg-gray-100 rounded-md transition-colors"
-                    title="Edit Variant"
+                    title={t("edit")}
                     onClick={() => setEditingVariant(variant)}
                   >
                     <Edit3 className="w-4 h-4" />
                   </button>
                   <button
                     className="p-2 text-red-600 hover:bg-red-50 rounded-md transition-colors"
-                    title="Delete Variant"
+                    title={t("delete")}
                     onClick={() => handleDeleteVariant(variant.id)}
                   >
                     <Trash2 className="w-4 h-4" />
@@ -305,8 +309,8 @@ export default function VariantExtractor({
 
         {variants.length === 0 && (
           <div className="text-center py-8 text-gray-500">
-            <p>No variants found for this product.</p>
-            <p className="text-sm">Click "Add Variant" to create product variations.</p>
+            <p>{t("none")}</p>
+            <p className="text-sm">{t("noneHint")}</p>
           </div>
         )}
       </div>
@@ -353,6 +357,7 @@ function AddVariantModal({
   onClose,
   onSave,
 }: AddVariantModalProps) {
+  const t = useTranslations("Admin.variants");
   const [variantData, setVariantData] = useState({
     Product: productName,
     Product_CH: "",
@@ -381,7 +386,7 @@ function AddVariantModal({
         initial={{ opacity: 0, y: -20 }}
       >
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold">Add Product Variant</h3>
+          <h3 className="text-lg font-semibold">{t("addTitle")}</h3>
           <button className="text-gray-400 hover:text-gray-600 transition-colors" onClick={onClose}>
             <X className="w-6 h-6" />
           </button>
@@ -390,7 +395,7 @@ function AddVariantModal({
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Variation Name (English) *
+              {t("variationEnglish")}
             </label>
             <input
               required
@@ -402,7 +407,7 @@ function AddVariantModal({
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Variation Name (Chinese)
+              {t("variationChinese")}
             </label>
             <input
               className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -413,7 +418,7 @@ function AddVariantModal({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Price *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">{t("price")} *</label>
               <input
                 required
                 className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -427,7 +432,7 @@ function AddVariantModal({
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Stock Quantity *
+                {t("stockQuantity")}
               </label>
               <input
                 required
@@ -444,7 +449,7 @@ function AddVariantModal({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Weight</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">{t("weight")}</label>
               <input
                 className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 value={variantData.weight}
@@ -453,7 +458,7 @@ function AddVariantModal({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">UOM *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">{t("uom")} *</label>
               <select
                 required
                 className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -471,7 +476,7 @@ function AddVariantModal({
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Origin *
+              {t("originRequired")}
             </label>
             <select
               required
@@ -483,7 +488,7 @@ function AddVariantModal({
               }
             >
               <option value="">
-                {countriesLoading ? "Loading origins..." : "Select an origin"}
+                {countriesLoading ? t("loadingOrigins") : t("selectOrigin")}
               </option>
               {Object.entries(countryMap)
                 .sort(([, a], [, b]) => a.name.localeCompare(b.name))
@@ -496,13 +501,13 @@ function AddVariantModal({
             </select>
             {countriesError && (
               <p className="mt-1 text-sm text-red-600">
-                Unable to load origins: {countriesError}
+                {t("loadOriginsFailed", { error: countriesError })}
               </p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Item Code</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">{t("itemCode")}</label>
             <input
               className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               value={variantData["Item Code"]}
@@ -516,14 +521,14 @@ function AddVariantModal({
               type="button"
               onClick={onClose}
             >
-              Cancel
+              {t("cancel")}
             </button>
             <button
               className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors flex items-center gap-2"
               type="submit"
             >
               <Save className="w-4 h-4" />
-              Add Variant
+              {t("add")}
             </button>
           </div>
         </form>
@@ -549,6 +554,7 @@ function EditVariantModal({
   onClose,
   onSave,
 }: EditVariantModalProps) {
+  const t = useTranslations("Admin.variants");
   const [variantData, setVariantData] = useState({
     Variation: variant.Variation,
     Variation_CH: variant.Variation_CH || "",
@@ -574,7 +580,7 @@ function EditVariantModal({
         initial={{ opacity: 0, y: -20 }}
       >
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold">Edit Product Variant</h3>
+          <h3 className="text-lg font-semibold">{t("editTitle")}</h3>
           <button className="text-gray-400 hover:text-gray-600 transition-colors" onClick={onClose}>
             <X className="w-6 h-6" />
           </button>

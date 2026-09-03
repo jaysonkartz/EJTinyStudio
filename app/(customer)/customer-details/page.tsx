@@ -3,6 +3,8 @@
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/app/lib/supabaseClient";
+import { useTranslations } from "next-intl";
+import { useLanguage } from "@/app/context/LanguageContext";
 
 type Customer = {
   name: string;
@@ -22,6 +24,8 @@ export default function CustomerDetails() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const router = useRouter();
+  const t = useTranslations("Profile");
+  const { isEnglish } = useLanguage();
 
   const fetchCustomerData = useCallback(async () => {
     try {
@@ -85,10 +89,10 @@ export default function CustomerDetails() {
 
       setCustomer(editedCustomer);
       setEditMode(false);
-      alert("Profile updated successfully!");
+      alert(t("updated"));
     } catch (error) {
       console.error("Error updating profile:", error);
-      alert("Failed to update profile. Please try again.");
+      alert(t("updateFailed"));
     } finally {
       setSaving(false);
     }
@@ -112,10 +116,8 @@ export default function CustomerDetails() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-800">No customer data found</h1>
-          <p className="text-gray-600 mt-2">
-            Please contact support if you believe this is an error
-          </p>
+          <h1 className="text-2xl font-bold text-gray-800">{t("noData")}</h1>
+          <p className="text-gray-600 mt-2">{t("contactSupport")}</p>
         </div>
       </div>
     );
@@ -144,7 +146,7 @@ export default function CustomerDetails() {
       />
     </svg>
 
-    Back to Main Page
+    {t("back")}
   </button>
 
   {!editMode ? (
@@ -152,7 +154,7 @@ export default function CustomerDetails() {
       className="inline-flex h-12 items-center justify-center rounded-md bg-green-600 px-5 text-sm font-medium text-white shadow-sm transition hover:bg-green-700"
       onClick={handleEdit}
     >
-      Edit Profile
+      {t("edit")}
     </button>
   ) : (
     <div className="flex flex-col gap-3 sm:flex-row">
@@ -161,7 +163,7 @@ export default function CustomerDetails() {
         disabled={saving}
         onClick={handleCancel}
       >
-        Cancel
+        {t("cancel")}
       </button>
 
       <button
@@ -169,7 +171,7 @@ export default function CustomerDetails() {
         disabled={saving}
         onClick={handleSave}
       >
-        {saving ? "Saving..." : "Save Changes"}
+        {saving ? t("saving") : t("save")}
       </button>
     </div>
   )}
@@ -177,9 +179,9 @@ export default function CustomerDetails() {
 
         <div className="bg-white shadow-xl rounded-lg overflow-hidden">
           <div className="bg-blue-600 px-6 py-4">
-            <h1 className="text-2xl font-bold text-white">Customer Profile</h1>
+            <h1 className="text-2xl font-bold text-white">{t("title")}</h1>
             <p className="text-blue-100 mt-1">
-              Member since {new Date(customer.created_at).toLocaleDateString()}
+              {t("memberSince", { date: new Date(customer.created_at).toLocaleDateString(isEnglish ? "en-SG" : "zh-SG") })}
             </p>
           </div>
 
@@ -187,10 +189,10 @@ export default function CustomerDetails() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-6">
                 <div className="bg-gray-50 p-4 rounded-lg">
-                  <h2 className="text-sm font-medium text-gray-500">Personal Information</h2>
+                  <h2 className="text-sm font-medium text-gray-500">{t("personalInformation")}</h2>
                   <div className="mt-2 space-y-3">
                     <div>
-                      <p className="text-sm text-gray-500">Full Name</p>
+                      <p className="text-sm text-gray-500">{t("fullName")}</p>
                       {editMode ? (
                         <input
                           className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
@@ -203,11 +205,11 @@ export default function CustomerDetails() {
                       )}
                     </div>
                     <div>
-                      <p className="text-sm text-gray-500">Email</p>
+                      <p className="text-sm text-gray-500">{t("email")}</p>
                       <p className="text-lg font-medium text-gray-900">{customer.email}</p>
                     </div>
                     <div>
-                      <p className="text-sm text-gray-500">Mobile Number</p>
+                      <p className="text-sm text-gray-500">{t("mobileNumber")}</p>
                       {editMode ? (
                         <input
                           className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
@@ -223,10 +225,10 @@ export default function CustomerDetails() {
                 </div>
 
                 <div className="bg-gray-50 p-4 rounded-lg">
-                  <h2 className="text-sm font-medium text-gray-500">Company Information</h2>
+                  <h2 className="text-sm font-medium text-gray-500">{t("companyInformation")}</h2>
                   <div className="mt-2 space-y-3">
                     <div>
-                      <p className="text-sm text-gray-500">Company Name</p>
+                      <p className="text-sm text-gray-500">{t("companyName")}</p>
                       {editMode ? (
                         <input
                           className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
@@ -239,7 +241,7 @@ export default function CustomerDetails() {
                       )}
                     </div>
                     <div>
-                      <p className="text-sm text-gray-500">Company Address</p>
+                      <p className="text-sm text-gray-500">{t("companyAddress")}</p>
                       {editMode ? (
                         <textarea
                           className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
@@ -259,9 +261,9 @@ export default function CustomerDetails() {
 
               <div className="space-y-6">
                 <div className="bg-gray-50 p-4 rounded-lg">
-                  <h2 className="text-sm font-medium text-gray-500">Delivery Information</h2>
+                  <h2 className="text-sm font-medium text-gray-500">{t("deliveryInformation")}</h2>
                   <div className="mt-2">
-                    <p className="text-sm text-gray-500">Delivery Address</p>
+                    <p className="text-sm text-gray-500">{t("deliveryAddress")}</p>
                     {editMode ? (
                       <textarea
                         className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
@@ -278,10 +280,10 @@ export default function CustomerDetails() {
                 </div>
 
                 <div className="bg-gray-50 p-4 rounded-lg">
-                  <h2 className="text-sm font-medium text-gray-500">Account Details</h2>
+                  <h2 className="text-sm font-medium text-gray-500">{t("accountDetails")}</h2>
                   <div className="mt-2 space-y-3">
                     <div>
-                      <p className="text-sm text-gray-500">Account Status</p>
+                      <p className="text-sm text-gray-500">{t("accountStatus")}</p>
                       <p className="text-lg font-medium text-gray-900">
                         <span
                           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
@@ -290,14 +292,14 @@ export default function CustomerDetails() {
                               : "bg-red-100 text-red-800"
                           }`}
                         >
-                          {customer.status ? "Active" : "Inactive"}
+                          {customer.status ? t("active") : t("inactive")}
                         </span>
                       </p>
                     </div>
                     <div>
-                      <p className="text-sm text-gray-500">Member Since</p>
+                      <p className="text-sm text-gray-500">{t("memberSinceLabel")}</p>
                       <p className="text-lg font-medium text-gray-900">
-                        {new Date(customer.created_at).toLocaleDateString()}
+                        {new Date(customer.created_at).toLocaleDateString(isEnglish ? "en-SG" : "zh-SG")}
                       </p>
                     </div>
                   </div>

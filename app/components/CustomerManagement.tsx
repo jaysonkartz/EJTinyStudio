@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/app/lib/supabaseClient";
 import { LazyMotion, domAnimation, m } from "framer-motion";
+import { useTranslations } from "next-intl";
 
 interface Customer {
   id: string;
@@ -29,6 +30,7 @@ interface EditCustomer extends Customer {
 type CustomerManagementView = "all" | "pending";
 
 export default function CustomerManagement({ view = "all" }: { view?: CustomerManagementView }) {
+  const t = useTranslations("Admin.customers");
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -448,7 +450,7 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
       <div className="flex justify-between items-center mb-6">
         <div>
           <h2 className="text-2xl font-bold text-gray-900">
-            {view === "pending" ? "Pending Approvals" : "Customer Management"}
+            {view === "pending" ? t("pendingTitle") : t("title")}
           </h2>
           {/* <p className="text-sm text-gray-500 mt-1">
             {view === "pending"
@@ -462,7 +464,7 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
             className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors shadow-sm font-medium"
             onClick={() => setIsModalOpen(true)}
           >
-            + Add Customer
+            + {t("add")}
           </button>
         )}
       </div>
@@ -484,7 +486,7 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
               initial={{ opacity: 0, scale: 0.95 }}
             >
               <div className="flex justify-between items-center mb-4">
-                <h2 className="text-xl font-semibold">Add New Customer</h2>
+                <h2 className="text-xl font-semibold">{t("addNew")}</h2>
                 <button
                   className="text-gray-500 hover:text-gray-700"
                   onClick={() => setIsModalOpen(false)}
@@ -494,11 +496,11 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
               </div>
               <form className="space-y-4" onSubmit={handleAddCustomer}>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Name *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t("name")} *</label>
                   <input
                     required
                     className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="Enter customer name"
+                    placeholder={t("namePlaceholder")}
                     type="text"
                     value={newCustomer.name}
                     onChange={(e) => setNewCustomer({ ...newCustomer, name: e.target.value })}
@@ -506,11 +508,11 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Customer Code
+                    {t("customerCode")}
                   </label>
                   <input
                     className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="Enter customer code (optional)"
+                    placeholder={t("codePlaceholder")}
                     type="text"
                     value={newCustomer.customer_code || ""}
                     onChange={(e) =>
@@ -519,31 +521,31 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Email *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t("email")} *</label>
                   <input
                     required
                     className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="Enter email address"
+                    placeholder={t("emailPlaceholder")}
                     type="email"
                     value={newCustomer.email}
                     onChange={(e) => setNewCustomer({ ...newCustomer, email: e.target.value })}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t("phone")}</label>
                   <input
                     className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="Enter mobile number"
+                    placeholder={t("phonePlaceholder")}
                     type="tel"
                     value={newCustomer.phone}
                     onChange={(e) => setNewCustomer({ ...newCustomer, phone: e.target.value })}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t("address")}</label>
                   <input
                     className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="Enter address"
+                    placeholder={t("addressPlaceholder")}
                     type="text"
                     value={newCustomer.address}
                     onChange={(e) => setNewCustomer({ ...newCustomer, address: e.target.value })}
@@ -563,7 +565,7 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
                     className="ml-2 block text-sm text-gray-700"
                     htmlFor="new_whatsapp_notifications"
                   >
-                    Enable WhatsApp notifications
+                    {t("enableWhatsapp")}
                   </label>
                 </div>
                 <div className="flex justify-end space-x-2">
@@ -572,13 +574,13 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
                     type="button"
                     onClick={() => setIsModalOpen(false)}
                   >
-                    Cancel
+                    {t("cancel")}
                   </button>
                   <button
                     className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
                     type="submit"
                   >
-                    Add Customer
+                    {t("add")}
                   </button>
                 </div>
               </form>
@@ -604,7 +606,7 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
               initial={{ opacity: 0, scale: 0.95 }}
             >
               <div className="flex justify-between items-center mb-4">
-                <h2 className="text-xl font-semibold">Edit Customer</h2>
+                <h2 className="text-xl font-semibold">{t("editTitle")}</h2>
                 <button
                   className="text-gray-500 hover:text-gray-700"
                   onClick={() => {
@@ -629,11 +631,11 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
               )}
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Name *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t("name")} *</label>
                   <input
                     required
                     className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="Enter customer name"
+                    placeholder={t("namePlaceholder")}
                     type="text"
                     value={editingCustomer.name}
                     onChange={(e) =>
@@ -643,11 +645,11 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Customer Code
+                    {t("customerCode")}
                   </label>
                   <input
                     className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="Enter customer code (optional)"
+                    placeholder={t("codePlaceholder")}
                     type="text"
                     value={editingCustomer.customer_code || ""}
                     onChange={(e) =>
@@ -656,11 +658,11 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Email *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t("email")} *</label>
                   <input
                     required
                     className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="Enter email address"
+                    placeholder={t("emailPlaceholder")}
                     type="email"
                     value={editingCustomer.email}
                     onChange={(e) =>
@@ -669,10 +671,10 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t("phone")}</label>
                   <input
                     className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="Enter phmobileone number"
+                    placeholder={t("phonePlaceholder")}
                     type="tel"
                     value={editingCustomer.phone}
                     onChange={(e) =>
@@ -681,10 +683,10 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t("address")}</label>
                   <input
                     className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="Enter address"
+                    placeholder={t("addressPlaceholder")}
                     type="text"
                     value={editingCustomer.address}
                     onChange={(e) =>
@@ -709,7 +711,7 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
                     className="ml-2 block text-sm text-gray-700"
                     htmlFor="edit_whatsapp_notifications"
                   >
-                    Enable WhatsApp notifications
+                    {t("enableWhatsapp")}
                   </label>
                 </div>
                 <div className="flex justify-end space-x-2">
@@ -718,13 +720,13 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
                     type="button"
                     onClick={() => setEditingCustomer(null)}
                   >
-                    Cancel
+                    {t("cancel")}
                   </button>
                   <button
                     className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
                     onClick={handleSaveEdit}
                   >
-                    Save Changes
+                    {t("save")}
                   </button>
                 </div>
               </div>
@@ -742,35 +744,35 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
       <div className="space-y-2 text-sm">
         <div>
           <span className="font-semibold text-gray-500">
-            Customer Code:
+            {t("customerCode")}:
           </span>{" "}
           {customer.customer_code || "-"}
         </div>
 
         <div>
           <span className="font-semibold text-gray-500">
-            Name:
+            {t("name")}:
           </span>{" "}
           {customer.name}
         </div>
 
         <div className="break-words">
           <span className="font-semibold text-gray-500">
-            Email:
+            {t("email")}:
           </span>{" "}
           {customer.email}
         </div>
 
         <div>
           <span className="font-semibold text-gray-500">
-            Phone:
+            {t("phone")}:
           </span>{" "}
           {customer.phone || "-"}
         </div>
 
         <div className="break-words">
           <span className="font-semibold text-gray-500">
-            Address:
+            {t("address")}:
           </span>{" "}
           {customer.address || "-"}
         </div>
@@ -784,7 +786,7 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
               : "bg-red-100 text-red-800"
           }`}
         >
-          Status: {customer.status ? "Active" : "Inactive"}
+          {t("status")}: {customer.status ? t("active") : t("inactive")}
         </span>
 
         <span
@@ -796,8 +798,8 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
         >
           WhatsApp:{" "}
           {customer.whatsapp_notifications !== false
-            ? "Enabled"
-            : "Disabled"}
+            ? t("enabled")
+            : t("disabled")}
         </span>
       </div>
 
@@ -806,7 +808,7 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
           onClick={() => handleEdit(customer)}
           className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white"
         >
-          Edit
+          {t("edit")}
         </button>
 
         <button
@@ -819,7 +821,7 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
               : "bg-green-600"
           }`}
         >
-          {customer.status ? "Deactivate" : "Activate"}
+          {customer.status ? t("deactivate") : t("activate")}
         </button>
       </div>
     </div>
@@ -831,14 +833,14 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
   <table className="min-w-[1100px] w-full divide-y divide-gray-200">
     <thead className="bg-gray-50">
       <tr>
-        <th className="px-3 py-3 text-left text-xs font-semibold">Customer Code</th>
-        <th className="px-3 py-3 text-left text-xs font-semibold">Name</th>
-        <th className="px-3 py-3 text-left text-xs font-semibold">Email</th>
-        <th className="px-3 py-3 text-left text-xs font-semibold">Phone</th>
-        <th className="px-3 py-3 text-left text-xs font-semibold">Address</th>
-        <th className="px-3 py-3 text-left text-xs font-semibold">Status</th>
-        <th className="px-3 py-3 text-left text-xs font-semibold">WhatsApp</th>
-        <th className="px-3 py-3 text-left text-xs font-semibold">Actions</th>
+        <th className="px-3 py-3 text-left text-xs font-semibold">{t("customerCode")}</th>
+        <th className="px-3 py-3 text-left text-xs font-semibold">{t("name")}</th>
+        <th className="px-3 py-3 text-left text-xs font-semibold">{t("email")}</th>
+        <th className="px-3 py-3 text-left text-xs font-semibold">{t("phone")}</th>
+        <th className="px-3 py-3 text-left text-xs font-semibold">{t("address")}</th>
+        <th className="px-3 py-3 text-left text-xs font-semibold">{t("status")}</th>
+        <th className="px-3 py-3 text-left text-xs font-semibold">{t("whatsapp")}</th>
+        <th className="px-3 py-3 text-left text-xs font-semibold">{t("actions")}</th>
       </tr>
     </thead>
 
@@ -851,10 +853,10 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
           <td className="px-3 py-4 text-sm whitespace-nowrap">{customer.phone || "-"}</td>
           <td className="px-3 py-4 text-sm break-words">{customer.address || "-"}</td>
           <td className="px-3 py-4 text-sm whitespace-nowrap">
-            {customer.status ? "Active" : "Inactive"}
+            {customer.status ? t("active") : t("inactive")}
           </td>
           <td className="px-3 py-4 text-sm whitespace-nowrap">
-            {customer.whatsapp_notifications !== false ? "Enabled" : "Disabled"}
+            {customer.whatsapp_notifications !== false ? t("enabled") : t("disabled")}
           </td>
           <td className="px-3 py-4 text-sm">
             <div className="flex gap-3 whitespace-nowrap">
@@ -862,13 +864,13 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
                 onClick={() => handleEdit(customer)}
                 className="text-blue-600"
               >
-                Edit
+                {t("edit")}
               </button>
               <button
                 onClick={() => handleStatusToggle(customer.id, customer.status)}
                 className={customer.status ? "text-red-600" : "text-green-600"}
               >
-                {customer.status ? "Deactivate" : "Activate"}
+                {customer.status ? t("deactivate") : t("activate")}
               </button>
             </div>
           </td>
@@ -883,7 +885,7 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
             <div className="flex items-center justify-end">
               <div className="flex items-center gap-2">
                 <label className="text-sm text-gray-600" htmlFor="customer-records-per-page-footer">
-                  Records per page
+                  {t("recordsPerPage")}
                 </label>
                 <select
                   className="border border-gray-300 rounded-md px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -908,29 +910,25 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
                 disabled={currentPage === 1}
                 onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
               >
-                Previous
+                {t("previous")}
               </button>
               <button
                 className="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={currentPage >= totalPages}
                 onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
               >
-                Next
+                {t("next")}
               </button>
             </div>
             <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
               <div>
                 <p className="text-sm text-gray-700">
-                  Showing <span className="font-medium">{offset + 1}</span> to{" "}
-                  <span className="font-medium">
-                    {Math.min(offset + itemsPerPage, customers.length)}
-                  </span>{" "}
-                  of <span className="font-medium">{customers.length}</span> results
+                  {t("showing", { from: offset + 1, to: Math.min(offset + itemsPerPage, customers.length), total: customers.length })}
                 </p>
               </div>
               <div>
                 <nav
-                  aria-label="Pagination"
+                  aria-label={t("pagination")}
                   className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px"
                 >
                   <button
@@ -938,7 +936,7 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
                     disabled={currentPage === 1}
                     onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
                   >
-                    <span className="sr-only">Previous</span>
+                    <span className="sr-only">{t("previous")}</span>
                     <svg
                       aria-hidden="true"
                       className="h-5 w-5"
@@ -995,7 +993,7 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
                     disabled={currentPage >= totalPages}
                     onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
                   >
-                    <span className="sr-only">Next</span>
+                    <span className="sr-only">{t("next")}</span>
                     <svg
                       aria-hidden="true"
                       className="h-5 w-5"

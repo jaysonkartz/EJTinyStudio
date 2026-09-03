@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { supabase } from "@/app/lib/supabaseClient";
+import { useTranslations } from "next-intl";
 
 interface Country {
   id: number;
@@ -12,6 +13,7 @@ interface Country {
 }
 
 export default function CountriesManagement() {
+  const t = useTranslations("Admin");
   const [countries, setCountries] = useState<Country[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -51,7 +53,7 @@ export default function CountriesManagement() {
     <div className="min-h-screen bg-gray-100">
       <div className="container mx-auto px-4 py-4 sm:py-8">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 sm:mb-8 gap-4">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">Countries Management</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">{t("countries.title")}</h1>
           <Link
             className="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition-colors text-center text-sm sm:text-base"
             href="/management/dashboard"
@@ -64,7 +66,7 @@ export default function CountriesManagement() {
           {loading ? (
             <div className="text-center py-8">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-              <p className="mt-4 text-gray-600">Loading countries...</p>
+              <p className="mt-4 text-gray-600">{t("countries.loading")}</p>
             </div>
           ) : error ? (
             <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">

@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 import CustomerLoginModal from "@/app/components/CustomerLoginModal";
 import { supabase } from "@/app/lib/supabaseClient";
 import { performLogoutWithReload } from "@/app/utils/logout";
+import { useTranslations } from "next-intl";
 
 type AccountMenuContextValue = {
   session: Session | null;
@@ -44,6 +45,7 @@ export function AccountMenuProvider({ children }: { children: ReactNode }) {
   const [customerName, setCustomerName] = useState("");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const t = useTranslations("Header");
 
   const loadUserRole = useCallback(async (userId?: string) => {
     if (!userId) {
@@ -183,7 +185,7 @@ export function AccountMenuProvider({ children }: { children: ReactNode }) {
       {isMenuOpen && user ? (
         <div className="fixed inset-0 z-[70] md:hidden">
           <button
-            aria-label="Close account menu"
+            aria-label={t("closeAccountMenu")}
             className="absolute inset-0 bg-black/40"
             type="button"
             onClick={closeAccountMenu}
@@ -192,7 +194,7 @@ export function AccountMenuProvider({ children }: { children: ReactNode }) {
             <div className="px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3">
               <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-gray-300" />
               <div className="border-b border-gray-200 px-1 pb-3 text-sm text-gray-700">
-                Welcome
+                {t("welcome")}
                 <br />
                 <span className="font-medium">
                   {customerName || user.email?.split("@")[0]}
@@ -208,7 +210,7 @@ export function AccountMenuProvider({ children }: { children: ReactNode }) {
                     router.push("/management/dashboard");
                   }}
                 >
-                  Management Portal
+                  {t("managementPortal")}
                 </button>
               )}
 
@@ -220,7 +222,7 @@ export function AccountMenuProvider({ children }: { children: ReactNode }) {
                   router.push("/customer-details");
                 }}
               >
-                View Profile
+                {t("viewProfile")}
               </button>
 
               <button
@@ -228,7 +230,7 @@ export function AccountMenuProvider({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={handleSignOut}
               >
-                Sign out
+                {t("signOut")}
               </button>
             </div>
           </div>

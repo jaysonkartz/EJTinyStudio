@@ -4,6 +4,8 @@ import React, { memo, useMemo, useState, useEffect, useRef } from "react";
 import toast from "react-hot-toast";
 import { supabase } from "@/app/lib/supabaseClient";
 import type { Category, Product } from "../../types";
+import { useTranslations } from "next-intl";
+import { useLanguage } from "@/app/context/LanguageContext";
 
 type ProductOrderItem = NonNullable<Product["order_items"]>[number];
 
@@ -58,6 +60,8 @@ export type PricingCategorySectionProps = {
 };
 
 function PricingCategorySectionInner(props: PricingCategorySectionProps) {
+  const t = useTranslations("Admin");
+  const { isEnglish } = useLanguage();
   const {
     category,
     countryMap,
@@ -221,15 +225,15 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
         onClick={() => setIsExpanded((v) => !v)}
       >
         <div>
-          <span className="text-lg font-bold">{category.name}</span>
-          <span className="ml-2 text-gray-500">{category.chineseName}</span>
+          <span className="text-lg font-bold">{isEnglish ? category.name : category.chineseName || category.name}</span>
+          {isEnglish && category.chineseName && <span className="ml-2 text-gray-500">{category.chineseName}</span>}
         </div>
         <span
           className={`px-2 py-1 rounded text-xs font-semibold ${
             category.products.length > 0 ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
           }`}
         >
-          {category.products.length > 0 ? `${category.products.length} Products` : "No Products"}
+          {category.products.length > 0 ? t("offers.products", { count: category.products.length }) : t("offers.noProducts")}
         </span>
       </div>
       {isExpanded && (
@@ -238,13 +242,13 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
             <thead className="bg-gray-50">
               <tr>
                 <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                  Product Name
+                  {t("overview.product")}
                 </th>
                 <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                  Price
+                  {t("variants.price")}
                 </th>
                 <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                  Previous Prices
+                  {t("offers.previousPrices")}
                 </th>
               </tr>
             </thead>
@@ -264,7 +268,9 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                             <div className="flex flex-col">
                               <div className="flex items-center">
                                 <span>{selectedProduct === product.id ? "▼" : "▶"}</span>
-                                <span className="ml-1 font-medium">{product.Product}</span>
+                                <span className="ml-1 font-medium">
+                                  {isEnglish ? product.Product : product.Product_CH || product.Product}
+                                </span>
                               </div>
                               {(product["Item Code"] ||
                                 product.Variation ||
@@ -275,14 +281,18 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                     {product.Variation && (
                                       <span className="inline-flex items-center px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-medium">
                                         <span className="mr-1">📦</span>
-                                        {product.Variation}
+                                        {isEnglish
+                                          ? product.Variation
+                                          : product.Variation_CH || product.Variation}
                                       </span>
                                     )}
                                     {(() => {
-                                      const countryName =
-                                        product.countryName ||
-                                        (product.Country &&
-                                          countryMap[String(product.Country)]?.name);
+                                      const country = product.Country
+                                        ? countryMap[String(product.Country)]
+                                        : undefined;
+                                      const countryName = isEnglish
+                                        ? product.countryName || country?.name
+                                        : country?.chineseName || product.countryName || country?.name;
 
                                       if (countryName) {
                                         return (
@@ -463,7 +473,7 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                   setEditingPrice(product.price);
                                 }}
                               >
-                                Edit
+                                {t("offers.edit")}
                               </button>
                               
                             </>
@@ -496,7 +506,7 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
       </div>
     );
   } else {
-    return <span className="text-xs text-gray-400">No history</span>;
+    return <span className="text-xs text-gray-400">{t("offers.noHistory")}</span>;
   }
 })()}
                       </td>

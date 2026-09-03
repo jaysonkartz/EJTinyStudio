@@ -5,10 +5,19 @@ import Link from "next/link";
 import Image from "next/image";
 import TopBarLogin from "./TopBarLogin";
 import { useAccountMenu } from "@/app/context/AccountMenuContext";
+import { useLanguage } from "@/app/context/LanguageContext";
+import { useTranslations } from "next-intl";
 
 export default function Header() {
   const pathname = usePathname();
   const { session, userRole, refreshSession } = useAccountMenu();
+  const { toggleLanguage } = useLanguage();
+  const t = useTranslations("Admin");
+  const isAdminRoute =
+    pathname.startsWith("/management") ||
+    pathname.startsWith("/dashboard") ||
+    pathname.startsWith("/pricing-management") ||
+    pathname.startsWith("/admin");
 
   return (
     <header className="sticky top-0 z-50 border-b bg-white/95 shadow-sm backdrop-blur">
@@ -30,6 +39,15 @@ export default function Header() {
           </Link>
 
           <div className="flex items-center gap-2">
+            {isAdminRoute && (
+              <button
+                type="button"
+                className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                onClick={toggleLanguage}
+              >
+                {t("language")}
+              </button>
+            )}
             <TopBarLogin
               session={session}
               userRole={userRole}
