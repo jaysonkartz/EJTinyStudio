@@ -911,19 +911,55 @@ export const OrderPanel = memo<OrderPanelProps>(
                               </div>
                             )}
                             <div className="flex items-center justify-between mt-2">
-                              <div className="flex items-center gap-2">
+                              <div className="flex items-center gap-1">
                                 <button
                                   type="button"
                                   className="px-2 py-1 bg-gray-200 rounded hover:bg-gray-300 text-sm"
+                                  aria-label={isEnglish ? "Decrease quantity" : "减少数量"}
                                   onClick={() => onUpdateQuantity(cartKey, quantity - 1)}
                                 >
                                   -
                                 </button>
-                                <span className="text-sm">{quantity}</span>
+                                <input
+                                  aria-label={isEnglish ? "Quantity" : "数量"}
+                                  className="h-7 w-12 rounded border border-gray-300 bg-white px-1 text-center text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                  inputMode="numeric"
+                                  min={1}
+                                  max={product.stock_quantity > 0 ? product.stock_quantity : undefined}
+                                  step={1}
+                                  type="number"
+                                  value={quantity}
+                                  onFocus={(event) => event.currentTarget.select()}
+                                  onChange={(event) => {
+                                    const enteredQuantity = Number.parseInt(event.target.value, 10);
+                                    if (!Number.isFinite(enteredQuantity)) return;
+
+                                    const maximumQuantity =
+                                      product.stock_quantity > 0
+                                        ? product.stock_quantity
+                                        : enteredQuantity;
+
+                                    onUpdateQuantity(
+                                      cartKey,
+                                      Math.max(1, Math.min(enteredQuantity, maximumQuantity))
+                                    );
+                                  }}
+                                />
                                 <button
                                   type="button"
-                                  className="px-2 py-1 bg-gray-200 rounded hover:bg-gray-300 text-sm"
-                                  onClick={() => onUpdateQuantity(cartKey, quantity + 1)}
+                                  className="px-2 py-1 bg-gray-200 rounded hover:bg-gray-300 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+                                  aria-label={isEnglish ? "Increase quantity" : "增加数量"}
+                                  disabled={
+                                    product.stock_quantity > 0 && quantity >= product.stock_quantity
+                                  }
+                                  onClick={() =>
+                                    onUpdateQuantity(
+                                      cartKey,
+                                      product.stock_quantity > 0
+                                        ? Math.min(quantity + 1, product.stock_quantity)
+                                        : quantity + 1
+                                    )
+                                  }
                                 >
                                   +
                                 </button>
