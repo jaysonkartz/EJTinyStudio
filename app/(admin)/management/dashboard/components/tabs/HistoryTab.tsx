@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import type { OrderDetail, OrderItemRow } from "../../types";
+import { useTranslations } from "next-intl";
 
 export type HistoryTabProps = {
   isLoading: boolean;
@@ -17,6 +18,7 @@ export type HistoryTabProps = {
 };
 
 export default function HistoryTab(props: HistoryTabProps) {
+  const t = useTranslations("Admin.orders");
   const {
     isLoading,
     orderDetails,
@@ -42,7 +44,7 @@ export default function HistoryTab(props: HistoryTabProps) {
       initial={{ opacity: 0, y: 20 }}
     >
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-semibold">Transaction History</h2>
+        <h2 className="text-2xl font-semibold">{t("transactionHistory")}</h2>
       </div>
 
       {isLoading ? (
@@ -63,13 +65,13 @@ export default function HistoryTab(props: HistoryTabProps) {
                     Date
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Customer
+                    {t("customer")}
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Amount
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Status
+                    {t("status")}
                   </th>
                 </tr>
               </thead>
@@ -133,12 +135,12 @@ export default function HistoryTab(props: HistoryTabProps) {
                             value={order.status}
                             onChange={(e) => handleStatusChange(order.id, e.target.value)}
                           >
-                            <option value="pending">Pending</option>
-                            <option value="completed">Completed</option>
-                            <option value="cancelled">Cancelled</option>
+                            <option value="pending">{t("pending")}</option>
+                            <option value="completed">{t("completed")}</option>
+                            <option value="cancelled">{t("cancelled")}</option>
                           </select>
                           {updatingStatus === order.id && (
-                            <span className="ml-2 text-xs text-gray-500">Updating...</span>
+                            <span className="ml-2 text-xs text-gray-500">{t("updating")}</span>
                           )}
                         </td>
                       </tr>
@@ -166,7 +168,7 @@ export default function HistoryTab(props: HistoryTabProps) {
                                 </div>
                               </div>
                               <h4 className="text-sm font-semibold text-gray-700 mb-3">
-                                Order Items
+                                {t("items")}
                               </h4>
                               {items.length > 0 ? (
                                 <div className="overflow-x-auto">

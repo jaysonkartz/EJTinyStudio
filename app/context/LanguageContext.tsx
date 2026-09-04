@@ -24,6 +24,10 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    document.documentElement.lang = isEnglish ? "en" : "zh-CN";
+  }, [isEnglish]);
+
+  useEffect(() => {
     const handleStorage = (event: StorageEvent) => {
       if (event.key === LANGUAGE_STORAGE_KEY) {
         setIsEnglishState(event.newValue !== "zh");

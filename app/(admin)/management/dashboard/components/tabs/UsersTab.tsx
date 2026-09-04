@@ -6,6 +6,7 @@ import EditUserModal from "@/app/components/EditUserModal";
 import ProductImage from "@/app/components/ProductImage";
 import type { User } from "../../types";
 import ResetPasswordModal from "@/app/components/ResetPasswordModal";
+import { useTranslations } from "next-intl";
 
 export type UsersTabProps = {
   users: User[];
@@ -22,6 +23,7 @@ export type UsersTabProps = {
 };
 
 export default function UsersTab(props: UsersTabProps) {
+  const t = useTranslations("Admin");
   const {
     users,
     isLoading,
@@ -45,7 +47,7 @@ export default function UsersTab(props: UsersTabProps) {
       initial={{ opacity: 0, y: 20 }}
     >
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-semibold">User Management</h2>
+        <h2 className="text-2xl font-semibold">{t("users.title")}</h2>
       </div>
 
       {isLoading ? (
@@ -59,19 +61,19 @@ export default function UsersTab(props: UsersTabProps) {
               <thead className="bg-gray-50">
                 <tr>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Name
+                    {t("users.name")}
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Email
+                    {t("users.email")}
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Role
+                    {t("users.role")}
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Created At
+                    {t("users.createdAt")}
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Actions
+                    {t("common.actions")}
                   </th>
                 </tr>
               </thead>
@@ -122,7 +124,7 @@ export default function UsersTab(props: UsersTabProps) {
                           setIsEditModalOpen(true);
                         }}
                       >
-                        Edit
+                        {t("common.edit")}
                       </button>
                       <button
   type="button"

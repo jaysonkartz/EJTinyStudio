@@ -20,10 +20,13 @@ export interface User {
 export interface Product {
   id: number;
   Product: string;
+  Product_CH?: string;
   price: number;
   Category: string;
+  Category_CH?: string;
   "Item Code"?: string;
   Variation?: string;
+  Variation_CH?: string;
   weight?: string;
   UOM?: string;
   Country?: string;

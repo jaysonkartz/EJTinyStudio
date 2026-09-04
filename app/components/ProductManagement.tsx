@@ -8,6 +8,7 @@ import EditProductModal from "./EditProductModal";
 import ProductPhotoEditor from "./ProductPhotoEditor";
 import ProductImage from "./ProductImage";
 import { ProductVariant } from "@/app/types/product";
+import { useTranslations } from "next-intl";
 
 const AnimatePresence = FramerAnimatePresence as unknown as React.FC<
   React.PropsWithChildren<Record<string, unknown>>
@@ -38,6 +39,7 @@ interface Category {
 }
 
 export default function ProductManagement() {
+  const t = useTranslations("Admin.catalog");
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -285,8 +287,8 @@ export default function ProductManagement() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Product Management</h1>
-          <p className="text-gray-600">Manage your product catalog and images</p>
+          <h1 className="text-2xl font-bold text-gray-900">{t("title")}</h1>
+          <p className="text-gray-600">{t("description")}</p>
         </div>
         <button
           className="flex items-center gap-2 bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition-colors"
@@ -296,7 +298,7 @@ export default function ProductManagement() {
           }}
         >
           <Plus className="w-4 h-4" />
-          Add Product
+          {t("add")}
         </button>
       </div>
 
@@ -305,7 +307,7 @@ export default function ProductManagement() {
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
           <input
             className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            placeholder="Search products..."
+            placeholder={t("search")}
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -317,7 +319,7 @@ export default function ProductManagement() {
           value={selectedCategory}
           onChange={(e) => setSelectedCategory(e.target.value)}
         >
-          <option value="all">All Categories</option>
+          <option value="all">{t("allCategories")}</option>
           {categories.map((category) => (
             <option key={category.id} value={category.id.toString()}>
               {category.name}
@@ -330,7 +332,7 @@ export default function ProductManagement() {
           onClick={() => setShowImages(!showImages)}
         >
           {showImages ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-          {showImages ? "Hide Images" : "Show Images"}
+          {showImages ? t("hideImages") : t("showImages")}
         </button>
       </div>
 
@@ -410,7 +412,7 @@ export default function ProductManagement() {
                 </div>
 
                 {product.stock_quantity !== undefined && (
-                  <p className="text-sm text-gray-500 mt-1">Stock: {product.stock_quantity}</p>
+                  <p className="text-sm text-gray-500 mt-1">{t("stock", { count: product.stock_quantity })}</p>
                 )}
               </div>
             </motion.div>
@@ -421,11 +423,11 @@ export default function ProductManagement() {
       {filteredProducts.length === 0 && !loading && (
         <div className="text-center py-12">
           <ImageIcon className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No products found</h3>
+          <h3 className="text-lg font-medium text-gray-900 mb-2">{t("noProducts")}</h3>
           <p className="text-gray-500">
             {searchTerm || selectedCategory !== "all"
-              ? "Try adjusting your search or filter criteria"
-              : "Get started by adding your first product"}
+              ? t("adjustSearch")
+              : t("addFirst")}
           </p>
         </div>
       )}

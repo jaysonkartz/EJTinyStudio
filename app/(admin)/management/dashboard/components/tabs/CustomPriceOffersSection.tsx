@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { supabase } from "@/app/lib/supabaseClient";
 import type { Category } from "../../types";
 import { PricingCategorySection } from "./PricingCategorySection";
+import { useTranslations } from "next-intl";
 
 export type CustomPriceOffersSectionProps = {
   categories: Category[];
@@ -33,6 +34,7 @@ export function CustomPriceOffersSection({
   insertPriceOffersWithFallback,
   getReadableErrorMessage,
 }: CustomPriceOffersSectionProps) {
+  const t = useTranslations("Admin.offers");
   const [selectedProduct, setSelectedProduct] = useState<number | null>(null);
   const [editingProductId, setEditingProductId] = useState<number | null>(null);
   const [editingPrice, setEditingPrice] = useState<number | null>(null);
@@ -145,7 +147,7 @@ export function CustomPriceOffersSection({
   return (
     <section aria-labelledby="custom-price-offers-heading" className="space-y-4">
       <h2 className="text-2xl font-bold text-gray-900" id="custom-price-offers-heading">
-        Product list and custom price offers
+        {t("title")}
       </h2>
 
       {error && (

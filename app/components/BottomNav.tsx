@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Home, ShoppingCart, Package, User } from "lucide-react";
 import { useCart } from "@/app/context/CartContext";
 import { useAccountMenu } from "@/app/context/AccountMenuContext";
-import { useLanguage } from "@/app/context/LanguageContext";
+import { useTranslations } from "next-intl";
 
 const HIDE_ON_PREFIXES = [
   "/login",
@@ -22,13 +22,7 @@ export default function BottomNav() {
   const pathname = usePathname();
   const { cartCount } = useCart();
   const { openAccountMenu, isMenuOpen } = useAccountMenu();
-  const { isEnglish } = useLanguage();
-
-  const shouldHide = HIDE_ON_PREFIXES.some(
-    (p) => pathname === p || pathname.startsWith(p + "/")
-  );
-
-  if (shouldHide) return null;
+  const t = useTranslations("Navigation");
 
   const items: Array<{
     key: "products" | "cart" | "orders" | "me";
@@ -38,11 +32,19 @@ export default function BottomNav() {
     badge?: number;
     onClick?: () => void;
   }> = [
-    { key: "products", href: "/", label: isEnglish ? "Products" : "产品", Icon: Home },
-    { key: "cart", href: "/cart", label: isEnglish ? "Cart" : "购物车", Icon: ShoppingCart, badge: cartCount },
-    { key: "orders", href: "/order-history", label: isEnglish ? "Orders" : "订单", Icon: Package },
-    { key: "me", label: isEnglish ? "Me" : "我的", Icon: User, onClick: openAccountMenu },
+    { key: "products", href: "/", label: t("products"), Icon: Home },
+    { key: "cart", href: "/cart", label: t("cart"), Icon: ShoppingCart, badge: cartCount },
+    { key: "orders", href: "/order-history", label: t("orders"), Icon: Package },
+    { key: "me", label: t("profile"), Icon: User, onClick: openAccountMenu },
   ];
+
+  const shouldHide = HIDE_ON_PREFIXES.some(
+    (p) => pathname === p || pathname.startsWith(p + "/")
+  );
+
+  if (shouldHide) return null;
+
+  
 
   return (
     <nav className="fixed bottom-0 left-1/2 z-50 h-16 w-full max-w-md -translate-x-1/2 rounded-t-2xl border-t bg-white/95 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-white/80 md:hidden">

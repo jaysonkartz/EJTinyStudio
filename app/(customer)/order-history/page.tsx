@@ -12,6 +12,8 @@ import { useRouter } from "next/navigation";
 import { Eye, ShoppingBag } from "lucide-react";
 import { supabase } from "@/app/lib/supabaseClient";
 import OrderDetailsModal from "@/app/components/OrderDetailsModal";
+import { useTranslations } from "next-intl";
+import { useLanguage } from "@/app/context/LanguageContext";
 
 const OrderHistoryAnalytics = dynamic(
   () =>
@@ -51,6 +53,7 @@ export type OrderItemRecord = {
   quantity: number;
   price: number;
   product_name: string;
+  product_name_ch?: string | null;
   variation?: string | null;
   variation_ch?: string | null;
   country?: string | null;
@@ -59,6 +62,8 @@ export type OrderItemRecord = {
 };
 
 export default function OrderHistory() {
+  const t = useTranslations("OrderHistory");
+  const { isEnglish } = useLanguage();
   const [orders, setOrders] =
     useState<OrderRecord[]>([]);
 
@@ -598,9 +603,59 @@ export default function OrderHistory() {
               throw orderItemsError;
             }
 
-            nextItems =
-              (orderItemData ??
-                []) as OrderItemRecord[];
+            const rawItems = (orderItemData ?? []) as OrderItemRecord[];
+            const productIds = Array.from(
+              new Set(rawItems.map((item) => item.product_id).filter(Boolean))
+            );
+
+            if (productIds.length > 0) {
+              const { data: localizedProducts } = await supabase
+                .from("products")
+                .select("id, Product_CH, Variation_CH, Country")
+                .in("id", productIds);
+
+              const countryIds = Array.from(
+                new Set(
+                  (localizedProducts ?? [])
+                    .map((product: any) => product.Country)
+                    .filter((id: unknown) => id !== null && id !== undefined && id !== "")
+                )
+              );
+
+              const { data: localizedCountries } = countryIds.length
+                ? await supabase
+                    .from("countries")
+                    .select("id, chineseName")
+                    .in("id", countryIds)
+                : { data: [] };
+
+              const countryChineseMap = new Map(
+                (localizedCountries ?? []).map((country: any) => [
+                  String(country.id),
+                  country.chineseName,
+                ])
+              );
+              const localizedProductMap = new Map(
+                (localizedProducts ?? []).map((product: any) => [String(product.id), product])
+              );
+
+              nextItems = rawItems.map((item) => {
+                const product = localizedProductMap.get(String(item.product_id)) as any;
+
+                return {
+                  ...item,
+                  product_name_ch: product?.Product_CH || null,
+                  variation_ch: item.variation_ch || product?.Variation_CH || null,
+                  country_ch:
+                    item.country_ch ||
+                    (product?.Country != null
+                      ? countryChineseMap.get(String(product.Country)) || null
+                      : null),
+                };
+              });
+            } else {
+              nextItems = rawItems;
+            }
           }
 
           if (isLoadMore) {
@@ -753,6 +808,18 @@ export default function OrderHistory() {
   const hasChartsData =
     chartOrders.length > 0;
 
+  const getStatusLabel = (status: string) => {
+    switch (status) {
+      case "pending": return t("status.pending");
+      case "completed": return t("status.completed");
+      case "cancelled": return t("status.cancelled");
+      case "processing": return t("status.processing");
+      case "shipped": return t("status.shipped");
+      case "paid": return t("status.paid");
+      default: return t("status.unknown");
+    }
+  };
+
   if (loading) {
     return (
       <div className="container mx-auto px-4 py-8">
@@ -784,7 +851,7 @@ export default function OrderHistory() {
             />
           </svg>
 
-          Back to Main Page
+          {t("back")}
         </a>
       </div>
 
@@ -803,7 +870,7 @@ export default function OrderHistory() {
           0 && !loading ? (
           <div className="py-8 text-center">
             <p className="text-gray-500">
-              No orders found
+              {t("noOrders")}
             </p>
           </div>
         ) : (
@@ -834,17 +901,14 @@ export default function OrderHistory() {
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <h3 className="text-lg font-medium text-gray-900">
-                            Order #
-                            {
-                              order.id
-                            }
+                            {t("order", { id: order.id })}
                           </h3>
 
                           <p className="text-sm text-gray-500">
                             {new Date(
                               order.created_at
                             ).toLocaleDateString(
-                              "en-GB",
+                              isEnglish ? "en-SG" : "zh-SG",
                               {
                                 day: "2-digit",
                                 month:
@@ -878,16 +942,7 @@ export default function OrderHistory() {
                                 : "bg-red-100 text-red-800"
                           }`}
                         >
-                          {status
-                            ? status
-                                .charAt(
-                                  0
-                                )
-                                .toUpperCase() +
-                              status.slice(
-                                1
-                              )
-                            : "Unknown"}
+                          {getStatusLabel(status)}
                         </span>
 
                         <div className="flex w-full gap-2 sm:w-auto">
@@ -897,7 +952,7 @@ export default function OrderHistory() {
                             onClick={() => setSelectedOrder(order)}
                           >
                             <Eye className="mr-2 h-4 w-4" />
-                            View Details
+                            {t("viewDetails")}
                           </button>
 
                           <button
@@ -911,7 +966,7 @@ export default function OrderHistory() {
                             onClick={() => handleReorder(order.id)}
                           >
                             <ShoppingBag className="mr-2 h-4 w-4" />
-                            {reorderingId === String(order.id) ? "Preparing..." : "Reorder"}
+                            {reorderingId === String(order.id) ? t("preparing") : t("reorder")}
                           </button>
                         </div>
                       </div>
@@ -921,7 +976,7 @@ export default function OrderHistory() {
                       0 && (
                       <div className="mt-4">
                         <h4 className="mb-2 text-sm font-medium text-gray-500">
-                          Items
+                          {t("items")}
                         </h4>
 
                         <div className="space-y-3">
@@ -937,22 +992,27 @@ export default function OrderHistory() {
                                * when English country is missing.
                                */
                               const countryName =
+                                (isEnglish ? item.country : item.country_ch) ||
                                 item.country ||
-                                item.country_ch ||
+                                null;
+
+                              const variationName =
+                                (isEnglish ? item.variation : item.variation_ch) ||
+                                item.variation ||
                                 null;
 
                               const optionText =
                                 [
-                                  item.variation
-                                    ? `Variation: ${item.variation}`
+                                  variationName
+                                    ? `${t("variation")}: ${variationName}`
                                     : null,
 
                                   countryName
-                                    ? `Country: ${countryName}`
+                                    ? `${t("country")}: ${countryName}`
                                     : null,
 
                                   item.weight
-                                    ? `Weight: ${item.weight}`
+                                    ? `${t("weight")}: ${item.weight}`
                                     : null,
                                 ]
                                   .filter(
@@ -970,7 +1030,9 @@ export default function OrderHistory() {
                                   <div className="min-w-0 flex-1">
                                     <div className="break-words text-gray-900">
                                       {
-                                        item.product_name
+                                        isEnglish
+                                          ? item.product_name
+                                          : item.product_name_ch || item.product_name
                                       }{" "}
                                       x{" "}
                                       {
@@ -1036,10 +1098,10 @@ export default function OrderHistory() {
                 <div className="flex items-center">
                   <div className="mr-2 h-4 w-4 animate-spin rounded-full border-b-2 border-white" />
 
-                  Loading...
+                  {t("loading")}
                 </div>
               ) : (
-                "Load More Orders"
+                t("loadMore")
               )}
             </button>
           </div>

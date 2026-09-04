@@ -10,33 +10,35 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
+import { useTranslations } from "next-intl";
 
 const links = [
   {
-    name: "Pricing",
+    key: "pricing",
     href: "/pricing-management",
     icon: CurrencyDollarIcon,
   },
   {
-    name: "Orders",
+    key: "orders",
     href: "/management/orders",
     icon: CalendarDaysIcon,
   },
   {
-    name: "Management",
+    key: "management",
     href: "/management/dashboard",
     icon: LightBulbIcon,
   },
   {
-    name: "Products",
+    key: "products",
     href: "/management/products",
     icon: PuzzlePieceIcon,
   },
-  { name: "Countries", href: "/management/countries", icon: UserGroupIcon },
+  { key: "countries", href: "/management/countries", icon: UserGroupIcon },
 ] as const;
 
 export default function NavLinks() {
   const pathname = usePathname();
+  const t = useTranslations("Admin.nav");
 
   return (
     <>
@@ -45,7 +47,7 @@ export default function NavLinks() {
 
         return (
           <Link
-            key={link.name}
+            key={link.key}
             className={clsx(
               "flex h-[48px] flex-wrap items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-sky-100 hover:text-blue-600 md:flex-none md:justify-start md:p-2 md:px-3",
               {
@@ -55,7 +57,7 @@ export default function NavLinks() {
             href={link.href}
           >
             <LinkIcon className="w-6" />
-            <p className="hidden md:block">{link.name}</p>
+            <p className="hidden md:block">{t(link.key)}</p>
           </Link>
         );
       })}

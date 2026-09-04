@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/app/lib/supabaseClient";
 import { USER_ROLES } from "@/app/constants/app-constants";
+import { useTranslations } from "next-intl";
 
 interface User {
   id: string;
@@ -20,6 +21,7 @@ interface EditUserModalProps {
 }
 
 export default function EditUserModal({ user, isOpen, onClose, onUpdate }: EditUserModalProps) {
+  const t = useTranslations("Admin");
   const [role, setRole] = useState<string>(user?.role || USER_ROLES.CUSTOMER);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -68,11 +70,11 @@ export default function EditUserModal({ user, isOpen, onClose, onUpdate }: EditU
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
       <div className="bg-white rounded-lg p-6 w-full max-w-md">
-        <h2 className="text-xl font-semibold mb-4">Edit User Role</h2>
+        <h2 className="text-xl font-semibold mb-4">{t("users.editRole")}</h2>
 
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">{t("users.email")}</label>
             <input
               disabled
               className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100"
@@ -82,17 +84,17 @@ export default function EditUserModal({ user, isOpen, onClose, onUpdate }: EditU
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Role</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">{t("users.role")}</label>
             <select
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               disabled={isLoading}
               value={role}
               onChange={(e) => setRole(e.target.value)}
             >
-              <option value={USER_ROLES.CUSTOMER}>Customer</option>
-              <option value={USER_ROLES.ADMIN}>Admin</option>
+              <option value={USER_ROLES.CUSTOMER}>{t("users.customer")}</option>
+              <option value={USER_ROLES.ADMIN}>{t("users.administrator")}</option>
             </select>
-            <p className="text-xs text-gray-500 mt-1">Select a role: Customer or Admin</p>
+            <p className="text-xs text-gray-500 mt-1">{t("users.roleHelp")}</p>
           </div>
 
           {error && (

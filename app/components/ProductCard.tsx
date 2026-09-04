@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { CountryMap, Product, ProductGroup } from "@/app/types/product";
 import ProductImage from "@/app/components/ProductImage";
 import { IMAGE_PLACEHOLDER } from "@/app/lib/image";
@@ -57,6 +57,7 @@ export const ProductCard = ({
   onOpenSignupModal,
 }: ProductCardProps) => {
   const [selectedImage, setSelectedImage] = useState(0);
+  const imageGalleryRef = useRef<HTMLDivElement>(null);
 
   const normalizedRole = String(userRole || "").toLowerCase();
 
@@ -113,6 +114,11 @@ export const ProductCard = ({
       ? [currentProduct.image_url]
       : ["/product-placeholder.svg"];
 
+  useEffect(() => {
+    setSelectedImage(0);
+    imageGalleryRef.current?.scrollTo({ left: 0, behavior: "auto" });
+  }, [currentProduct.id]);
+
   const allVariations = Array.from(
     new Set(
       group.products
@@ -140,44 +146,70 @@ export const ProductCard = ({
 
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white">
-      {/* IMAGE */}
+      {/* SWIPEABLE IMAGE GALLERY */}
       <div className="relative aspect-square overflow-hidden bg-gray-100">
-        <ProductImage
-          alt={displayName}
-          className="object-cover"
-          eager={eager}
-          priority={priority}
-          slot="productCard"
-          src={productImages[selectedImage] || IMAGE_PLACEHOLDER}
-        />
-      </div>
+        <div
+          ref={imageGalleryRef}
+          className="flex h-full w-full snap-x snap-mandatory touch-pan-x overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          onScroll={(event) => {
+            const gallery = event.currentTarget;
+            if (gallery.clientWidth === 0) return;
 
-      {/* THUMBNAILS */}
-      {productImages.length > 1 && (
-        <div className="h-20 p-2">
-          <div className="flex gap-2 overflow-x-auto">
-      {productImages.map((img, index) => (
-        <button
-          key={index}
-          type="button"
-          className={`relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg border-2 ${
-            selectedImage === index
-              ? "border-blue-500"
-              : "border-gray-200"
-          }`}
-          onClick={() => setSelectedImage(index)}
+            const nextImage = Math.round(
+              gallery.scrollLeft / gallery.clientWidth
+            );
+
+            setSelectedImage(
+              Math.max(0, Math.min(nextImage, productImages.length - 1))
+            );
+          }}
         >
-          <ProductImage
-            alt={`${displayName} ${index + 1}`}
-            className="object-cover"
-            slot="productCardThumb"
-            src={img || IMAGE_PLACEHOLDER}
-          />
-        </button>
-      ))}
+          {productImages.map((image, index) => (
+            <div
+              key={`${image}-${index}`}
+              className="relative h-full w-full shrink-0 snap-center snap-always"
+            >
+              <ProductImage
+                alt={`${displayName} ${index + 1}`}
+                className="object-cover"
+                eager={eager && index === 0}
+                priority={priority && index === 0}
+                slot="productCard"
+                src={image || IMAGE_PLACEHOLDER}
+              />
+            </div>
+          ))}
         </div>
-        </div>
-      )}
+
+        {/* IMAGE DOTS */}
+        {productImages.length > 1 && (
+          <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/35 px-2.5 py-1.5 backdrop-blur-sm">
+            {productImages.map((_, index) => (
+              <button
+                key={index}
+                type="button"
+                aria-label={`${isEnglish ? "Show image" : "显示图片"} ${index + 1}`}
+                aria-current={selectedImage === index ? "true" : undefined}
+                className={`h-2 rounded-full transition-all duration-200 ${
+                  selectedImage === index
+                    ? "w-5 bg-white"
+                    : "w-2 bg-white/60 hover:bg-white/90"
+                }`}
+                onClick={() => {
+                  const gallery = imageGalleryRef.current;
+                  if (!gallery) return;
+
+                  gallery.scrollTo({
+                    left: index * gallery.clientWidth,
+                    behavior: "smooth",
+                  });
+                  setSelectedImage(index);
+                }}
+              />
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* CONTENT */}
       <div className="flex flex-1 flex-col p-3">
@@ -191,10 +223,6 @@ export const ProductCard = ({
          <div className="mt-3 flex items-baseline gap-1">
   <span className="text-2xl font-bold tracking-tight text-gray-900">
     ${Number(currentProduct.price || 0).toFixed(2)}
-  </span>
-
-  <span className="text-sm font-semibold text-gray-500">
-    /{currentProduct.uom || currentProduct.UOM || "kg"}
   </span>
 </div>
         ) : (

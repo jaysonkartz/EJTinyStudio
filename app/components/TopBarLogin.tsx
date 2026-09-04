@@ -6,6 +6,7 @@ import CustomerLoginModal from "./CustomerLoginModal";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/app/lib/supabaseClient";
 import { performLogoutWithReload } from "@/app/utils/logout";
+import { useTranslations } from "next-intl";
 
 interface TopBarLoginProps {
   session?: Session | null;
@@ -25,6 +26,7 @@ export default function TopBarLogin({
   const [customerName, setCustomerName] = useState<string>("");
   const dropdownRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const t = useTranslations("Header");
 
   useEffect(() => {
     if (session?.user) {
@@ -93,7 +95,7 @@ export default function TopBarLogin({
             className="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50"
             onClick={() => router.push("/order-history")}
           >
-            Purchase Again
+            {t("purchaseAgain")}
           </button>
 
           <div ref={dropdownRef} className="relative">
@@ -121,7 +123,7 @@ export default function TopBarLogin({
               <div className="absolute right-0 z-10 mt-2 w-48 rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5">
                 <div className="py-1">
                   <div className="border-b border-gray-200 px-4 py-2 text-sm text-gray-700">
-                    Welcome
+                    {t("welcome")}
                     <br />
                     <span className="font-medium">
                       {customerName || user?.email?.split("@")[0]}
@@ -136,7 +138,7 @@ export default function TopBarLogin({
                         setIsDropdownOpen(false);
                       }}
                     >
-                      Management Portal
+                      {t("managementPortal")}
                     </button>
                   )}
 
@@ -147,14 +149,14 @@ export default function TopBarLogin({
                       setIsDropdownOpen(false);
                     }}
                   >
-                    View Profile
+                    {t("viewProfile")}
                   </button>
 
                   <button
                     className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
                     onClick={handleSignOut}
                   >
-                    Sign out
+                    {t("signOut")}
                   </button>
                 </div>
               </div>
@@ -166,7 +168,7 @@ export default function TopBarLogin({
           className="inline-flex items-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
           onClick={() => setIsModalOpen(true)}
         >
-          Login
+          {t("login")}
         </button>
       )}
 

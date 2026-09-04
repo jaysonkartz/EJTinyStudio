@@ -26,6 +26,8 @@ import ProductImage from "@/app/components/ProductImage";
 import { IMAGE_PLACEHOLDER } from "@/app/lib/image";
 import { supabase } from "@/app/lib/supabaseClient";
 import type { Product } from "@/app/types/product";
+import { useTranslations } from "next-intl";
+import { useLanguage } from "@/app/context/LanguageContext";
 
 type CountryRow = {
   id: number;
@@ -52,6 +54,8 @@ const normalizeText = (
 };
 
 export default function CartPage() {
+  const t = useTranslations("Cart");
+  const { isEnglish } = useLanguage();
   const {
     selectedProducts,
     updateQuantity,
@@ -206,8 +210,8 @@ export default function CartPage() {
     line: OrderCartItem
   ): string => {
     return (
+      (isEnglish ? line.product.Variation : line.product.Variation_CH) ||
       line.product.Variation ||
-      line.product.Variation_CH ||
       ""
     );
   };
@@ -228,12 +232,15 @@ export default function CartPage() {
       const countryKey = String(countryId);
 
       return (
+        (isEnglish
+          ? countryMap[countryKey]?.name
+          : countryMap[countryKey]?.chineseName) ||
         countryMap[countryKey]?.name ||
         fallbackChineseName ||
         countryKey
       );
     },
-    [countryMap]
+    [countryMap, isEnglish]
   );
 
   const getOriginLabel = (
@@ -538,12 +545,11 @@ export default function CartPage() {
           <ShoppingBag className="mx-auto mb-4 h-24 w-24 text-gray-300" />
 
           <h1 className="mb-4 text-3xl font-bold text-gray-600">
-            Your cart is empty
+            {t("emptyTitle")}
           </h1>
 
           <p className="mb-6 text-gray-500">
-            Looks like you haven&apos;t added any items
-            to your cart yet.
+            {t("emptyDescription")}
           </p>
 
           <Link
@@ -551,7 +557,7 @@ export default function CartPage() {
             className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-white transition-colors hover:bg-blue-700"
           >
             <ArrowLeft className="h-4 w-4" />
-            Continue Shopping
+            {t("continueShopping")}
           </Link>
         </div>
       </div>
@@ -563,13 +569,13 @@ export default function CartPage() {
       {/* HEADER */}
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-3xl font-bold text-gray-800 sm:text-4xl">
-          Shopping Cart
+          {t("title")}
         </h1>
 
         <div className="flex items-center justify-between gap-4 sm:justify-end">
           <span className="text-gray-600">
             {totalItemCount}{" "}
-            {totalItemCount === 1 ? "item" : "items"}
+            {totalItemCount === 1 ? t("item") : t("items")}
           </span>
 
           <button
@@ -577,7 +583,7 @@ export default function CartPage() {
             className="rounded-lg px-4 py-2 text-red-600 transition-colors hover:bg-red-50 hover:text-red-700"
             onClick={clearOrder}
           >
-            Clear Cart
+            {t("clear")}
           </button>
         </div>
       </div>
@@ -642,7 +648,7 @@ export default function CartPage() {
                       {/* PRODUCT DETAILS */}
                       <div className="min-w-0 flex-1">
                         <h3 className="mb-3 break-words text-xl font-semibold text-gray-800">
-                          {product.Product}
+                          {isEnglish ? product.Product : product.Product_CH || product.Product}
                         </h3>
 
                         <div className="mb-4 space-y-3 text-sm text-gray-600">
@@ -653,7 +659,7 @@ export default function CartPage() {
                                 htmlFor={`variation-${itemKey}`}
                                 className="shrink-0"
                               >
-                                Variation:
+                                {t("variation")}:
                               </label>
 
                               {isLoadingOptions ? (
@@ -688,7 +694,7 @@ export default function CartPage() {
                                           key={`${option.id}-${variation}`}
                                           value={variation}
                                         >
-                                          {variation}
+                                          {isEnglish ? variation : option.Variation_CH || variation}
                                         </option>
                                       );
                                     }
@@ -708,7 +714,7 @@ export default function CartPage() {
                               htmlFor={`origin-${itemKey}`}
                               className="shrink-0"
                             >
-                              Origin:
+                              {t("origin")}:
                             </label>
 
                             {isLoadingOptions ? (
@@ -762,7 +768,7 @@ export default function CartPage() {
                           {/* WEIGHT */}
                           {product.weight && (
                             <div className="flex gap-2">
-                              <span>Weight:</span>
+                              <span>{t("weight")}:</span>
 
                               <span className="font-medium text-gray-800">
                                 {product.weight}
@@ -787,7 +793,7 @@ export default function CartPage() {
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
                             <span className="font-medium text-gray-600">
-                              Quantity:
+                              {t("quantity")}:
                             </span>
 
                             <div className="flex w-fit max-w-full items-center overflow-hidden rounded-lg border border-gray-300">
@@ -798,7 +804,7 @@ export default function CartPage() {
                                   quantity <= 1 ||
                                   isRemoving
                                 }
-                                aria-label="Decrease quantity"
+                                aria-label={t("decreaseQuantity")}
                                 onClick={() =>
                                   updateQuantity(
                                     itemKey,
@@ -824,7 +830,7 @@ export default function CartPage() {
                                     maxQuantity ||
                                   isRemoving
                                 }
-                                aria-label="Increase quantity"
+                                aria-label={t("increaseQuantity")}
                                 onClick={() =>
                                   updateQuantity(
                                     itemKey,
@@ -840,7 +846,7 @@ export default function CartPage() {
                             </div>
 
                             <span className="text-xs text-gray-500 sm:text-sm">
-                              Max: {maxQuantity}
+                              {t("max")}: {maxQuantity}
                             </span>
                           </div>
 
@@ -848,8 +854,8 @@ export default function CartPage() {
                             type="button"
                             className="self-end rounded-lg p-2 text-red-500 transition-colors hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
                             disabled={isRemoving}
-                            title="Remove item"
-                            aria-label={`Remove ${product.Product}`}
+                            title={t("removeItem")}
+                            aria-label={`${t("removeItem")} ${product.Product}`}
                             onClick={() =>
                               handleRemoveCartItem(line)
                             }
@@ -868,7 +874,7 @@ export default function CartPage() {
                     <div className="mt-4 border-t border-gray-100 pt-4">
                       <div className="flex items-center justify-between gap-4">
                         <span className="text-gray-600">
-                          Item Total:
+                          {t("itemTotal")}:
                         </span>
 
                         <span className="text-xl font-bold text-gray-800">
@@ -892,7 +898,7 @@ export default function CartPage() {
         <div className="lg:col-span-1">
           <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6 lg:sticky lg:top-4">
             <h2 className="mb-6 text-2xl font-bold text-gray-800">
-              Order Summary
+              {t("summary")}
             </h2>
 
             <div className="mb-6 space-y-3">
@@ -913,7 +919,7 @@ export default function CartPage() {
                       >
                         <div className="flex justify-between gap-3">
                           <span className="min-w-0 flex-1 break-words">
-                            {product.Product}
+                            {isEnglish ? product.Product : product.Product_CH || product.Product}
                           </span>
 
                           <span className="shrink-0">
@@ -923,15 +929,15 @@ export default function CartPage() {
 
                         <p className="mt-1 break-words text-xs text-gray-500">
                           {getVariationLabel(line)
-                            ? `Variation: ${getVariationLabel(
+                            ? `${t("variation")}: ${getVariationLabel(
                                 line
                               )} | `
                             : ""}
 
-                          Origin: {getOriginLabel(line)}
+                          {t("origin")}: {getOriginLabel(line)}
 
                           {product.weight
-                            ? ` | Weight: ${product.weight}`
+                            ? ` | ${t("weight")}: ${product.weight}`
                             : ""}
                         </p>
                       </div>
@@ -942,10 +948,10 @@ export default function CartPage() {
 
               <div className="flex justify-between gap-4 text-gray-600">
                 <span>
-                  Subtotal ({totalItemCount}{" "}
+                  {t("subtotal")} ({totalItemCount}{" "}
                   {totalItemCount === 1
-                    ? "item"
-                    : "items"}
+                    ? t("item")
+                    : t("items")}
                   )
                 </span>
 
@@ -955,16 +961,16 @@ export default function CartPage() {
               </div>
 
               <div className="flex justify-between text-gray-600">
-                <span>Shipping</span>
+                <span>{t("shipping")}</span>
 
                 <span className="text-green-600">
-                  Free
+                  {t("free")}
                 </span>
               </div>
 
               <div className="border-t border-gray-200 pt-3">
                 <div className="flex justify-between text-lg font-bold text-gray-800">
-                  <span>Total</span>
+                  <span>{t("total")}</span>
 
                   <span>
                     ${getCartTotal().toFixed(2)}
@@ -980,7 +986,7 @@ export default function CartPage() {
               disabled={selectedProducts.length === 0}
               onClick={handleCheckout}
             >
-              Proceed to Checkout
+              {t("checkout")}
             </button>
 
             <div className="mt-4 text-center">
@@ -988,7 +994,7 @@ export default function CartPage() {
                 href="/"
                 className="text-sm font-medium text-blue-600 hover:text-blue-700"
               >
-                Continue Shopping
+                {t("continueShopping")}
               </Link>
             </div>
           </div>

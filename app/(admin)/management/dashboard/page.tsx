@@ -3,12 +3,13 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import { supabase } from "@/app/lib/supabaseClient";
-import { CATEGORY_ID_NAME_MAP } from "@/app/(admin)/const/category";
+import { CATEGORY_ID_NAME_MAP, CATEGORY_ID_NAME_MAP_CH } from "@/app/(admin)/const/category";
 import React from "react";
 import { useRouter } from "next/navigation";
 import toast, { Toaster } from "react-hot-toast";
 import type { Category, DashboardSection, OrderDetail, Product, User } from "./types";
 import dynamic from "next/dynamic";
+import { useTranslations } from "next-intl";
 
 const OverviewTab = dynamic(() => import("./components/tabs/OverviewTab"));
 const PricingTab = dynamic(() => import("./components/tabs/PricingTab"));
@@ -19,6 +20,7 @@ const InventoryTab = dynamic(() => import("./components/tabs/InventoryTab"));
 const CustomersTab = dynamic(() => import("./components/tabs/CustomersTab"));
 
 export default function ManagementDashboard() {
+  const t = useTranslations("Admin");
   const [activeSection, setActiveSection] = useState("overview");
   const [isMobile, setIsMobile] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -475,10 +477,13 @@ export default function ManagementDashboard() {
           `
           id,
           Product,
+          Product_CH,
           price,
           Category,
+          Category_CH,
           "Item Code",
           Variation,
+          Variation_CH,
           weight,
           UOM,
           Country
@@ -594,11 +599,23 @@ export default function ManagementDashboard() {
         categoryGroups[categoryName].push(product);
       });
 
-      const categoriesArray = Object.entries(categoryGroups).map(([name, products]) => ({
-        id: name,
-        name: name,
-        products: products.sort((a: Product, b: Product) => a.Product.localeCompare(b.Product)),
-      }));
+      const categoriesArray = Object.entries(categoryGroups).map(([name, products]) => {
+        const firstProduct = products[0];
+        const categoryId = firstProduct?.Category;
+
+        return {
+          id: name,
+          name,
+          chineseName:
+            (categoryId ? CATEGORY_ID_NAME_MAP_CH[String(categoryId)] : undefined) ||
+            (firstProduct?.Category_CH && !/^\d+$/.test(firstProduct.Category_CH.trim())
+              ? firstProduct.Category_CH
+              : undefined),
+          products: products.sort((a: Product, b: Product) =>
+            a.Product.localeCompare(b.Product)
+          ),
+        };
+      });
 
       setCategories(categoriesArray);
     } catch (err) {
@@ -817,16 +834,15 @@ export default function ManagementDashboard() {
     try {
       const [
         { count: productsCount, error: productsError },
-        { data: salesAggregate, error: salesError },
+        { data: completedOrders, error: salesError },
         { count: activeCustomersCount, error: customersError },
         { count: pendingCount, error: pendingError },
       ] = await Promise.all([
         supabase.from("products").select("*", { count: "exact", head: true }),
         supabase
           .from("orders")
-          .select("total_amount.sum()")
-          .eq("status", "completed")
-          .single(),
+          .select("total_amount")
+          .eq("status", "completed"),
         supabase
           .from("customers")
           .select("*", { count: "exact", head: true })
@@ -850,10 +866,11 @@ export default function ManagementDashboard() {
         console.warn("Dashboard pending orders count failed", pendingError);
       }
 
-      const totalSales =
-        (salesAggregate as { sum?: number | string | null } | null)?.sum != null
-          ? Number((salesAggregate as { sum: number | string }).sum) || 0
-          : 0;
+      const totalSales = (completedOrders || []).reduce(
+        (total, order: { total_amount?: number | string | null }) =>
+          total + (Number(order.total_amount) || 0),
+        0
+      );
 
       setDashboardStats({
         totalProducts: productsCount || 0,
@@ -1030,7 +1047,7 @@ export default function ManagementDashboard() {
   const sections: DashboardSection[] = [
     {
       id: "overview",
-      title: "Overview",
+      title: t("sections.overview"),
       description: "",
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1045,7 +1062,7 @@ export default function ManagementDashboard() {
     },
     {
       id: "pricing",
-      title: "Product List",
+      title: t("sections.productList"),
       description: "",
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1060,7 +1077,7 @@ export default function ManagementDashboard() {
     },
     {
       id: "signin-monitoring",
-      title: "Sign-in Monitoring",
+      title: t("sections.signIn"),
       description: "",
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1076,7 +1093,7 @@ export default function ManagementDashboard() {
 
     {
       id: "history",
-      title: "Purchase",
+      title: t("sections.purchase"),
       description: "",
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1091,7 +1108,7 @@ export default function ManagementDashboard() {
     },
     {
       id: "customers",
-      title: "Customers",
+      title: t("sections.customers"),
       description: "",
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1106,7 +1123,7 @@ export default function ManagementDashboard() {
     },
     {
       id: "pending-approvals",
-      title: "Registration",
+      title: t("sections.registration"),
       description: "",
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1121,7 +1138,7 @@ export default function ManagementDashboard() {
     },
     {
       id: "users",
-      title: "Admin",
+      title: t("sections.admin"),
       description: "",
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1281,17 +1298,17 @@ export default function ManagementDashboard() {
           className="inline-flex items-center px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 transition mb-4"
           onClick={() => router.push("/")}
         >
-          ← Back to Homepage
+          ← {t("backHome")}
         </button>
       </div>
 
       <div className="bg-white shadow-sm w-full">
         <div className="max-w-7xl mx-auto px-2 sm:px-4">
           <div className="py-4">
-            <h1 className="text-2xl font-bold mb-2">Management Portal</h1>
+            <h1 className="text-2xl font-bold mb-2">{t("portal")}</h1>
 
             <button
-              aria-label="Open navigation menu"
+              aria-label={t("openMenu")}
               className="md:hidden flex items-center px-3 py-2 border rounded text-gray-600 border-gray-400 hover:text-blue-600 hover:border-blue-600 mb-2"
               onClick={() => setIsNavOpen((open) => !open)}
             >

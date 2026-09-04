@@ -13,6 +13,7 @@ import VariantManager from "@/app/components/VariantManager";
 import VariantExtractor from "@/app/components/VariantExtractor";
 import { ProductVariant } from "@/app/types/product";
 import type { Category, Product } from "../../types";
+import { useTranslations } from "next-intl";
 
 export type ProductVariantsSectionProps = {
   categories: Category[];
@@ -25,6 +26,7 @@ export function ProductVariantsSection({
   setCategories,
   fetchCategories,
 }: ProductVariantsSectionProps) {
+  const t = useTranslations("Admin.variants");
   const [variantMap, setVariantMap] = useState<Record<number, ProductVariant[]>>({});
   const [loadedVariantProductIds, setLoadedVariantProductIds] = useState<Set<number>>(new Set());
   const [loadingVariantProductIds, setLoadingVariantProductIds] = useState<Set<number>>(new Set());
@@ -301,7 +303,7 @@ export function ProductVariantsSection({
     <section aria-labelledby="product-variants-heading" className="bg-white rounded-lg shadow p-6">
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-2xl font-bold text-gray-900" id="product-variants-heading">
-          Product variants
+          {t("title")}
         </h2>
         <div className="flex items-center gap-3">
           <button
@@ -310,7 +312,7 @@ export function ProductVariantsSection({
             onClick={() => setIsAddProductOpen(true)}
           >
             <Plus className="h-4 w-4" />
-            Add New Product
+            {t("addProduct")}
           </button>
 
           <label className="hidden items-center text-sm">
@@ -320,7 +322,7 @@ export function ProductVariantsSection({
               type="checkbox"
               onChange={(e) => setUseNewVariantSystem(e.target.checked)}
             />
-            Use New Variant System
+            {t("useNew")}
           </label>
         </div>
       </div>
@@ -336,7 +338,7 @@ export function ProductVariantsSection({
       )}
 
       <Autocomplete
-  aria-label="Select product to manage variants"
+  aria-label={t("selectAria")}
   className="w-full"
   classNames={{
     base: "w-full",
@@ -359,7 +361,7 @@ export function ProductVariantsSection({
       title: "whitespace-normal break-words leading-5",
     },
   }}
-  placeholder="-- Select a Product --"
+  placeholder={t("select")}
   selectedKey={
     selectedProductForVariants !== null ? String(selectedProductForVariants) : null
   }
@@ -400,7 +402,7 @@ export function ProductVariantsSection({
             {isLoadingSelectedVariants && (
               <div className="mt-2 mb-2 inline-flex items-center gap-2 text-sm text-blue-600">
                 <span className="inline-block h-4 w-4 rounded-full border-2 border-blue-600 border-t-transparent animate-spin" />
-                Loading variants...
+                {t("loading")}
               </div>
             )}
 

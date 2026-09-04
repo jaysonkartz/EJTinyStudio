@@ -14,6 +14,7 @@ import {
 } from "chart.js";
 import { useMemo } from "react";
 import { Doughnut, Line } from "react-chartjs-2";
+import { useTranslations } from "next-intl";
 
 ChartJS.register(
   CategoryScale,
@@ -38,6 +39,8 @@ interface OrderHistoryAnalyticsProps {
 }
 
 export default function OrderHistoryAnalytics({ orders }: OrderHistoryAnalyticsProps) {
+  const t = useTranslations("Analytics");
+  const statusT = useTranslations("OrderHistory.status");
   const { sortedMonthlyData, statusData, totalSpent } = useMemo(() => {
     const monthlyData = orders.reduce(
       (acc: Record<string, number>, order) => {
@@ -93,13 +96,13 @@ export default function OrderHistoryAnalytics({ orders }: OrderHistoryAnalyticsP
   return (
     <div className="mb-8 grid grid-cols-1 md:grid-cols-2 gap-6">
       <div className="bg-white p-6 rounded-lg shadow-xl">
-        <h2 className="text-lg font-medium mb-4">Monthly Spend</h2>
+        <h2 className="text-lg font-medium mb-4">{t("monthlySpend")}</h2>
         <Line
           data={{
             labels: Object.keys(sortedMonthlyData),
             datasets: [
               {
-                label: "Spend ($)",
+                label: t("spend"),
                 data: Object.values(sortedMonthlyData),
                 borderColor: "rgb(75, 192, 192)",
                 tension: 0.1,
@@ -124,10 +127,15 @@ export default function OrderHistoryAnalytics({ orders }: OrderHistoryAnalyticsP
       </div>
 
       <div className="bg-white p-6 rounded-lg shadow-xl">
-        <h2 className="text-lg font-medium mb-4">Order Status Distribution</h2>
+        <h2 className="text-lg font-medium mb-4">{t("statusDistribution")}</h2>
         <Doughnut
           data={{
-            labels: Object.keys(statusData),
+            labels: Object.keys(statusData).map((status) => {
+              const key = status.toLowerCase();
+              return ["pending", "completed", "cancelled", "processing", "shipped", "paid"].includes(key)
+                ? statusT(key as "pending" | "completed" | "cancelled" | "processing" | "shipped" | "paid")
+                : status;
+            }),
             datasets: [
               {
                 data: Object.values(statusData),
@@ -152,15 +160,15 @@ export default function OrderHistoryAnalytics({ orders }: OrderHistoryAnalyticsP
 
       <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-white p-6 rounded-lg shadow-xl">
-          <h3 className="text-sm font-medium text-gray-500">Total Orders</h3>
+          <h3 className="text-sm font-medium text-gray-500">{t("totalOrders")}</h3>
           <p className="text-2xl font-bold text-gray-900">{orders.length}</p>
         </div>
         <div className="bg-white p-6 rounded-lg shadow-xl">
-          <h3 className="text-sm font-medium text-gray-500">Total Spent</h3>
+          <h3 className="text-sm font-medium text-gray-500">{t("totalSpent")}</h3>
           <p className="text-2xl font-bold text-gray-900">${totalSpent.toFixed(2)}</p>
         </div>
         <div className="bg-white p-6 rounded-lg shadow-xl">
-          <h3 className="text-sm font-medium text-gray-500">Average Order Value</h3>
+          <h3 className="text-sm font-medium text-gray-500">{t("averageOrderValue")}</h3>
           <p className="text-2xl font-bold text-gray-900">${averageOrderValue.toFixed(2)}</p>
         </div>
       </div>

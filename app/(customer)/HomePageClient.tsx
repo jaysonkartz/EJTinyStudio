@@ -25,6 +25,7 @@ import { useScroll } from "@/app/hooks/useScroll";
 import { useWhatsApp } from "@/app/hooks/useWhatsApp";
 import { useAccountMenu } from "@/app/context/AccountMenuContext";
 import { useLanguage } from "@/app/context/LanguageContext";
+import { useTranslations } from "next-intl";
 import { revalidateCustomerHome } from "@/app/actions/revalidate-customer";
 import { FORCE_LOADING_RESET_DELAY } from "@/app/constants/app-constants";
 
@@ -88,6 +89,7 @@ function HomeContent({
 }: any) {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const headerT = useTranslations("Header");
   const { user } = useAccountMenu();
   const [hasMounted, setHasMounted] = useState(false);
   const [reorderedProductIds, setReorderedProductIds] = useState<number[]>([]);
@@ -309,7 +311,7 @@ function HomeContent({
               type="button"
               onClick={() => router.push("/order-history")}
             >
-              {isEnglish ? "Purchase Again" : "再次购买"}
+              {headerT("purchaseAgain")}
             </button>
           ) : null}
         </div>
@@ -462,7 +464,11 @@ function HomeContent({
 
 export default function HomePageClient({ initialProducts }: { initialProducts?: Product[] }) {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const { isEnglish, setIsEnglish } = useLanguage();
+  const {
+  isEnglish,
+  setIsEnglish,
+  toggleLanguage,
+} = useLanguage();
 
   const [isSignupModalOpen, setIsSignupModalOpen] = useState(false);
   const [isLoggingIn, setIsLoggingIn] = useState(false);

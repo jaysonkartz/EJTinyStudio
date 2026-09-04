@@ -3,6 +3,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { Bar } from "react-chartjs-2";
+import { useTranslations } from "next-intl";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -67,6 +68,7 @@ export type OverviewTabProps = {
 };
 
 export default function OverviewTab(props: OverviewTabProps) {
+  const t = useTranslations("Admin.overview");
   const {
     dashboardStats,
     salesChartData,
@@ -85,10 +87,10 @@ export default function OverviewTab(props: OverviewTabProps) {
   } = props;
 
   const salesData = {
-    labels: salesChartData.labels.length > 0 ? salesChartData.labels : ["No data available"],
+    labels: salesChartData.labels.length > 0 ? salesChartData.labels : [t("noSales")],
     datasets: [
       {
-        label: "Total Sales",
+        label: t("totalSales"),
         data: salesChartData.sales.length > 0 ? salesChartData.sales : [0],
         backgroundColor: "rgba(54, 162, 235, 0.5)",
         borderColor: "rgba(54, 162, 235, 1)",
@@ -106,22 +108,22 @@ export default function OverviewTab(props: OverviewTabProps) {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         {[
           {
-            title: "Total Products",
+            title: t("totalProducts"),
             value: dashboardStats.totalProducts.toLocaleString(),
             change: "",
           },
           {
-            title: "Total Sales",
+            title: t("totalSales"),
             value: `$${dashboardStats.totalSales.toLocaleString()}`,
             change: "",
           },
           {
-            title: "Active Customers",
+            title: t("activeCustomers"),
             value: dashboardStats.activeCustomers.toLocaleString(),
             change: "",
           },
           {
-            title: "Pending Orders",
+            title: t("pendingOrders"),
             value: dashboardStats.pendingOrders.toLocaleString(),
             change: "",
           },
@@ -139,7 +141,7 @@ export default function OverviewTab(props: OverviewTabProps) {
                       : "text-gray-500"
                 }`}
               >
-                {stat.change} from last month
+                {t("fromLastMonth", { change: stat.change })}
               </span>
             )}
           </div>
@@ -148,14 +150,14 @@ export default function OverviewTab(props: OverviewTabProps) {
 
       <div className="grid grid-cols-1 gap-6">
         <div className="bg-white p-4 rounded-lg shadow-sm">
-          <h3 className="text-lg font-semibold mb-4">Sales Overview - Total Sales by Month</h3>
+          <h3 className="text-lg font-semibold mb-4">{t("salesOverview")}</h3>
           {isLoadingSalesChart ? (
             <div className="flex items-center justify-center h-64">
-              <div className="text-gray-500">Loading sales data...</div>
+              <div className="text-gray-500">{t("loadingSales")}</div>
             </div>
           ) : salesChartData.labels.length === 0 ? (
             <div className="flex items-center justify-center h-64">
-              <div className="text-gray-500">No sales data available</div>
+              <div className="text-gray-500">{t("noSales")}</div>
             </div>
           ) : (
             <Bar
@@ -172,7 +174,7 @@ export default function OverviewTab(props: OverviewTabProps) {
                     callbacks: {
                       label: function (context: { parsed: { y: number | null } }) {
                         const value = context.parsed.y;
-                        return `Sales: $${value !== null ? value.toFixed(2) : "0.00"}`;
+                        return `${t("sales")}: $${value !== null ? value.toFixed(2) : "0.00"}`;
                       },
                     },
                   },
@@ -190,7 +192,7 @@ export default function OverviewTab(props: OverviewTabProps) {
                     },
                     title: {
                       display: true,
-                      text: "Total Sales ($)",
+                      text: t("salesAxis"),
                     },
                   },
                   x: {
@@ -200,7 +202,7 @@ export default function OverviewTab(props: OverviewTabProps) {
                     },
                     title: {
                       display: true,
-                      text: "Month",
+                      text: t("month"),
                     },
                   },
                 },
@@ -213,7 +215,7 @@ export default function OverviewTab(props: OverviewTabProps) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white p-4 rounded-lg shadow-sm">
           <div className="flex justify-between items-center mb-4">
-            <h3 className="text-lg font-semibold">Top Selling Products (by Qty)</h3>
+            <h3 className="text-lg font-semibold">{t("topQty")}</h3>
             <select
               className="px-3 py-1 pr-8 bg-blue-100 text-blue-600 rounded text-sm font-medium border-0 focus:ring-2 focus:ring-blue-500 focus:outline-none appearance-none bg-no-repeat bg-right bg-[length:16px] bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTQgNkw4IDEwTDEyIDYiIHN0cm9rZT0iIzM3NDE1MSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+')]"
               value={selectedMonthQuantity}
@@ -234,16 +236,16 @@ export default function OverviewTab(props: OverviewTabProps) {
               <thead className="bg-gray-50">
                 <tr>
                   <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                    Category
+                    {t("category")}
                   </th>
                   <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                    Product
+                    {t("product")}
                   </th>
                   <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                    Variation
+                    {t("variation")}
                   </th>
                   <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                    Quantity (unit)
+                    {t("quantity")}
                   </th>
                 </tr>
               </thead>
@@ -251,7 +253,7 @@ export default function OverviewTab(props: OverviewTabProps) {
                 {isLoadingTopProducts ? (
                   <tr>
                     <td className="px-4 py-8 text-center text-gray-500" colSpan={4}>
-                      Loading top selling products...
+                      {t("loadingTop")}
                     </td>
                   </tr>
                 ) : topSellingProductsByQuantity.length > 0 ? (
@@ -274,7 +276,7 @@ export default function OverviewTab(props: OverviewTabProps) {
                 ) : (
                   <tr>
                     <td className="px-4 py-8 text-center text-gray-500" colSpan={4}>
-                      No sales data available for {selectedMonthQuantity}
+                      {t("noSalesMonth", { month: selectedMonthQuantity })}
                     </td>
                   </tr>
                 )}
@@ -285,7 +287,7 @@ export default function OverviewTab(props: OverviewTabProps) {
 
         <div className="bg-white p-4 rounded-lg shadow-sm">
           <div className="flex justify-between items-center mb-4">
-            <h3 className="text-lg font-semibold">Top Selling Products (by Price)</h3>
+            <h3 className="text-lg font-semibold">{t("topPrice")}</h3>
             <select
               className="px-3 py-1 pr-8 bg-blue-100 text-blue-600 rounded text-sm font-medium border-0 focus:ring-2 focus:ring-blue-500 focus:outline-none appearance-none bg-no-repeat bg-right bg-[length:16px] bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTQgNkw4IDEwTDEyIDYiIHN0cm9rZT0iIzM3NDE1MSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+')]"
               value={selectedMonthPrice}
@@ -306,13 +308,13 @@ export default function OverviewTab(props: OverviewTabProps) {
               <thead className="bg-gray-50">
                 <tr>
                   <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                    Product
+                    {t("product")}
                   </th>
                   <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                    Variation
+                    {t("variation")}
                   </th>
                   <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                    Value (SGD)
+                    {t("value")}
                   </th>
                 </tr>
               </thead>
@@ -320,7 +322,7 @@ export default function OverviewTab(props: OverviewTabProps) {
                 {isLoadingTopProducts ? (
                   <tr>
                     <td className="px-4 py-8 text-center text-gray-500" colSpan={3}>
-                      Loading top selling products...
+                      {t("loadingTop")}
                     </td>
                   </tr>
                 ) : topSellingProductsByPrice.length > 0 ? (
@@ -340,7 +342,7 @@ export default function OverviewTab(props: OverviewTabProps) {
                 ) : (
                   <tr>
                     <td className="px-4 py-8 text-center text-gray-500" colSpan={3}>
-                      No sales data available for {selectedMonthPrice}
+                      {t("noSalesMonth", { month: selectedMonthPrice })}
                     </td>
                   </tr>
                 )}
@@ -352,23 +354,23 @@ export default function OverviewTab(props: OverviewTabProps) {
 
       <div className="bg-white p-4 rounded-lg shadow-sm">
         <div className="flex justify-between items-center mb-4">
-          <h3 className="text-lg font-semibold">Recent Activity</h3>
+          <h3 className="text-lg font-semibold">{t("recent")}</h3>
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                  Order ID
+                  {t("orderId")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                  Date
+                  {t("date")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                  Description
+                  {t("description")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                  Status
+                  {t("status")}
                 </th>
               </tr>
             </thead>
@@ -376,7 +378,7 @@ export default function OverviewTab(props: OverviewTabProps) {
               {isLoadingRecentOrders ? (
                 <tr>
                   <td className="px-6 py-8 text-center text-gray-500" colSpan={4}>
-                    Loading recent orders...
+                    {t("loadingRecent")}
                   </td>
                 </tr>
               ) : recentOrders.length > 0 ? (
@@ -412,7 +414,7 @@ export default function OverviewTab(props: OverviewTabProps) {
               ) : (
                 <tr>
                   <td className="px-6 py-8 text-center text-gray-500" colSpan={4}>
-                    No recent orders found
+                    {t("noRecent")}
                   </td>
                 </tr>
               )}
