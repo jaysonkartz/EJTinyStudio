@@ -62,7 +62,8 @@
     }
   },
   "OrderDetails": {
-    "order": "订单 #{id}",
+    "order": "销售订单 #{id}",
+    "salesOrderNotice": "本文件为销售订单，并非付款证明或收据。",
     "close": "关闭订单详情",
     "customer": "客户",
     "notProvided": "未提供",
@@ -76,7 +77,10 @@
     "purchaseOrder": "采购订单",
     "items": "商品",
     "each": "每件 {price}",
-    "total": "总计",
+    "total": "总计（已含9%消费税）",
+    "downloadPdf": "下载 PDF",
+    "downloadingPdf": "正在生成 PDF...",
+    "pdfFailed": "无法生成 PDF，请重试。",
     "remarks": "备注",
     "noRemarks": "没有备注。",
     "attachments": "附件",
@@ -200,6 +204,7 @@
       "cancelled": "已取消",
       "updating": "更新中...",
       "viewDetails": "查看详情",
+      "actions": "操作",
       "noOrders": "没有找到订单"
     },
     "users": {

@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Session, User } from "@supabase/supabase-js";
 import CustomerLoginModal from "./CustomerLoginModal";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "@/app/lib/supabaseClient";
 import { performLogoutWithReload } from "@/app/utils/logout";
 import { useTranslations } from "next-intl";
@@ -26,7 +26,13 @@ export default function TopBarLogin({
   const [customerName, setCustomerName] = useState<string>("");
   const dropdownRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const pathname = usePathname();
   const t = useTranslations("Header");
+  const isManagementRoute =
+    pathname.startsWith("/management") ||
+    pathname.startsWith("/dashboard") ||
+    pathname.startsWith("/pricing-management") ||
+    pathname.startsWith("/admin");
 
   useEffect(() => {
     if (session?.user) {
@@ -91,12 +97,14 @@ export default function TopBarLogin({
     <div className="flex items-center gap-3">
       {user ? (
         <>
-          <button
-            className="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50"
-            onClick={() => router.push("/order-history")}
-          >
-            {t("purchaseAgain")}
-          </button>
+          {!isManagementRoute && (
+            <button
+              className="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50"
+              onClick={() => router.push("/order-history")}
+            >
+              {t("purchaseAgain")}
+            </button>
+          )}
 
           <div ref={dropdownRef} className="relative">
             <button

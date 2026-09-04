@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import type { OrderDetail, OrderItemRow } from "../../types";
 import { useTranslations } from "next-intl";
+import OrderDetailsModal from "@/app/components/OrderDetailsModal";
 
 export type HistoryTabProps = {
   isLoading: boolean;
@@ -32,6 +33,7 @@ export default function HistoryTab(props: HistoryTabProps) {
   } = props;
 
   const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
+  const [selectedOrder, setSelectedOrder] = useState<OrderDetail | null>(null);
 
   useEffect(() => {
     setExpandedOrderId(null);
@@ -72,6 +74,9 @@ export default function HistoryTab(props: HistoryTabProps) {
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     {t("status")}
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    {t("actions")}
                   </th>
                 </tr>
               </thead>
@@ -143,10 +148,22 @@ export default function HistoryTab(props: HistoryTabProps) {
                             <span className="ml-2 text-xs text-gray-500">{t("updating")}</span>
                           )}
                         </td>
+                        <td
+                          className="px-6 py-4 whitespace-nowrap"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <button
+                            type="button"
+                            className="rounded-md border border-blue-600 px-3 py-1.5 text-sm font-medium text-blue-600 hover:bg-blue-50"
+                            onClick={() => setSelectedOrder(order)}
+                          >
+                            {t("viewDetails")}
+                          </button>
+                        </td>
                       </tr>
                       {isExpanded && (
                         <tr>
-                          <td className="px-6 py-4 bg-gray-50" colSpan={6}>
+                          <td className="px-6 py-4 bg-gray-50" colSpan={7}>
                             <div className="mt-2">
                               <div className="mb-4 pb-3 border-b border-gray-200">
                                 <div className="flex items-center space-x-4">
@@ -364,6 +381,14 @@ export default function HistoryTab(props: HistoryTabProps) {
             </div>
           </div>
         </div>
+      )}
+
+      {selectedOrder && (
+        <OrderDetailsModal
+          order={selectedOrder}
+          items={orderItems[selectedOrder.id] || []}
+          onClose={() => setSelectedOrder(null)}
+        />
       )}
     </motion.div>
   );

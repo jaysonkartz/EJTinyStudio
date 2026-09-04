@@ -1,8 +1,9 @@
 allowBuilds:
-  '@heroui/shared-utils': false
+  '@heroui/shared-utils': set this to true or false
   '@parcel/watcher': true
-  '@swc/core': false
+  '@swc/core': set this to true or false
   bcrypt: true
-  esbuild: false
+  core-js: true
+  esbuild: set this to true or false
   sharp: true
   unrs-resolver: true

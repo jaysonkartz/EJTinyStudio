@@ -62,7 +62,8 @@
     }
   },
   "OrderDetails": {
-    "order": "Order #{id}",
+    "order": "Sales Order #{id}",
+    "salesOrderNotice": "This document is a Sales Order. It is not proof of payment or a receipt.",
     "close": "Close order details",
     "customer": "Customer",
     "notProvided": "Not provided",
@@ -76,7 +77,10 @@
     "purchaseOrder": "Purchase order",
     "items": "Items",
     "each": "{price} each",
-    "total": "Total",
+    "total": "Total (Inclusive of 9% GST)",
+    "downloadPdf": "Download PDF",
+    "downloadingPdf": "Preparing PDF...",
+    "pdfFailed": "Unable to create PDF. Please try again.",
     "remarks": "Remarks",
     "noRemarks": "No remarks.",
     "attachments": "Attachments",
@@ -199,6 +203,7 @@
       "cancelled": "Cancelled",
       "updating": "Updating...",
       "viewDetails": "View Details",
+      "actions": "Actions",
       "noOrders": "No orders found"
     },
     "users": {
