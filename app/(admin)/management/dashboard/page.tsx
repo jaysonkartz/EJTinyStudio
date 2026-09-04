@@ -961,9 +961,10 @@ export default function ManagementDashboard() {
 
       const { data, error, count } = await supabase
         .from("orders")
-        .select("id, created_at, customer_name, customer_phone, total_amount, status", {
-          count: "planned",
-        })
+        .select(
+          "id, created_at, customer_name, customer_phone, customer_address, total_amount, status, remarks, purchase_order, uploaded_files",
+          { count: "planned" }
+        )
         .order("created_at", { ascending: false })
         .range(from, to);
 
@@ -976,7 +977,7 @@ export default function ManagementDashboard() {
         const { data: itemsData, error: itemsError } = await supabase
           .from("order_items")
           .select(
-            "id, order_id, product_id, quantity, price, total_price, product_name, product_code"
+            "id, order_id, product_id, quantity, price, total_price, product_name, product_name_ch, product_code, variation, variation_ch, country, country_ch, weight"
           )
           .in("order_id", orderIds);
 
@@ -991,7 +992,13 @@ export default function ManagementDashboard() {
             price: number;
             total_price: number;
             product_name: string;
+            product_name_ch?: string | null;
             product_code: string;
+            variation?: string | null;
+            variation_ch?: string | null;
+            country?: string | null;
+            country_ch?: string | null;
+            weight?: string | null;
           }
 
           const itemsByOrder: Record<string, OrderItem[]> = {};
@@ -1004,7 +1011,13 @@ export default function ManagementDashboard() {
               price: string | number;
               total_price: string | number;
               product_name: string;
+              product_name_ch?: string | null;
               product_code?: string;
+              variation?: string | null;
+              variation_ch?: string | null;
+              country?: string | null;
+              country_ch?: string | null;
+              weight?: string | null;
             }) => {
               const orderId = String(item.order_id);
               if (!itemsByOrder[orderId]) {
@@ -1021,7 +1034,13 @@ export default function ManagementDashboard() {
                     ? parseFloat(item.total_price)
                     : item.total_price || 0,
                 product_name: item.product_name,
+                product_name_ch: item.product_name_ch || null,
                 product_code: item.product_code || "",
+                variation: item.variation || null,
+                variation_ch: item.variation_ch || null,
+                country: item.country || null,
+                country_ch: item.country_ch || null,
+                weight: item.weight || null,
               });
             }
           );

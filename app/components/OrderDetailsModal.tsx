@@ -1,6 +1,7 @@
 "use client";
 
-import { FileText, MapPin, X } from "lucide-react";
+import { useRef, useState } from "react";
+import { Download, FileText, Loader2, MapPin, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useLanguage } from "@/app/context/LanguageContext";
 
@@ -83,6 +84,43 @@ export default function OrderDetailsModal({ order, items, onClose }: Props) {
   const statusT = useTranslations("OrderHistory.status");
   const historyT = useTranslations("OrderHistory");
   const { isEnglish } = useLanguage();
+  const pdfContentRef = useRef<HTMLDivElement>(null);
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
+
+  const handleDownloadPdf = async () => {
+    const content = pdfContentRef.current;
+    if (!content || isDownloadingPdf) return;
+
+    setIsDownloadingPdf(true);
+
+    try {
+      const { jsPDF } = await import("jspdf");
+      const pdf = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4",
+      });
+
+      await pdf.html(content, {
+        autoPaging: "text",
+        margin: [10, 10, 10, 10],
+        width: 190,
+        windowWidth: 760,
+        html2canvas: {
+          backgroundColor: "#ffffff",
+          scale: 0.8,
+          useCORS: true,
+        },
+      });
+
+      pdf.save(`sales-order-${order.id}.pdf`);
+    } catch (error) {
+      console.error("Failed to create sales-order PDF:", error);
+      window.alert(t("pdfFailed"));
+    } finally {
+      setIsDownloadingPdf(false);
+    }
+  };
 
   const status = String(order.status || "").toLowerCase();
   const statusLabel = (() => {
@@ -107,7 +145,10 @@ export default function OrderDetailsModal({ order, items, onClose }: Props) {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-2xl">
+      <div
+        ref={pdfContentRef}
+        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-2xl"
+      >
         <div className="sticky top-0 z-10 flex items-start justify-between border-b bg-white p-5">
           <div>
             <h2 id="order-details-title" className="text-xl font-semibold text-gray-900">
@@ -123,17 +164,39 @@ export default function OrderDetailsModal({ order, items, onClose }: Props) {
               })}
             </p>
           </div>
-          <button
-            aria-label={t("close")}
-            className="rounded-md p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900"
-            type="button"
-            onClick={onClose}
-          >
-            <X className="h-5 w-5" />
-          </button>
+          <div className="flex items-center gap-2" data-html2canvas-ignore="true">
+            <button
+              type="button"
+              className="inline-flex items-center gap-2 rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+              disabled={isDownloadingPdf}
+              onClick={handleDownloadPdf}
+            >
+              {isDownloadingPdf ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Download className="h-4 w-4" />
+              )}
+              <span className="hidden sm:inline">
+                {isDownloadingPdf ? t("downloadingPdf") : t("downloadPdf")}
+              </span>
+            </button>
+
+            <button
+              aria-label={t("close")}
+              className="rounded-md p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+              type="button"
+              onClick={onClose}
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
         </div>
 
         <div className="space-y-6 p-5">
+          <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
+            {t("salesOrderNotice")}
+          </div>
+
           <section className="grid gap-4 rounded-lg bg-gray-50 p-4 sm:grid-cols-2">
             <div>
               <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{t("customer")}</p>

@@ -155,10 +155,7 @@ export const ProductCard = ({
             const gallery = event.currentTarget;
             if (gallery.clientWidth === 0) return;
 
-            const nextImage = Math.round(
-              gallery.scrollLeft / gallery.clientWidth
-            );
-
+            const nextImage = Math.round(gallery.scrollLeft / gallery.clientWidth);
             setSelectedImage(
               Math.max(0, Math.min(nextImage, productImages.length - 1))
             );
@@ -181,7 +178,6 @@ export const ProductCard = ({
           ))}
         </div>
 
-        {/* IMAGE DOTS */}
         {productImages.length > 1 && (
           <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/35 px-2.5 py-1.5 backdrop-blur-sm">
             {productImages.map((_, index) => (

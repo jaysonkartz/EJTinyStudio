@@ -67,8 +67,12 @@ export interface OrderDetail {
   created_at: string;
   customer_name: string;
   customer_phone: string;
+  customer_address?: string | null;
   total_amount: number;
   status: string;
+  remarks?: string | null;
+  purchase_order?: string | null;
+  uploaded_files?: unknown;
 }
 
 export type OrderItemRow = {
@@ -79,7 +83,13 @@ export type OrderItemRow = {
   price: number;
   total_price: number;
   product_name: string;
+  product_name_ch?: string | null;
   product_code: string;
+  variation?: string | null;
+  variation_ch?: string | null;
+  country?: string | null;
+  country_ch?: string | null;
+  weight?: string | null;
 };
 
 export type CustomerRow = {
