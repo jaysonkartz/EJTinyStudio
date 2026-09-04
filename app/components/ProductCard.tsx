@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { CountryMap, Product, ProductGroup } from "@/app/types/product";
 import ProductImage from "@/app/components/ProductImage";
 import { IMAGE_PLACEHOLDER } from "@/app/lib/image";
+import { Info, X } from "lucide-react";
 
 interface ProductCardProps {
   group: ProductGroup;
@@ -57,6 +58,7 @@ export const ProductCard = ({
   onOpenSignupModal,
 }: ProductCardProps) => {
   const [selectedImage, setSelectedImage] = useState(0);
+  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const imageGalleryRef = useRef<HTMLDivElement>(null);
 
   const normalizedRole = String(userRole || "").toLowerCase();
@@ -104,6 +106,24 @@ export const ProductCard = ({
     ? currentProduct.Product
     : currentProduct.Product_CH || currentProduct.Product;
 
+  const description = isEnglish
+    ? currentProduct.Description || currentProduct.description
+    : currentProduct.Description_CH ||
+      currentProduct.description_ch ||
+      currentProduct.Description ||
+      currentProduct.description;
+
+  const displayVariation = isEnglish
+    ? currentProduct.Variation
+    : currentProduct.Variation_CH || currentProduct.Variation;
+
+  const displayCountry = isEnglish
+    ? countryMap[String(currentProduct.Country)]?.name ||
+      String(currentProduct.Country || "-")
+    : countryMap[String(currentProduct.Country)]?.chineseName ||
+      currentProduct.Country_CH ||
+      String(currentProduct.Country || "-");
+
   const productImages =
     currentProduct.product_images?.length
       ? currentProduct.product_images
@@ -145,7 +165,8 @@ export const ProductCard = ({
   });
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white">
+    <>
+      <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white">
       {/* SWIPEABLE IMAGE GALLERY */}
       <div className="relative aspect-square overflow-hidden bg-gray-100">
         <div
@@ -210,19 +231,19 @@ export const ProductCard = ({
       {/* CONTENT */}
       <div className="flex flex-1 flex-col p-3">
         {/* TITLE */}
-        <h3 className="line-clamp-2 min-h-[3.5rem] text-base font-semibold leading-6 text-gray-900">
+        <h3 className="line-clamp-2 text-base font-semibold leading-5 text-gray-900">
           {displayName}
         </h3>
 
         {/* PRICE */}
         {canViewPrice ? (
-         <div className="mt-3 flex items-baseline gap-1">
+         <div className="mt-1.5 flex items-baseline gap-1">
   <span className="text-2xl font-bold tracking-tight text-gray-900">
     ${Number(currentProduct.price || 0).toFixed(2)}
   </span>
 </div>
         ) : (
-          <div className="mt-3 text-sm font-medium text-gray-500">
+          <div className="mt-1.5 text-sm font-medium text-gray-500">
             {isEnglish
               ? "Login / approval required to view price"
               : "登录并通过审核后查看价格"}
@@ -230,7 +251,7 @@ export const ProductCard = ({
         )}
 
         {/* OPTIONS */}
-        <div className="mt-4 space-y-3">
+        <div className="mt-2 space-y-2">
           {allVariations.length > 1 && (
             <select
               value={selected.variation || ""}
@@ -295,7 +316,7 @@ export const ProductCard = ({
         </div>
 
       {/* INFO */}
-<div className="mt-4 space-y-2 text-sm">
+<div className="mt-2 space-y-1 text-sm">
   <div className="flex justify-between">
     <span className="text-gray-400">
       {isEnglish ? "ORIGIN" : "产地"}
@@ -322,8 +343,17 @@ export const ProductCard = ({
   </div>
 </div>
 
-        {/* BUTTON */}
-        <div className="mt-auto pt-4">
+        {/* BOTTOM ACTIONS */}
+        <div className="mt-auto space-y-2 pt-2">
+          <button
+            type="button"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-blue-600 px-3 py-2 text-sm font-semibold text-blue-600 transition-colors hover:bg-blue-50"
+            onClick={() => setIsDetailsOpen(true)}
+          >
+            <Info className="h-4 w-4" />
+            {isEnglish ? "Product Details" : "产品详情"}
+          </button>
+
           {!canOrder ? (
             <button
               type="button"
@@ -392,7 +422,98 @@ export const ProductCard = ({
             </div>
           )}
         </div>
+        </div>
       </div>
-    </div>
+
+      {isDetailsOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={`product-details-${currentProduct.id}`}
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/55 p-4"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setIsDetailsOpen(false);
+          }}
+        >
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white shadow-2xl">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-white px-5 py-4">
+              <h2
+                id={`product-details-${currentProduct.id}`}
+                className="text-lg font-semibold text-gray-900"
+              >
+                {isEnglish ? "Product Details" : "产品详情"}
+              </h2>
+              <button
+                type="button"
+                aria-label={isEnglish ? "Close product details" : "关闭产品详情"}
+                className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+                onClick={() => setIsDetailsOpen(false)}
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="space-y-5 p-5">
+              <div className="relative aspect-video overflow-hidden rounded-xl bg-gray-100">
+                <ProductImage
+                  alt={displayName}
+                  className="object-contain"
+                  slot="productCard"
+                  src={productImages[selectedImage] || productImages[0] || IMAGE_PLACEHOLDER}
+                />
+              </div>
+
+              <div>
+                <h3 className="text-xl font-semibold text-gray-900">{displayName}</h3>
+                {canViewPrice && (
+                  <p className="mt-1 text-xl font-bold text-blue-600">
+                    ${Number(currentProduct.price || 0).toFixed(2)}
+                  </p>
+                )}
+              </div>
+
+              <section>
+                <h4 className="text-sm font-semibold text-gray-900">
+                  {isEnglish ? "Description" : "产品说明"}
+                </h4>
+                <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-gray-600">
+                  {description ||
+                    (isEnglish
+                      ? "No product description is available."
+                      : "暂无产品说明。")}
+                </p>
+              </section>
+
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl bg-gray-50 p-4 text-sm">
+                <div>
+                  <dt className="text-gray-500">{isEnglish ? "Item Code" : "产品编号"}</dt>
+                  <dd className="mt-1 font-medium text-gray-900">
+                    {currentProduct["Item Code"] || "-"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-gray-500">{isEnglish ? "Variation" : "规格"}</dt>
+                  <dd className="mt-1 font-medium text-gray-900">{displayVariation || "-"}</dd>
+                </div>
+                <div>
+                  <dt className="text-gray-500">{isEnglish ? "Origin" : "产地"}</dt>
+                  <dd className="mt-1 font-medium text-gray-900">{displayCountry}</dd>
+                </div>
+                <div>
+                  <dt className="text-gray-500">{isEnglish ? "Weight" : "重量"}</dt>
+                  <dd className="mt-1 font-medium text-gray-900">{currentProduct.weight || "-"}</dd>
+                </div>
+                <div>
+                  <dt className="text-gray-500">{isEnglish ? "Unit" : "单位"}</dt>
+                  <dd className="mt-1 font-medium text-gray-900">
+                    {currentProduct.UOM || currentProduct.uom || "-"}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 };

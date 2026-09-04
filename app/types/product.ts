@@ -30,6 +30,10 @@ export interface Product {
   UOM: string;
   Country: string;
   Product_CH?: string;
+  Description?: string | null;
+  Description_CH?: string | null;
+  description?: string | null;
+  description_ch?: string | null;
   Category_CH?: string;
   Country_CH?: string;
   Variation?: string;
