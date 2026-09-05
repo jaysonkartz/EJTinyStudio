@@ -20,7 +20,7 @@ export default function Header() {
     pathname.startsWith("/admin");
 
   return (
-    <header className="sticky top-0 z-50 overflow-hidden border-b bg-white/95 shadow-sm backdrop-blur">
+    <header className="sticky top-0 z-50 overflow-visible border-b bg-white/95 shadow-sm backdrop-blur">
       <div className="mx-auto w-full max-w-7xl px-3 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between gap-3 md:h-24">
           <Link
@@ -48,11 +48,13 @@ export default function Header() {
                 {t("language")}
               </button>
             )}
-            <TopBarLogin
-              session={session}
-              userRole={userRole}
-              onLoginSuccess={refreshSession}
-            />
+            <div className="hidden sm:block">
+              <TopBarLogin
+                session={session}
+                userRole={userRole}
+                onLoginSuccess={refreshSession}
+              />
+            </div>
           </div>
         </div>
       </div>
