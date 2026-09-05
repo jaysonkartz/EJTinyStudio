@@ -10,11 +10,11 @@ export default function SignInMonitoringTab() {
   return (
     <motion.div
       animate={{ opacity: 1, y: 0 }}
-      className="space-y-6"
+      className="min-w-0 max-w-full space-y-4 overflow-hidden sm:space-y-6"
       initial={{ opacity: 0, y: 20 }}
     >
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold text-gray-900">{t("title")}</h2>
+        <h2 className="text-xl font-bold text-gray-900 sm:text-2xl">{t("title")}</h2>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 min-w-0">

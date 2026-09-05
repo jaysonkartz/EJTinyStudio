@@ -219,17 +219,17 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
   }, [setIsCustomerDropdownOpen]);
 
   return (
-    <div className="bg-white rounded-lg shadow p-4 mb-4">
+    <div className="mb-4 min-w-0 max-w-full overflow-hidden rounded-lg bg-white p-4 shadow">
       <div
-        className="flex justify-between items-center cursor-pointer"
+        className="flex min-w-0 cursor-pointer items-center justify-between gap-2"
         onClick={() => setIsExpanded((v) => !v)}
       >
-        <div>
-          <span className="text-lg font-bold">{isEnglish ? category.name : category.chineseName || category.name}</span>
+        <div className="min-w-0 flex-1 truncate">
+          <span className="text-base font-bold sm:text-lg">{isEnglish ? category.name : category.chineseName || category.name}</span>
           {isEnglish && category.chineseName && <span className="ml-2 text-gray-500">{category.chineseName}</span>}
         </div>
         <span
-          className={`px-2 py-1 rounded text-xs font-semibold ${
+          className={`shrink-0 whitespace-nowrap rounded px-2 py-1 text-xs font-semibold ${
             category.products.length > 0 ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
           }`}
         >

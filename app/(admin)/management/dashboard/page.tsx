@@ -23,7 +23,7 @@ export default function ManagementDashboard() {
   const t = useTranslations("Admin");
   const [activeSection, setActiveSection] = useState("overview");
   const [isMobile, setIsMobile] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [users, setUsers] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
@@ -44,7 +44,6 @@ export default function ManagementDashboard() {
   } | null>(null);
   const [newCustomerPrice, setNewCustomerPrice] = useState<number | null>(null);
   const [updatingStatus, setUpdatingStatus] = useState<string | null>(null);
-  const [isNavOpen, setIsNavOpen] = useState(false);
   const [topSellingProductsByQuantity, setTopSellingProductsByQuantity] = useState<
     Array<{
       category: string;
@@ -977,13 +976,35 @@ export default function ManagementDashboard() {
         const { data: itemsData, error: itemsError } = await supabase
           .from("order_items")
           .select(
-            "id, order_id, product_id, quantity, price, total_price, product_name, product_name_ch, product_code, variation, variation_ch, country, country_ch, weight"
+            "id, order_id, product_id, quantity, price, total_price, product_name, product_code, variation, variation_ch, country, country_ch, weight"
           )
           .in("order_id", orderIds);
 
         if (itemsError) {
           toast.error(`Failed to fetch order items: ${itemsError.message}`);
         } else {
+          const productIds = Array.from(
+            new Set((itemsData || []).map((item) => item.product_id).filter(Boolean))
+          );
+
+          const { data: localizedProducts, error: localizedProductsError } = productIds.length
+            ? await supabase.from("products").select("id, Product_CH").in("id", productIds)
+            : { data: [], error: null };
+
+          if (localizedProductsError) {
+            console.warn(
+              "Unable to load Chinese product names for management orders:",
+              localizedProductsError
+            );
+          }
+
+          const chineseProductNameMap = new Map(
+            (localizedProducts || []).map((product) => [
+              String(product.id),
+              product.Product_CH || null,
+            ])
+          );
+
           interface OrderItem {
             id: number;
             order_id: number;
@@ -1011,7 +1032,6 @@ export default function ManagementDashboard() {
               price: string | number;
               total_price: string | number;
               product_name: string;
-              product_name_ch?: string | null;
               product_code?: string;
               variation?: string | null;
               variation_ch?: string | null;
@@ -1034,7 +1054,7 @@ export default function ManagementDashboard() {
                     ? parseFloat(item.total_price)
                     : item.total_price || 0,
                 product_name: item.product_name,
-                product_name_ch: item.product_name_ch || null,
+                product_name_ch: chineseProductNameMap.get(String(item.product_id)) || null,
                 product_code: item.product_code || "",
                 variation: item.variation || null,
                 variation_ch: item.variation_ch || null,
@@ -1310,68 +1330,82 @@ export default function ManagementDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen overflow-x-hidden bg-gray-50">
       <Toaster position="top-right" />
-      <div className="p-2 sm:p-4">
+      <div className="mx-auto max-w-7xl px-3 py-3 sm:px-4 sm:py-4">
         <button
-          className="inline-flex items-center px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 transition mb-4"
+          className="inline-flex items-center rounded-lg bg-gray-200 px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-300 sm:px-4"
           onClick={() => router.push("/")}
         >
           ← {t("backHome")}
         </button>
       </div>
 
-      <div className="bg-white shadow-sm w-full">
+      <div className="sticky top-16 z-30 w-full border-y bg-white/95 shadow-sm backdrop-blur md:static">
         <div className="max-w-7xl mx-auto px-2 sm:px-4">
-          <div className="py-4">
-            <h1 className="text-2xl font-bold mb-2">{t("portal")}</h1>
+          <div className="py-3 md:py-4">
+            <h1 className="mb-3 px-1 text-xl font-bold md:text-2xl">{t("portal")}</h1>
 
-            <button
-              aria-label={t("openMenu")}
-              className="md:hidden flex items-center px-3 py-2 border rounded text-gray-600 border-gray-400 hover:text-blue-600 hover:border-blue-600 mb-2"
-              onClick={() => setIsNavOpen((open) => !open)}
-            >
-              <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  d="M4 6h16M4 12h16M4 18h16"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                />
-              </svg>
-            </button>
+            <div className="relative px-1 md:hidden">
+              <button
+                type="button"
+                aria-expanded={sidebarOpen}
+                aria-haspopup="listbox"
+                className="flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-gray-300 bg-white px-4 py-3 text-left text-base font-semibold text-gray-800 shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                onClick={() => setSidebarOpen((open) => !open)}
+              >
+                <span className="min-w-0 truncate">
+                  {sections.find((section) => section.id === activeSection)?.title}
+                </span>
+                <svg
+                  aria-hidden="true"
+                  className={`h-5 w-5 shrink-0 text-gray-500 transition-transform ${sidebarOpen ? "rotate-180" : ""}`}
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} />
+                </svg>
+              </button>
 
-            {isNavOpen && (
-              <nav className="flex flex-col gap-2 md:hidden bg-white rounded shadow p-2 absolute z-50 w-11/12 left-1/2 -translate-x-1/2 mt-2">
-                {sections.map((section) => (
-                  <button
-                    key={section.id}
-                    className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-all w-full text-left ${
-                      activeSection === section.id
-                        ? "bg-blue-100 text-blue-600"
-                        : "hover:bg-gray-100"
-                    }`}
-                    onClick={() => {
-                      setActiveSection(section.id);
-                      setIsNavOpen(false);
-                    }}
-                  >
-                    {section.icon}
-                    <div className="text-left">
-                      <span className="block font-medium">{section.title}</span>
-                      <span className="text-xs text-gray-500">{section.description}</span>
-                    </div>
-                  </button>
-                ))}
-              </nav>
-            )}
+              {sidebarOpen && (
+                <div
+                  role="listbox"
+                  aria-label={t("openMenu")}
+                  className="absolute left-1 right-1 top-full z-50 mt-2 max-h-[min(60vh,24rem)] overflow-y-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl"
+                >
+                  {sections.map((section) => (
+                    <button
+                      key={section.id}
+                      type="button"
+                      role="option"
+                      aria-selected={activeSection === section.id}
+                      className={`flex w-full min-w-0 items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-medium ${
+                        activeSection === section.id
+                          ? "bg-blue-100 text-blue-700"
+                          : "text-gray-700 hover:bg-gray-100"
+                      }`}
+                      onClick={() => {
+                        setActiveSection(section.id);
+                        setSidebarOpen(false);
+                      }}
+                    >
+                      <span className="shrink-0">{section.icon}</span>
+                      <span className="min-w-0 truncate">{section.title}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
-            <nav className="hidden md:flex flex-row flex-wrap gap-2 overflow-x-auto">
+            <nav className="hidden gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex md:flex-wrap">
               {sections.map((section) => (
                 <motion.button
                   key={section.id}
-                  className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-all ${
-                    activeSection === section.id ? "bg-blue-100 text-blue-600" : "hover:bg-gray-100"
+                  className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm transition-all md:px-4 ${
+                    activeSection === section.id
+                      ? "bg-blue-100 font-semibold text-blue-600"
+                      : "bg-gray-50 text-gray-700 hover:bg-gray-100"
                   }`}
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
@@ -1380,7 +1414,7 @@ export default function ManagementDashboard() {
                   {section.icon}
                   <div className="text-left">
                     <span className="block font-medium">{section.title}</span>
-                    <span className="text-xs text-gray-500">{section.description}</span>
+                    <span className="hidden text-xs text-gray-500 lg:block">{section.description}</span>
                   </div>
                 </motion.button>
               ))}
@@ -1388,7 +1422,9 @@ export default function ManagementDashboard() {
           </div>
         </div>
       </div>
-      <div className="flex-1 p-2 sm:p-4 md:p-8 max-w-7xl mx-auto w-full">{renderContent()}</div>
+      <div className="mx-auto min-w-0 w-full max-w-7xl flex-1 overflow-hidden px-3 py-4 sm:px-4 md:p-8">
+        {renderContent()}
+      </div>
     </div>
   );
 }

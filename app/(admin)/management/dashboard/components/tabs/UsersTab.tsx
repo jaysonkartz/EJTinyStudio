@@ -43,11 +43,11 @@ export default function UsersTab(props: UsersTabProps) {
   return (
     <motion.div
       animate={{ opacity: 1, y: 0 }}
-      className="space-y-6"
+      className="min-w-0 max-w-full space-y-4 overflow-hidden sm:space-y-6"
       initial={{ opacity: 0, y: 20 }}
     >
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-semibold">{t("users.title")}</h2>
+        <h2 className="text-xl font-semibold sm:text-2xl">{t("users.title")}</h2>
       </div>
 
       {isLoading ? (
@@ -55,8 +55,65 @@ export default function UsersTab(props: UsersTabProps) {
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
         </div>
       ) : (
-        <div className="bg-white rounded-lg shadow overflow-hidden">
-          <div className="overflow-x-auto">
+        <>
+          <div className="space-y-3 md:hidden">
+            {users.map((user) => (
+              <article key={user.id} className="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+                <div className="flex items-center gap-3">
+                  {user.avatar_url ? (
+                    <ProductImage
+                      alt={user.name || "User avatar"}
+                      className="h-11 w-11 rounded-full object-cover"
+                      slot="avatar"
+                      src={user.avatar_url}
+                    />
+                  ) : (
+                    <div className="h-11 w-11 shrink-0 rounded-full bg-gray-200" />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold text-gray-900">{user.name || "N/A"}</p>
+                    <p className="truncate text-sm text-gray-500">{user.email}</p>
+                  </div>
+                  <span
+                    className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                      user.role === "ADMIN"
+                        ? "bg-red-100 text-red-800"
+                        : "bg-green-100 text-green-800"
+                    }`}
+                  >
+                    {user.role}
+                  </span>
+                </div>
+
+                <p className="mt-3 text-xs text-gray-500">
+                  {t("users.createdAt")}: {new Date(user.created_at).toLocaleDateString()}
+                </p>
+
+                <div className="mt-4 space-y-2">
+                  <button
+                    type="button"
+                    className="w-full rounded-lg bg-blue-600 px-3 py-2.5 text-sm font-medium text-white"
+                    onClick={() => {
+                      setSelectedUser(user);
+                      setIsEditModalOpen(true);
+                    }}
+                  >
+                    {t("common.edit")}
+                  </button>
+                  <button
+                    type="button"
+                    className="w-full rounded-lg bg-amber-500 px-3 py-2.5 text-sm font-medium text-white"
+                    onClick={() => setResetPasswordUser(user)}
+                  >
+                    Reset Password
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="hidden overflow-hidden rounded-lg bg-white shadow md:block">
+            <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
@@ -144,8 +201,9 @@ export default function UsersTab(props: UsersTabProps) {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
-        </div>
+        </>
       )}
 
       {!isLoading && users.length > 0 && (

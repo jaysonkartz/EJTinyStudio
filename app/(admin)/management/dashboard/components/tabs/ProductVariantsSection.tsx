@@ -300,14 +300,14 @@ export function ProductVariantsSection({
   }, [clearVariantCache, ensureVariantsLoaded, fetchCategories, selectedProductForVariants]);
 
   return (
-    <section aria-labelledby="product-variants-heading" className="bg-white rounded-lg shadow p-6">
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="text-2xl font-bold text-gray-900" id="product-variants-heading">
+    <section aria-labelledby="product-variants-heading" className="min-w-0 max-w-full overflow-hidden rounded-xl bg-white p-4 shadow sm:p-6">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="text-xl font-bold text-gray-900 sm:text-2xl" id="product-variants-heading">
           {t("title")}
         </h2>
         <div className="flex items-center gap-3">
           <button
-            className="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 sm:w-auto"
             type="button"
             onClick={() => setIsAddProductOpen(true)}
           >

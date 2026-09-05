@@ -446,10 +446,10 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center mb-6">
+    <div className="min-w-0 max-w-full space-y-4 overflow-hidden sm:space-y-6">
+      <div className="mb-4 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">
+          <h2 className="text-xl font-bold text-gray-900 sm:text-2xl">
             {view === "pending" ? t("pendingTitle") : t("title")}
           </h2>
           {/* <p className="text-sm text-gray-500 mt-1">
@@ -461,7 +461,7 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
 
         {view !== "pending" && (
           <button
-            className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors shadow-sm font-medium"
+            className="w-full rounded-lg bg-blue-600 px-5 py-2.5 font-medium text-white shadow-sm transition-colors hover:bg-blue-700 sm:w-auto sm:px-6 sm:py-2"
             onClick={() => setIsModalOpen(true)}
           >
             + {t("add")}
@@ -474,14 +474,14 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
           <m.div
             key="modal"
             animate={{ opacity: 1 }}
-            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+            className="fixed inset-0 z-50 flex items-end justify-center bg-black bg-opacity-50 sm:items-center sm:p-4"
             exit={{ opacity: 0 }}
             initial={{ opacity: 0 }}
           >
             <m.div
               key="modal-content"
               animate={{ opacity: 1, scale: 1 }}
-              className="bg-white rounded-lg p-6 w-full max-w-md"
+              className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-5 sm:rounded-lg sm:p-6"
               exit={{ opacity: 0, scale: 0.95 }}
               initial={{ opacity: 0, scale: 0.95 }}
             >
@@ -594,14 +594,14 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
           <m.div
             key="edit-modal"
             animate={{ opacity: 1 }}
-            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+            className="fixed inset-0 z-50 flex items-end justify-center bg-black bg-opacity-50 sm:items-center sm:p-4"
             exit={{ opacity: 0 }}
             initial={{ opacity: 0 }}
           >
             <m.div
               key="edit-modal-content"
               animate={{ opacity: 1, scale: 1 }}
-              className="bg-white rounded-lg p-6 w-full max-w-md"
+              className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-5 sm:rounded-lg sm:p-6"
               exit={{ opacity: 0, scale: 0.95 }}
               initial={{ opacity: 0, scale: 0.95 }}
             >
@@ -735,11 +735,11 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
         )}
       </LazyMotion>
 
-      <div className="space-y-3 p-4 md:hidden">
+      <div className="min-w-0 space-y-3 md:hidden">
   {paginatedCustomers.map((customer) => (
     <div
       key={customer.id}
-      className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+      className="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
     >
       <div className="space-y-2 text-sm">
         <div>
@@ -756,7 +756,7 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
           {customer.name}
         </div>
 
-        <div className="break-words">
+        <div className="break-all">
           <span className="font-semibold text-gray-500">
             {t("email")}:
           </span>{" "}
@@ -770,7 +770,7 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
           {customer.phone || "-"}
         </div>
 
-        <div className="break-words">
+        <div className="break-words [overflow-wrap:anywhere]">
           <span className="font-semibold text-gray-500">
             {t("address")}:
           </span>{" "}
@@ -803,10 +803,10 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
         </span>
       </div>
 
-      <div className="mt-4 flex gap-3">
+      <div className="mt-4 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
         <button
           onClick={() => handleEdit(customer)}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white"
+          className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white"
         >
           {t("edit")}
         </button>
@@ -815,7 +815,7 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
           onClick={() =>
             handleStatusToggle(customer.id, customer.status)
           }
-          className={`rounded-lg px-4 py-2 text-sm font-medium text-white ${
+          className={`w-full rounded-lg px-4 py-2.5 text-sm font-medium text-white ${
             customer.status
               ? "bg-red-600"
               : "bg-green-600"

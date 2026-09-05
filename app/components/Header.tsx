@@ -20,25 +20,25 @@ export default function Header() {
     pathname.startsWith("/admin");
 
   return (
-    <header className="sticky top-0 z-50 border-b bg-white/95 shadow-sm backdrop-blur">
+    <header className="sticky top-0 z-50 overflow-hidden border-b bg-white/95 shadow-sm backdrop-blur">
       <div className="mx-auto w-full max-w-7xl px-3 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between gap-3 md:h-24">
           <Link
             aria-label="Go to homepage"
-            className="flex h-full items-center transition-opacity hover:opacity-90"
+            className="flex h-full min-w-0 flex-1 items-center transition-opacity hover:opacity-90"
             href="/"
           >
             <Image
               priority
               alt="Hong Guan"
-              className="h-12 w-auto object-contain md:h-20"
+              className="h-12 w-auto max-w-[155px] object-contain sm:max-w-none md:h-20"
               height={100}
               src="/HongGuan_Icon.jpg"
               width={240}
             />
           </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {isAdminRoute && (
               <button
                 type="button"

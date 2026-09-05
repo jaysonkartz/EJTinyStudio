@@ -230,11 +230,11 @@ export default function VariantExtractor({
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold">{t("listTitle", { count: variants.length })}</h3>
+    <div className="min-w-0 max-w-full space-y-4 overflow-hidden">
+      <div className="flex flex-col gap-2 min-[360px]:flex-row min-[360px]:items-center min-[360px]:justify-between">
+        <h3 className="text-base font-semibold sm:text-lg">{t("listTitle", { count: variants.length })}</h3>
         <button
-          className="flex items-center gap-2 bg-blue-500 text-white px-3 py-2 rounded-md hover:bg-blue-600 transition-colors"
+          className="flex w-full items-center justify-center gap-2 rounded-md bg-blue-500 px-3 py-2 text-white transition-colors hover:bg-blue-600 min-[360px]:w-auto"
           onClick={() => setIsAddingVariant(true)}
         >
           <Plus className="w-4 h-4" />
@@ -248,12 +248,12 @@ export default function VariantExtractor({
             <motion.div
               key={variant.id}
               animate={{ opacity: 1, y: 0 }}
-              className="border rounded-lg p-4 bg-gray-50"
+              className="min-w-0 overflow-hidden rounded-lg border bg-gray-50 p-3 sm:p-4"
               exit={{ opacity: 0, y: -10 }}
               initial={{ opacity: 0, y: -10 }}
             >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
+              <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                   <div className="relative">
                     {variant.image_url ? (
                       <ProductImage
@@ -269,12 +269,12 @@ export default function VariantExtractor({
                     )}
                   </div>
 
-                  <div>
-                    <h4 className="font-medium">{isEnglish ? variant.Variation : variant.Variation_CH || variant.Variation}</h4>
+                  <div className="min-w-0 flex-1">
+                    <h4 className="break-words font-medium">{isEnglish ? variant.Variation : variant.Variation_CH || variant.Variation}</h4>
                     {variant.Variation_CH && (
                       <p className="text-sm text-gray-600">{variant.Variation_CH}</p>
                     )}
-                    <div className="flex gap-4 text-sm text-gray-600">
+                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-600 sm:text-sm">
                       <span>{t("price")}: ${variant.price.toFixed(2)}</span>
                       <span>{t("stock")}: {variant.stock_quantity}</span>
                       {variant.weight && <span>{t("weight")}: {variant.weight}</span>}
@@ -286,7 +286,7 @@ export default function VariantExtractor({
                   </div>
                 </div>
 
-                <div className="flex gap-2">
+                <div className="flex justify-end gap-2">
                   <button
                     className="p-2 text-gray-600 hover:bg-gray-100 rounded-md transition-colors"
                     title={t("edit")}

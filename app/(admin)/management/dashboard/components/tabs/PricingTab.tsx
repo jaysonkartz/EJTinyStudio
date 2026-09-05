@@ -37,7 +37,7 @@ export default function PricingTab(props: PricingTabProps) {
   } = props;
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 max-w-full space-y-4 overflow-hidden sm:space-y-6">
       <ProductVariantsSection
         categories={categories}
         fetchCategories={fetchCategories}

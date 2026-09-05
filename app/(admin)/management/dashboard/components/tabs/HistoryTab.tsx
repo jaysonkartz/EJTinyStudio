@@ -42,11 +42,11 @@ export default function HistoryTab(props: HistoryTabProps) {
   return (
     <motion.div
       animate={{ opacity: 1, y: 0 }}
-      className="space-y-6"
+      className="min-w-0 space-y-4 sm:space-y-6"
       initial={{ opacity: 0, y: 20 }}
     >
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-semibold">{t("transactionHistory")}</h2>
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl font-semibold sm:text-2xl">{t("transactionHistory")}</h2>
       </div>
 
       {isLoading ? (
@@ -54,8 +54,58 @@ export default function HistoryTab(props: HistoryTabProps) {
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
         </div>
       ) : (
-        <div className="bg-white rounded-lg shadow overflow-hidden">
-          <div className="overflow-x-auto">
+        <>
+          <div className="space-y-3 md:hidden">
+            {orderDetails.map((order) => (
+              <article key={order.id} className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="font-semibold text-gray-900">Sales Order #{order.id}</p>
+                    <p className="mt-1 text-xs text-gray-500">
+                      {new Date(order.created_at).toLocaleDateString("en-GB")}
+                    </p>
+                  </div>
+                  <p className="shrink-0 text-base font-bold text-gray-900">
+                    ${Number(order.total_amount || 0).toFixed(2)}
+                  </p>
+                </div>
+
+                <div className="mt-3 border-t pt-3 text-sm">
+                  <p className="font-medium text-gray-900">{order.customer_name}</p>
+                  {order.customer_phone && <p className="mt-1 text-gray-500">{order.customer_phone}</p>}
+                </div>
+
+                <div className="mt-4 space-y-2">
+                  <select
+                    className={`w-full rounded-lg px-3 py-2.5 text-sm font-semibold ${
+                      order.status === "completed"
+                        ? "bg-green-100 text-green-800"
+                        : order.status === "pending"
+                          ? "bg-yellow-100 text-yellow-800"
+                          : "bg-red-100 text-red-800"
+                    } ${updatingStatus === order.id ? "cursor-not-allowed opacity-50" : ""}`}
+                    disabled={updatingStatus === order.id}
+                    value={order.status}
+                    onChange={(event) => handleStatusChange(order.id, event.target.value)}
+                  >
+                    <option value="pending">{t("pending")}</option>
+                    <option value="completed">{t("completed")}</option>
+                    <option value="cancelled">{t("cancelled")}</option>
+                  </select>
+                  <button
+                    type="button"
+                    className="w-full rounded-lg bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+                    onClick={() => setSelectedOrder(order)}
+                  >
+                    {t("viewDetails")}
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="hidden overflow-hidden rounded-lg bg-white shadow md:block">
+            <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
@@ -259,8 +309,9 @@ export default function HistoryTab(props: HistoryTabProps) {
                 })}
               </tbody>
             </table>
+            </div>
           </div>
-        </div>
+        </>
       )}
 
       {!isLoading && orderDetails.length > 0 && (
