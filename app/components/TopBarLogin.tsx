@@ -130,7 +130,7 @@ export default function TopBarLogin({
             </button>
 
             {isDropdownOpen && (
-              <div className="absolute right-0 z-10 mt-2 w-48 rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5">
+              <div className="absolute right-0 z-[70] mt-2 w-48 max-w-[calc(100vw-1.5rem)] rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5">
                 <div className="py-1">
                   <div className="border-b border-gray-200 px-4 py-2 text-sm text-gray-700">
                     {t("welcome")}
