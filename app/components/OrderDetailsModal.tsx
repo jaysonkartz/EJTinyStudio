@@ -139,7 +139,7 @@ export default function OrderDetailsModal({ order, items, onClose }: Props) {
     <div
       aria-labelledby="order-details-title"
       aria-modal="true"
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-0 sm:p-4"
       role="dialog"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -147,7 +147,7 @@ export default function OrderDetailsModal({ order, items, onClose }: Props) {
     >
       <div
         ref={pdfContentRef}
-        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-2xl"
+        className="h-full w-full overflow-y-auto bg-white shadow-2xl sm:h-auto sm:max-h-[90vh] sm:max-w-2xl sm:rounded-xl"
       >
         <div className="sticky top-0 z-10 flex items-start justify-between border-b bg-white p-5">
           <div>

@@ -111,7 +111,9 @@ export default function TopBarLogin({
               className="inline-flex items-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
             >
-              <span className="mr-2">{user.email?.split("@")[0]}</span>
+              <span className="mr-2 max-w-[6.5rem] truncate sm:max-w-none">
+                {user.email?.split("@")[0]}
+              </span>
               <svg
                 className={`h-4 w-4 transition-transform duration-200 ${isDropdownOpen ? "rotate-180" : ""}`}
                 fill="none"

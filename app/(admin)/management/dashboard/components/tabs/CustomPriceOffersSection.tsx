@@ -145,8 +145,8 @@ export function CustomPriceOffersSection({
   ]);
 
   return (
-    <section aria-labelledby="custom-price-offers-heading" className="space-y-4">
-      <h2 className="text-2xl font-bold text-gray-900" id="custom-price-offers-heading">
+    <section aria-labelledby="custom-price-offers-heading" className="min-w-0 max-w-full space-y-4 overflow-hidden">
+      <h2 className="text-xl font-bold text-gray-900 sm:text-2xl" id="custom-price-offers-heading">
         {t("title")}
       </h2>
 
