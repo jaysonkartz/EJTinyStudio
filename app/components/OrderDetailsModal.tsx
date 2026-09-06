@@ -97,24 +97,94 @@ export default function OrderDetailsModal({ order, items, onClose }: Props) {
     setIsDownloadingPdf(true);
 
     try {
+      const { default: html2canvas } = await import("html2canvas");
       const { jsPDF } = await import("jspdf");
+      const canvas = await html2canvas(content, {
+        backgroundColor: "#ffffff",
+        scale: 2,
+        useCORS: true,
+        logging: false,
+        width: content.scrollWidth,
+        height: content.scrollHeight,
+        windowWidth: Math.max(760, content.scrollWidth),
+        windowHeight: content.scrollHeight,
+        onclone: (clonedDocument) => {
+          const clonedContent = clonedDocument.querySelector<HTMLElement>(
+            '[data-sales-order-pdf="true"]',
+          );
+
+          if (clonedContent) {
+            clonedContent.style.height = "auto";
+            clonedContent.style.maxHeight = "none";
+            clonedContent.style.overflow = "visible";
+          }
+
+          clonedDocument
+            .querySelectorAll<HTMLElement>("[data-pdf-sticky]")
+            .forEach((element) => {
+              element.style.position = "static";
+            });
+        },
+      });
+
       const pdf = new jsPDF({
         orientation: "portrait",
         unit: "mm",
         format: "a4",
       });
 
-      await pdf.html(content, {
-        autoPaging: "text",
-        margin: [10, 10, 10, 10],
-        width: 190,
-        windowWidth: 760,
-        html2canvas: {
-          backgroundColor: "#ffffff",
-          scale: 0.8,
-          useCORS: true,
-        },
-      });
+      const margin = 12;
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const imageWidth = pageWidth - margin * 2;
+      const imageHeight = pageHeight - margin * 2;
+      const sliceHeight = Math.floor(
+        (canvas.width * imageHeight) / imageWidth,
+      );
+
+      for (let offset = 0, page = 0; offset < canvas.height; page += 1) {
+        const currentSliceHeight = Math.min(
+          sliceHeight,
+          canvas.height - offset,
+        );
+        const pageCanvas = document.createElement("canvas");
+        pageCanvas.width = canvas.width;
+        pageCanvas.height = currentSliceHeight;
+
+        const pageContext = pageCanvas.getContext("2d");
+        if (!pageContext) throw new Error("Unable to prepare PDF page");
+
+        pageContext.fillStyle = "#ffffff";
+        pageContext.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+        pageContext.drawImage(
+          canvas,
+          0,
+          offset,
+          canvas.width,
+          currentSliceHeight,
+          0,
+          0,
+          canvas.width,
+          currentSliceHeight,
+        );
+
+        if (page > 0) pdf.addPage();
+
+        const renderedHeight =
+          (currentSliceHeight * imageWidth) / canvas.width;
+        pdf.addImage(
+          pageCanvas.toDataURL("image/jpeg", 0.95),
+          "JPEG",
+          margin,
+          margin,
+          imageWidth,
+          renderedHeight,
+          undefined,
+          "FAST",
+        );
+
+        offset += currentSliceHeight;
+      }
 
       pdf.save(`sales-order-${order.id}.pdf`);
     } catch (error) {
@@ -157,9 +227,13 @@ export default function OrderDetailsModal({ order, items, onClose }: Props) {
     >
       <div
         ref={pdfContentRef}
+        data-sales-order-pdf="true"
         className="h-full w-full overflow-y-auto bg-white shadow-2xl sm:h-auto sm:max-h-[90vh] sm:max-w-2xl sm:rounded-xl"
       >
-        <div className="sticky top-0 z-10 flex items-start justify-between border-b bg-white p-5">
+        <div
+          className="sticky top-0 z-10 flex items-start justify-between border-b bg-white p-5"
+          data-pdf-sticky
+        >
           <div>
             <h2
               id="order-details-title"
