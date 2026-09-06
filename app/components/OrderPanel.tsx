@@ -1,7 +1,10 @@
 "use client";
 
 import React, { memo, useState, useEffect, useCallback, useRef } from "react";
-import { motion, AnimatePresence as FramerAnimatePresence } from "framer-motion";
+import {
+  motion,
+  AnimatePresence as FramerAnimatePresence,
+} from "framer-motion";
 import { ChevronLeft, Loader2, Plus } from "lucide-react";
 import { supabase } from "@/app/lib/supabaseClient";
 import { getCartKey } from "@/app/context/CartContext";
@@ -83,13 +86,15 @@ export const OrderPanel = memo<OrderPanelProps>(
     const getVariationLabel = (product: Product) =>
       (!isEnglish ? product.Variation_CH : product.Variation) ??
       product.Variation ??
-      (product as Product & { variation?: string; variation_name?: string }).variation ??
+      (product as Product & { variation?: string; variation_name?: string })
+        .variation ??
       (product as Product & { variation_name?: string }).variation_name ??
       "";
 
     const getWeightLabel = (product: Product) =>
       product.weight ??
-      (product as Product & { Weight?: string; weight_value?: string }).Weight ??
+      (product as Product & { Weight?: string; weight_value?: string })
+        .Weight ??
       (product as Product & { weight_value?: string }).weight_value ??
       "";
 
@@ -102,7 +107,8 @@ export const OrderPanel = memo<OrderPanelProps>(
             origin?: string;
           }
         ).Country_of_origin ??
-        (product as Product & { country_of_origin?: string }).country_of_origin ??
+        (product as Product & { country_of_origin?: string })
+          .country_of_origin ??
         product.Country ??
         (product as Product & { origin?: string }).origin;
 
@@ -185,7 +191,8 @@ export const OrderPanel = memo<OrderPanelProps>(
 
           if (!allError && allCustomers && allCustomers.length > 0) {
             customerData =
-              allCustomers.find((c: any) => c.user_id === session.user.id) || allCustomers[0];
+              allCustomers.find((c: any) => c.user_id === session.user.id) ||
+              allCustomers[0];
           }
         }
 
@@ -209,12 +216,14 @@ export const OrderPanel = memo<OrderPanelProps>(
         }
 
         if (addressesData && addressesData.length > 0) {
-          const formattedAddresses: Address[] = addressesData.map((addr: any) => ({
-            id: addr.id.toString(),
-            name: addr.name,
-            address: addr.address,
-            isDefault: addr.is_default,
-          }));
+          const formattedAddresses: Address[] = addressesData.map(
+            (addr: any) => ({
+              id: addr.id.toString(),
+              name: addr.name,
+              address: addr.address,
+              isDefault: addr.is_default,
+            }),
+          );
           setAddresses(formattedAddresses);
         } else {
           setAddresses([]);
@@ -228,7 +237,7 @@ export const OrderPanel = memo<OrderPanelProps>(
 
     const subtotal = selectedProducts.reduce(
       (sum, item) => sum + item.product.price * item.quantity,
-      0
+      0,
     );
     const gstRate = 0.09; // 9% GST
     const gstAmount = subtotal * gstRate;
@@ -244,7 +253,9 @@ export const OrderPanel = memo<OrderPanelProps>(
           if (!customerPhone && cachedData.phone) {
             onCustomerPhoneChange(cachedData.phone);
           }
-          setProfileDeliveryAddress(String(cachedData.delivery_address ?? "").trim());
+          setProfileDeliveryAddress(
+            String(cachedData.delivery_address ?? "").trim(),
+          );
           setProfileCurrentAddress(String(cachedData.address ?? "").trim());
           setCustomerDataLoaded(true);
           return;
@@ -253,21 +264,25 @@ export const OrderPanel = memo<OrderPanelProps>(
         const trySimpleQuery = async () => {
           try {
             const timeoutPromise = new Promise((_, reject) => {
-              setTimeout(() => reject(new Error("Customer data query timeout")), 4000);
+              setTimeout(
+                () => reject(new Error("Customer data query timeout")),
+                4000,
+              );
             });
 
             const queryPromise = supabase
               .from("customers")
               .select("name, phone, address, delivery_address, email, user_id");
 
-            const { data: allCustomers, error: allError } = (await Promise.race([
-              queryPromise,
-              timeoutPromise,
-            ])) as any;
+            const { data: allCustomers, error: allError } = (await Promise.race(
+              [queryPromise, timeoutPromise],
+            )) as any;
 
             if (allCustomers && !allError) {
               const customer = allCustomers.find(
-                (c: any) => c.email === session.user.email || c.user_id === session.user.id
+                (c: any) =>
+                  c.email === session.user.email ||
+                  c.user_id === session.user.id,
               );
 
               if (customer) {
@@ -279,7 +294,9 @@ export const OrderPanel = memo<OrderPanelProps>(
                 if (!customerPhone && customer.phone) {
                   onCustomerPhoneChange(customer.phone);
                 }
-                setProfileDeliveryAddress(String(customer.delivery_address ?? "").trim());
+                setProfileDeliveryAddress(
+                  String(customer.delivery_address ?? "").trim(),
+                );
                 setProfileCurrentAddress(String(customer.address ?? "").trim());
                 setCustomerDataLoaded(true);
                 return;
@@ -289,13 +306,17 @@ export const OrderPanel = memo<OrderPanelProps>(
             setProfileDeliveryAddress("");
             setProfileCurrentAddress("");
             if (!customerName) {
-              onCustomerNameChange(session.user.email.split("@")[0] || "Customer");
+              onCustomerNameChange(
+                session.user.email.split("@")[0] || "Customer",
+              );
             }
-          } catch (err) {
+          } catch {
             setProfileDeliveryAddress("");
             setProfileCurrentAddress("");
             if (!customerName) {
-              onCustomerNameChange(session.user.email.split("@")[0] || "Customer");
+              onCustomerNameChange(
+                session.user.email.split("@")[0] || "Customer",
+              );
             }
           } finally {
             setCustomerDataLoaded(true);
@@ -342,7 +363,12 @@ export const OrderPanel = memo<OrderPanelProps>(
 
     useEffect(() => {
       if (!isOpen) return;
-      if (!customerDataLoaded || !addressesFetchDone || addressDefaultsAppliedRef.current) return;
+      if (
+        !customerDataLoaded ||
+        !addressesFetchDone ||
+        addressDefaultsAppliedRef.current
+      )
+        return;
 
       const delivery = profileDeliveryAddress.trim();
       const current = profileCurrentAddress.trim();
@@ -360,7 +386,8 @@ export const OrderPanel = memo<OrderPanelProps>(
         return;
       }
       if (addresses.length > 0) {
-        const defaultAddress = addresses.find((addr) => addr.isDefault) || addresses[0];
+        const defaultAddress =
+          addresses.find((addr) => addr.isDefault) || addresses[0];
         setSelectedAddressId(defaultAddress.id);
         onCustomerAddressChange(defaultAddress.address);
         return;
@@ -393,7 +420,9 @@ export const OrderPanel = memo<OrderPanelProps>(
         onCustomerAddressChange(profileCurrentAddress.trim());
         return;
       }
-      const ephemeral = ephemeralAddresses.find((addr) => addr.id === addressId);
+      const ephemeral = ephemeralAddresses.find(
+        (addr) => addr.id === addressId,
+      );
       if (ephemeral) {
         onCustomerAddressChange(ephemeral.address);
         return;
@@ -456,7 +485,10 @@ export const OrderPanel = memo<OrderPanelProps>(
       if (!session?.user?.id) return;
 
       try {
-        const { error } = await supabase.from("addresses").delete().eq("id", addressId);
+        const { error } = await supabase
+          .from("addresses")
+          .delete()
+          .eq("id", addressId);
 
         if (error) {
           console.error("Error deleting address:", error);
@@ -519,7 +551,9 @@ export const OrderPanel = memo<OrderPanelProps>(
 
         if (error) {
           console.error("Error setting default address:", error);
-          alert(isEnglish ? "Failed to set default address." : "设置默认地址失败。");
+          alert(
+            isEnglish ? "Failed to set default address." : "设置默认地址失败。",
+          );
           return;
         }
 
@@ -527,16 +561,22 @@ export const OrderPanel = memo<OrderPanelProps>(
           prev.map((addr) => ({
             ...addr,
             isDefault: addr.id === addressId,
-          }))
+          })),
         );
       } catch (error) {
         console.error("Error setting default address:", error);
-        alert(isEnglish ? "Failed to set default address." : "设置默认地址失败。");
+        alert(
+          isEnglish ? "Failed to set default address." : "设置默认地址失败。",
+        );
       }
     };
 
     const handleUpdateAddress = async () => {
-      if (!editingAddress || !newAddress.name?.trim() || !newAddress.address?.trim()) {
+      if (
+        !editingAddress ||
+        !newAddress.name?.trim() ||
+        !newAddress.address?.trim()
+      ) {
         return;
       }
 
@@ -560,9 +600,13 @@ export const OrderPanel = memo<OrderPanelProps>(
         setAddresses((prev) =>
           prev.map((addr) =>
             addr.id === editingAddress.id
-              ? { ...addr, name: newAddress.name.trim(), address: newAddress.address.trim() }
-              : addr
-          )
+              ? {
+                  ...addr,
+                  name: newAddress.name.trim(),
+                  address: newAddress.address.trim(),
+                }
+              : addr,
+          ),
         );
 
         if (selectedAddressId === editingAddress.id) {
@@ -623,7 +667,10 @@ export const OrderPanel = memo<OrderPanelProps>(
                         : "审核订单"}
                   </h2>
                 </div>
-                <button className="text-gray-500 hover:text-gray-700 shrink-0" onClick={onClose}>
+                <button
+                  className="text-gray-500 hover:text-gray-700 shrink-0"
+                  onClick={onClose}
+                >
                   ✕
                 </button>
               </div>
@@ -639,7 +686,9 @@ export const OrderPanel = memo<OrderPanelProps>(
                 >
                   <span
                     className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
-                      checkoutStep === 0 ? "bg-blue-600 text-white" : "bg-emerald-600 text-white"
+                      checkoutStep === 0
+                        ? "bg-blue-600 text-white"
+                        : "bg-emerald-600 text-white"
                     }`}
                   >
                     1
@@ -648,7 +697,10 @@ export const OrderPanel = memo<OrderPanelProps>(
                     {isEnglish ? "Details" : "详情"}
                   </span>
                 </div>
-                <div aria-hidden className="h-px min-w-[0.75rem] flex-1 bg-gray-200" />
+                <div
+                  aria-hidden
+                  className="h-px min-w-[0.75rem] flex-1 bg-gray-200"
+                />
                 <div
                   className={`flex flex-1 items-center gap-2 min-w-0 justify-end ${
                     checkoutStep === 1 ? "text-blue-600" : "text-gray-400"
@@ -659,7 +711,9 @@ export const OrderPanel = memo<OrderPanelProps>(
                   </span>
                   <span
                     className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
-                      checkoutStep === 1 ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-600"
+                      checkoutStep === 1
+                        ? "bg-blue-600 text-white"
+                        : "bg-gray-200 text-gray-600"
                     }`}
                   >
                     2
@@ -683,7 +737,9 @@ export const OrderPanel = memo<OrderPanelProps>(
                         <input
                           required
                           className="w-full p-2 border rounded-md"
-                          placeholder={isEnglish ? "Enter customer name" : "输入客户姓名"}
+                          placeholder={
+                            isEnglish ? "Enter customer name" : "输入客户姓名"
+                          }
                           type="text"
                           value={customerName}
                           onChange={(e) => onCustomerNameChange(e.target.value)}
@@ -696,10 +752,14 @@ export const OrderPanel = memo<OrderPanelProps>(
                         <input
                           required
                           className="w-full p-2 border rounded-md"
-                          placeholder={isEnglish ? "Enter mobile number" : "输入电话号码"}
+                          placeholder={
+                            isEnglish ? "Enter mobile number" : "输入电话号码"
+                          }
                           type="tel"
                           value={customerPhone}
-                          onChange={(e) => onCustomerPhoneChange(e.target.value)}
+                          onChange={(e) =>
+                            onCustomerPhoneChange(e.target.value)
+                          }
                         />
                       </div>
                       <div>
@@ -714,13 +774,17 @@ export const OrderPanel = memo<OrderPanelProps>(
                             }`}
                           >
                             <input
-                              checked={selectedAddressId === PROFILE_DELIVERY_ID}
+                              checked={
+                                selectedAddressId === PROFILE_DELIVERY_ID
+                              }
                               className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 shrink-0"
                               disabled={!profileDeliveryAddress.trim()}
                               name="address"
                               type="radio"
                               value={PROFILE_DELIVERY_ID}
-                              onChange={() => handleAddressSelect(PROFILE_DELIVERY_ID)}
+                              onChange={() =>
+                                handleAddressSelect(PROFILE_DELIVERY_ID)
+                              }
                             />
                             <div className="flex-1 min-w-0">
                               <span className="font-medium text-sm">
@@ -748,7 +812,9 @@ export const OrderPanel = memo<OrderPanelProps>(
                               name="address"
                               type="radio"
                               value={PROFILE_CURRENT_ID}
-                              onChange={() => handleAddressSelect(PROFILE_CURRENT_ID)}
+                              onChange={() =>
+                                handleAddressSelect(PROFILE_CURRENT_ID)
+                              }
                             />
                             <div className="flex-1 min-w-0">
                               <span className="font-medium text-sm">
@@ -782,7 +848,9 @@ export const OrderPanel = memo<OrderPanelProps>(
                                   {address.address}
                                 </p>
                                 <p className="text-xs text-amber-800 mt-1">
-                                  {isEnglish ? "Not saved — this order only" : "未保存 — 仅本订单"}
+                                  {isEnglish
+                                    ? "Not saved — this order only"
+                                    : "未保存 — 仅本订单"}
                                 </p>
                               </div>
                               <button
@@ -811,7 +879,9 @@ export const OrderPanel = memo<OrderPanelProps>(
                               />
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="font-medium text-sm">{address.name}</span>
+                                  <span className="font-medium text-sm">
+                                    {address.name}
+                                  </span>
                                   {address.isDefault && (
                                     <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
                                       {isEnglish ? "Default" : "默认"}
@@ -834,9 +904,13 @@ export const OrderPanel = memo<OrderPanelProps>(
                                 {!address.isDefault && (
                                   <button
                                     className="text-yellow-600 hover:text-yellow-800 text-xs px-2 py-1"
-                                    title={isEnglish ? "Set as default" : "设为默认"}
+                                    title={
+                                      isEnglish ? "Set as default" : "设为默认"
+                                    }
                                     type="button"
-                                    onClick={() => handleSetDefaultAddress(address.id)}
+                                    onClick={() =>
+                                      handleSetDefaultAddress(address.id)
+                                    }
                                   >
                                     ⭐
                                   </button>
@@ -845,7 +919,9 @@ export const OrderPanel = memo<OrderPanelProps>(
                                   className="text-red-600 hover:text-red-800 text-xs px-2 py-1"
                                   title={isEnglish ? "Delete" : "删除"}
                                   type="button"
-                                  onClick={() => handleDeleteAddress(address.id)}
+                                  onClick={() =>
+                                    handleDeleteAddress(address.id)
+                                  }
                                 >
                                   🗑️
                                 </button>
@@ -882,10 +958,15 @@ export const OrderPanel = memo<OrderPanelProps>(
                         const cartKey = getCartKey(product);
 
                         return (
-                          <div key={cartKey} className="p-3 bg-gray-50 rounded-lg">
+                          <div
+                            key={cartKey}
+                            className="p-3 bg-gray-50 rounded-lg"
+                          >
                             <div className="flex justify-between items-start mb-1">
                               <p className="text-sm font-medium">
-                                {isEnglish ? product.Product : product.Product_CH}
+                                {isEnglish
+                                  ? product.Product
+                                  : product.Product_CH}
                               </p>
                               <span className="text-sm text-gray-600">
                                 ${product.price.toFixed(2)}/{product.UOM}
@@ -895,7 +976,8 @@ export const OrderPanel = memo<OrderPanelProps>(
                               <div className="text-xs text-gray-500 space-y-0.5">
                                 {variation && (
                                   <p>
-                                    {isEnglish ? "Variation:" : "规格:"} {variation}
+                                    {isEnglish ? "Variation:" : "规格:"}{" "}
+                                    {variation}
                                   </p>
                                 )}
                                 {origin && (
@@ -915,8 +997,12 @@ export const OrderPanel = memo<OrderPanelProps>(
                                 <button
                                   type="button"
                                   className="px-2 py-1 bg-gray-200 rounded hover:bg-gray-300 text-sm"
-                                  aria-label={isEnglish ? "Decrease quantity" : "减少数量"}
-                                  onClick={() => onUpdateQuantity(cartKey, quantity - 1)}
+                                  aria-label={
+                                    isEnglish ? "Decrease quantity" : "减少数量"
+                                  }
+                                  onClick={() =>
+                                    onUpdateQuantity(cartKey, quantity - 1)
+                                  }
                                 >
                                   -
                                 </button>
@@ -925,14 +1011,24 @@ export const OrderPanel = memo<OrderPanelProps>(
                                   className="h-7 w-12 rounded border border-gray-300 bg-white px-1 text-center text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                                   inputMode="numeric"
                                   min={1}
-                                  max={product.stock_quantity > 0 ? product.stock_quantity : undefined}
+                                  max={
+                                    product.stock_quantity > 0
+                                      ? product.stock_quantity
+                                      : undefined
+                                  }
                                   step={1}
                                   type="number"
                                   value={quantity}
-                                  onFocus={(event) => event.currentTarget.select()}
+                                  onFocus={(event) =>
+                                    event.currentTarget.select()
+                                  }
                                   onChange={(event) => {
-                                    const enteredQuantity = Number.parseInt(event.target.value, 10);
-                                    if (!Number.isFinite(enteredQuantity)) return;
+                                    const enteredQuantity = Number.parseInt(
+                                      event.target.value,
+                                      10,
+                                    );
+                                    if (!Number.isFinite(enteredQuantity))
+                                      return;
 
                                     const maximumQuantity =
                                       product.stock_quantity > 0
@@ -941,23 +1037,35 @@ export const OrderPanel = memo<OrderPanelProps>(
 
                                     onUpdateQuantity(
                                       cartKey,
-                                      Math.max(1, Math.min(enteredQuantity, maximumQuantity))
+                                      Math.max(
+                                        1,
+                                        Math.min(
+                                          enteredQuantity,
+                                          maximumQuantity,
+                                        ),
+                                      ),
                                     );
                                   }}
                                 />
                                 <button
                                   type="button"
                                   className="px-2 py-1 bg-gray-200 rounded hover:bg-gray-300 text-sm disabled:cursor-not-allowed disabled:opacity-40"
-                                  aria-label={isEnglish ? "Increase quantity" : "增加数量"}
+                                  aria-label={
+                                    isEnglish ? "Increase quantity" : "增加数量"
+                                  }
                                   disabled={
-                                    product.stock_quantity > 0 && quantity >= product.stock_quantity
+                                    product.stock_quantity > 0 &&
+                                    quantity >= product.stock_quantity
                                   }
                                   onClick={() =>
                                     onUpdateQuantity(
                                       cartKey,
                                       product.stock_quantity > 0
-                                        ? Math.min(quantity + 1, product.stock_quantity)
-                                        : quantity + 1
+                                        ? Math.min(
+                                            quantity + 1,
+                                            product.stock_quantity,
+                                          )
+                                        : quantity + 1,
                                     )
                                   }
                                 >
@@ -977,13 +1085,16 @@ export const OrderPanel = memo<OrderPanelProps>(
                       })}
                       <div className="text-right space-y-1 mt-2">
                         <div className="text-sm">
-                          {isEnglish ? "Subtotal:" : "小计:"} ${subtotal.toFixed(2)}
+                          {isEnglish ? "Subtotal:" : "小计:"} $
+                          {subtotal.toFixed(2)}
                         </div>
                         <div className="text-sm">
-                          {isEnglish ? "GST (9%):" : "消费税 (9%):"} ${gstAmount.toFixed(2)}
+                          {isEnglish ? "GST (9%):" : "消费税 (9%):"} $
+                          {gstAmount.toFixed(2)}
                         </div>
                         <div className="font-semibold border-t pt-1">
-                          {isEnglish ? "Total:" : "总计:"} ${totalAmount.toFixed(2)}
+                          {isEnglish ? "Total:" : "总计:"} $
+                          {totalAmount.toFixed(2)}
                         </div>
                       </div>
                     </div>
@@ -1038,11 +1149,18 @@ export const OrderPanel = memo<OrderPanelProps>(
                           </label>
                           <input
                             className="w-full p-2 border rounded-md"
-                            placeholder={isEnglish ? "e.g., Home, Office" : "例如：家、办公室"}
+                            placeholder={
+                              isEnglish
+                                ? "e.g., Home, Office"
+                                : "例如：家、办公室"
+                            }
                             type="text"
                             value={newAddress.name}
                             onChange={(e) =>
-                              setNewAddress((prev) => ({ ...prev, name: e.target.value }))
+                              setNewAddress((prev) => ({
+                                ...prev,
+                                name: e.target.value,
+                              }))
                             }
                           />
                         </div>
@@ -1054,11 +1172,16 @@ export const OrderPanel = memo<OrderPanelProps>(
                         </label>
                         <textarea
                           className="w-full p-2 border rounded-md resize-none"
-                          placeholder={isEnglish ? "Enter full address" : "输入完整地址"}
+                          placeholder={
+                            isEnglish ? "Enter full address" : "输入完整地址"
+                          }
                           rows={3}
                           value={newAddress.address}
                           onChange={(e) =>
-                            setNewAddress((prev) => ({ ...prev, address: e.target.value }))
+                            setNewAddress((prev) => ({
+                              ...prev,
+                              address: e.target.value,
+                            }))
                           }
                         />
                       </div>
@@ -1086,7 +1209,11 @@ export const OrderPanel = memo<OrderPanelProps>(
                             : !newAddress.address?.trim()
                         }
                         type="button"
-                        onClick={editingAddress ? handleUpdateAddress : handleAddEphemeralAddress}
+                        onClick={
+                          editingAddress
+                            ? handleUpdateAddress
+                            : handleAddEphemeralAddress
+                        }
                       >
                         {editingAddress && isSavingAddress ? (
                           <>
@@ -1136,7 +1263,7 @@ export const OrderPanel = memo<OrderPanelProps>(
         )}
       </AnimatePresence>
     );
-  }
+  },
 );
 
 OrderPanel.displayName = "OrderPanel";

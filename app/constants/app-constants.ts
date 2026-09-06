@@ -17,7 +17,8 @@ export const STORAGE_KEYS = {
 } as const;
 
 export const WHATSAPP_PHONE_NUMBER = "6593254825";
-export const WHATSAPP_DEFAULT_MESSAGE = "Hi, I would like to inquire about your products.";
+export const WHATSAPP_DEFAULT_MESSAGE =
+  "Hi, I would like to inquire about your products.";
 
 export const CATEGORY_MAP: { [key: string]: string } = {
   "1": "Dried Chilli",

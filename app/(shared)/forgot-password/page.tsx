@@ -1,13 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { supabase } from "@/app/lib/supabaseClient";
 import { motion } from "framer-motion";
 import Link from "next/link";
 
 export default function ForgotPasswordPage() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -21,12 +19,15 @@ export default function ForgotPasswordPage() {
 
     try {
       const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || window.location.origin;
+        process.env.NEXT_PUBLIC_SITE_URL || window.location.origin;
 
-const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-  redirectTo: `${siteUrl}/reset-password`,
-});
- 
+      const { error } = await supabase.auth.resetPasswordForEmail(
+        email.trim(),
+        {
+          redirectTo: `${siteUrl}/reset-password`,
+        },
+      );
+
       if (error) {
         throw error;
       }
@@ -47,12 +48,17 @@ const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       transition={{ duration: 0.5 }}
     >
       <div className="max-w-md w-full space-y-8">
-        <motion.div animate={{ y: 0 }} initial={{ y: -20 }} transition={{ duration: 0.5 }}>
+        <motion.div
+          animate={{ y: 0 }}
+          initial={{ y: -20 }}
+          transition={{ duration: 0.5 }}
+        >
           <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
             Reset Your Password
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">
-            Enter your email address and we'll send you a link to reset your password
+            Enter your email address and we'll send you a link to reset your
+            password
           </p>
         </motion.div>
 
@@ -63,11 +69,14 @@ const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
             initial={{ opacity: 0, y: -10 }}
           >
             <p className="text-center">
-              Password reset email sent! Please check your inbox and follow the instructions to
-              reset your password.
+              Password reset email sent! Please check your inbox and follow the
+              instructions to reset your password.
             </p>
             <div className="mt-4 text-center">
-              <Link className="text-blue-600 hover:text-blue-500 font-medium" href="/login">
+              <Link
+                className="text-blue-600 hover:text-blue-500 font-medium"
+                href="/login"
+              >
                 Back to Login
               </Link>
             </div>

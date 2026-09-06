@@ -22,7 +22,6 @@ import { useOrder } from "@/app/hooks/useOrder";
 import { useCountries } from "@/app/hooks/useCountries";
 import { usePhotoEditor } from "@/app/hooks/usePhotoEditor";
 import { useScroll } from "@/app/hooks/useScroll";
-import { useWhatsApp } from "@/app/hooks/useWhatsApp";
 import { useAccountMenu } from "@/app/context/AccountMenuContext";
 import { useLanguage } from "@/app/context/LanguageContext";
 import { useTranslations } from "next-intl";
@@ -30,7 +29,6 @@ import { revalidateCustomerHome } from "@/app/actions/revalidate-customer";
 import { FORCE_LOADING_RESET_DELAY } from "@/app/constants/app-constants";
 
 import type { Product, SelectedOptions } from "@/app/types/product";
-import { OrderReviewData } from "@/app/types/common";
 
 const REORDER_PAYLOAD_KEY = "reorder_payload_v2";
 
@@ -39,7 +37,6 @@ function HomeContent({
   setSelectedCategory,
   isEnglish,
   setIsEnglish,
-  isOrderPanelOpen,
   setIsOrderPanelOpen,
   isSignupModalOpen,
   setIsSignupModalOpen,
@@ -47,9 +44,6 @@ function HomeContent({
   setIsLoggingIn,
   selectedOptions,
   setSelectedOptions,
-  reviewData,
-  setReviewData,
-  session,
   userRole,
   sessionLoading,
   isSessionValid,
@@ -66,34 +60,26 @@ function HomeContent({
   countryMap,
   showScrollTop,
   scrollToTop,
-  handleCustomerService,
-  sendWhatsAppNotification,
   isPhotoEditorOpen,
   selectedProductForPhoto,
-  openPhotoEditor,
   closePhotoEditor,
   handleImageUpdate,
   selectedProducts,
-  customerName,
-  customerPhone,
-  customerAddress,
-  isSubmitting,
   setCustomerName,
   setCustomerPhone,
   setCustomerAddress,
   addToOrder,
   updateOrderQuantity,
-  clearOrder,
   replaceOrder,
-  submitOrder,
 }: any) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const headerT = useTranslations("Header");
   const { user } = useAccountMenu();
   const [hasMounted, setHasMounted] = useState(false);
-  const [reorderedProductIds, setReorderedProductIds] = useState<number[]>([]);
-  const [reorderSourceOrderId, setReorderSourceOrderId] = useState<string | null>(null);
+  const [reorderSourceOrderId, setReorderSourceOrderId] = useState<
+    string | null
+  >(null);
   const [showReorderBanner, setShowReorderBanner] = useState(false);
   const [pendingOpenReorderCart, setPendingOpenReorderCart] = useState(false);
   const [hasReordered, setHasReordered] = useState(false);
@@ -165,7 +151,6 @@ function HomeContent({
           customerAddress: payload.customerAddress || "",
         });
 
-        setReorderedProductIds(payload.items.map((x: any) => x.product.id));
         setReorderSourceOrderId(payload.sourceOrderId || null);
         setShowReorderBanner(true);
         setPendingOpenReorderCart(true);
@@ -180,11 +165,8 @@ function HomeContent({
         }
 
         const bannerTimer = setTimeout(() => setShowReorderBanner(false), 5000);
-        const highlightTimer = setTimeout(() => setReorderedProductIds([]), 8000);
-
         return () => {
           clearTimeout(bannerTimer);
-          clearTimeout(highlightTimer);
         };
       } catch (err) {
         console.error("Failed to restore reorder payload:", err);
@@ -226,11 +208,15 @@ function HomeContent({
           ?.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     },
-    [setSelectedCategory]
+    [setSelectedCategory],
   );
 
   const handleOptionChange = useCallback(
-    (title: string, type: "variation" | "countryId" | "weight", value: string) => {
+    (
+      title: string,
+      type: "variation" | "countryId" | "weight",
+      value: string,
+    ) => {
       setSelectedOptions((prev: SelectedOptions) => ({
         ...prev,
         [title]: {
@@ -239,25 +225,13 @@ function HomeContent({
         },
       }));
     },
-    [setSelectedOptions]
-  );
-
-  const handleSubmitOrder = useCallback(
-    async (reviewData?: OrderReviewData) => {
-      const success = await submitOrder(session, isEnglish, sendWhatsAppNotification, reviewData);
-      if (success) {
-        setIsOrderPanelOpen(false);
-        setReviewData(null);
-        setReorderedProductIds([]);
-        setReorderSourceOrderId(null);
-      }
-    },
-    [submitOrder, session, isEnglish, sendWhatsAppNotification, setIsOrderPanelOpen, setReviewData]
+    [setSelectedOptions],
   );
 
   const handleImageUpdateCallback = useCallback(
-    (productId: number, imageUrl: string) => handleImageUpdate(productId, imageUrl, setProducts),
-    [handleImageUpdate, setProducts]
+    (productId: number, imageUrl: string) =>
+      handleImageUpdate(productId, imageUrl, setProducts),
+    [handleImageUpdate, setProducts],
   );
 
   const handleLoginSuccess = useCallback(async () => {
@@ -275,19 +249,27 @@ function HomeContent({
   const isLoading = loading || sessionLoading;
 
   useEffect(() => {
-    const timeout = setTimeout(() => setIsInitialLoad(false), FORCE_LOADING_RESET_DELAY);
+    const timeout = setTimeout(
+      () => setIsInitialLoad(false),
+      FORCE_LOADING_RESET_DELAY,
+    );
     return () => clearTimeout(timeout);
   }, []);
 
   useEffect(() => {
-    if ((products?.length ?? 0) > 0 || error || !sessionLoading) setIsInitialLoad(false);
+    if ((products?.length ?? 0) > 0 || error || !sessionLoading)
+      setIsInitialLoad(false);
   }, [products, error, sessionLoading]);
 
   if (isLoading && isInitialLoad) return <LoadingSkeleton />;
 
   if (error) {
     return (
-      <ErrorState error={error} isEnglish={isEnglish} onRetry={() => window.location.reload()} />
+      <ErrorState
+        error={error}
+        isEnglish={isEnglish}
+        onRetry={() => window.location.reload()}
+      />
     );
   }
 
@@ -296,7 +278,10 @@ function HomeContent({
       {/* Mobile home: language + search replace the shared logo header */}
       <div className="sticky top-16 z-40 -mx-3 -mt-3 border-b border-gray-200 bg-white/95 px-3 py-2.5 backdrop-blur supports-[backdrop-filter]:bg-white/80 sm:-mx-6 md:hidden">
         <div className="flex items-center gap-2">
-          <LanguageToggle isEnglish={isEnglish} onToggle={() => setIsEnglish(!isEnglish)} />
+          <LanguageToggle
+            isEnglish={isEnglish}
+            onToggle={() => setIsEnglish(!isEnglish)}
+          />
           <div className="min-w-0 flex-1">
             <SearchBar
               isEnglish={isEnglish}
@@ -321,7 +306,10 @@ function HomeContent({
       <div className="sticky top-14 z-40 hidden border-b border-gray-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 md:block">
         <div className="w-full px-0 py-2.5">
           <div className="flex flex-wrap items-center gap-2">
-            <LanguageToggle isEnglish={isEnglish} onToggle={() => setIsEnglish(!isEnglish)} />
+            <LanguageToggle
+              isEnglish={isEnglish}
+              onToggle={() => setIsEnglish(!isEnglish)}
+            />
             <div className="min-w-[160px] flex-1">
               <SearchBar
                 isEnglish={isEnglish}
@@ -340,7 +328,9 @@ function HomeContent({
             <div className="flex items-center justify-between gap-3">
               <div>
                 <div className="font-semibold">
-                  {isEnglish ? "Order restored to cart" : "订单已重新加入购物车"}
+                  {isEnglish
+                    ? "Order restored to cart"
+                    : "订单已重新加入购物车"}
                 </div>
                 <div className="text-sm text-green-700">
                   {isEnglish
@@ -392,13 +382,10 @@ function HomeContent({
           isLoggingIn={isLoggingIn}
           isSessionValid={isSessionValid}
           productGroups={productGroups}
-          reorderedProductIds={reorderedProductIds}
           selectedOptions={selectedOptions}
           selectedProducts={selectedProducts}
           userRole={userRole}
           onAddToOrder={addToOrder}
-          onCustomerService={handleCustomerService}
-          onOpenPhotoEditor={openPhotoEditor}
           onOpenSignupModal={() => setIsSignupModalOpen(true)}
           onOptionChange={handleOptionChange}
           onUpdateQuantity={updateOrderQuantity}
@@ -462,23 +449,17 @@ function HomeContent({
   );
 }
 
-export default function HomePageClient({ initialProducts }: { initialProducts?: Product[] }) {
+export default function HomePageClient({
+  initialProducts,
+}: {
+  initialProducts?: Product[];
+}) {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const {
-  isEnglish,
-  setIsEnglish,
-  toggleLanguage,
-} = useLanguage();
+  const { isEnglish, setIsEnglish } = useLanguage();
 
   const [isSignupModalOpen, setIsSignupModalOpen] = useState(false);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [selectedOptions, setSelectedOptions] = useState<SelectedOptions>({});
-  const [reviewData, setReviewData] = useState<{
-    remarks: string;
-    purchaseOrder: string;
-    uploadedFiles: File[];
-  } | null>(null);
-
   const {
     session,
     userRole,
@@ -487,7 +468,8 @@ export default function HomePageClient({ initialProducts }: { initialProducts?: 
     forceRefreshSession,
   } = useSession();
 
-  const productOptions = initialProducts !== undefined ? { initialProducts } : undefined;
+  const productOptions =
+    initialProducts !== undefined ? { initialProducts } : undefined;
 
   const {
     products,
@@ -503,24 +485,16 @@ export default function HomePageClient({ initialProducts }: { initialProducts?: 
 
   const { countryMap } = useCountries();
   const { showScrollTop, scrollToTop } = useScroll();
-  const { handleCustomerService, sendWhatsAppNotification } = useWhatsApp();
-
   const {
     isPhotoEditorOpen,
     selectedProductForPhoto,
-    openPhotoEditor,
     closePhotoEditor,
     handleImageUpdate,
   } = usePhotoEditor();
 
   const {
-    isOrderPanelOpen,
     setIsOrderPanelOpen,
     selectedProducts,
-    customerName,
-    customerPhone,
-    customerAddress,
-    isSubmitting,
     setCustomerName,
     setCustomerPhone,
     setCustomerAddress,
@@ -528,7 +502,6 @@ export default function HomePageClient({ initialProducts }: { initialProducts?: 
     updateQuantity: updateOrderQuantity,
     clearOrder,
     replaceOrder,
-    submitOrder,
   } = useOrder();
 
   /** After first auth resolution, clear cart only when user id changes (logout, login, or account switch). */
@@ -556,40 +529,29 @@ export default function HomePageClient({ initialProducts }: { initialProducts?: 
     <Suspense fallback={<LoadingSkeleton />}>
       <HomeContent
         addToOrder={addToOrder}
-        clearOrder={clearOrder}
         closePhotoEditor={closePhotoEditor}
         countryMap={countryMap}
-        customerAddress={customerAddress}
-        customerName={customerName}
-        customerPhone={customerPhone}
         error={error}
         forceRefreshSession={forceRefreshSession}
         handleClearSearch={handleClearSearch}
-        handleCustomerService={handleCustomerService}
         handleImageUpdate={handleImageUpdate}
         handleSearchChange={handleSearchChange}
         isEnglish={isEnglish}
         isLoggingIn={isLoggingIn}
-        isOrderPanelOpen={isOrderPanelOpen}
         isPhotoEditorOpen={isPhotoEditorOpen}
         isSessionValid={isSessionValid}
         isSignupModalOpen={isSignupModalOpen}
-        isSubmitting={isSubmitting}
         loading={loading}
-        openPhotoEditor={openPhotoEditor}
         productGroups={productGroups}
         products={products}
         refetchProducts={refetchProducts}
         replaceOrder={replaceOrder}
-        reviewData={reviewData}
         scrollToTop={scrollToTop}
         searchTerm={searchTerm}
         selectedCategory={selectedCategory}
         selectedOptions={selectedOptions}
         selectedProductForPhoto={selectedProductForPhoto}
         selectedProducts={selectedProducts}
-        sendWhatsAppNotification={sendWhatsAppNotification}
-        session={session}
         sessionLoading={sessionLoading}
         setCustomerAddress={setCustomerAddress}
         setCustomerName={setCustomerName}
@@ -599,11 +561,9 @@ export default function HomePageClient({ initialProducts }: { initialProducts?: 
         setIsOrderPanelOpen={setIsOrderPanelOpen}
         setIsSignupModalOpen={setIsSignupModalOpen}
         setProducts={setProducts}
-        setReviewData={setReviewData}
         setSelectedCategory={setSelectedCategory}
         setSelectedOptions={setSelectedOptions}
         showScrollTop={showScrollTop}
-        submitOrder={submitOrder}
         updateOrderQuantity={updateOrderQuantity}
         userRole={userRole}
       />

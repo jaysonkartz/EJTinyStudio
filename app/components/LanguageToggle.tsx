@@ -1,4 +1,3 @@
-import React from "react";
 import { Languages } from "lucide-react";
 
 interface LanguageToggleProps {
@@ -6,7 +5,10 @@ interface LanguageToggleProps {
   onToggle: () => void;
 }
 
-export const LanguageToggle: React.FC<LanguageToggleProps> = ({ isEnglish, onToggle }) => {
+export const LanguageToggle = ({
+  isEnglish,
+  onToggle,
+}: LanguageToggleProps) => {
   return (
     <button
       aria-label={isEnglish ? "Switch to Chinese" : "Switch to English"}

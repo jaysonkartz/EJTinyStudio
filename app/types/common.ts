@@ -7,7 +7,7 @@ export type AuthenticatedSession = Session & {
 };
 
 export const isAuthenticatedSession = (
-  session: Session | null
+  session: Session | null,
 ): session is AuthenticatedSession => {
   return !!(session?.user?.id && session?.user?.email);
 };

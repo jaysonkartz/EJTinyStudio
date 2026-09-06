@@ -15,8 +15,8 @@ export const SearchResultsInfo: React.FC<SearchResultsInfoProps> = ({
 
   return (
     <div className="mb-4 text-sm text-gray-600">
-      {isEnglish ? "Search results for" : "搜索结果："} "{searchTerm}" - {resultsCount}{" "}
-      {isEnglish ? "products" : "产品"}
+      {isEnglish ? "Search results for" : "搜索结果："} "{searchTerm}" -{" "}
+      {resultsCount} {isEnglish ? "products" : "产品"}
     </div>
   );
 };

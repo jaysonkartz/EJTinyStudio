@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Autocomplete, AutocompleteItem } from "@heroui/react";
 import { Plus } from "lucide-react";
 import { supabase } from "@/app/lib/supabaseClient";
@@ -27,42 +33,55 @@ export function ProductVariantsSection({
   fetchCategories,
 }: ProductVariantsSectionProps) {
   const t = useTranslations("Admin.variants");
-  const [variantMap, setVariantMap] = useState<Record<number, ProductVariant[]>>({});
-  const [loadedVariantProductIds, setLoadedVariantProductIds] = useState<Set<number>>(new Set());
-  const [loadingVariantProductIds, setLoadingVariantProductIds] = useState<Set<number>>(new Set());
+  const [variantMap, setVariantMap] = useState<
+    Record<number, ProductVariant[]>
+  >({});
+  const [loadedVariantProductIds, setLoadedVariantProductIds] = useState<
+    Set<number>
+  >(new Set());
+  const [loadingVariantProductIds, setLoadingVariantProductIds] = useState<
+    Set<number>
+  >(new Set());
   const loadedVariantProductIdsRef = useRef<Set<number>>(new Set());
 
-  const fetchVariantsByProductIds = useCallback(async (productIds: number[]) => {
-    const ids = Array.from(new Set(productIds.filter((id) => Number.isFinite(id))));
-    if (ids.length === 0) return {} as Record<number, ProductVariant[]>;
+  const fetchVariantsByProductIds = useCallback(
+    async (productIds: number[]) => {
+      const ids = Array.from(
+        new Set(productIds.filter((id) => Number.isFinite(id))),
+      );
+      if (ids.length === 0) return {} as Record<number, ProductVariant[]>;
 
-    try {
-      const { data, error: fetchError } = await supabase
-        .from("product_variants")
-        .select("*")
-        .in("product_id", ids)
-        .order("created_at", { ascending: true });
+      try {
+        const { data, error: fetchError } = await supabase
+          .from("product_variants")
+          .select("*")
+          .in("product_id", ids)
+          .order("created_at", { ascending: true });
 
-      if (fetchError) {
-        if (fetchError.code === "PGRST116") {
-          return {} as Record<number, ProductVariant[]>;
+        if (fetchError) {
+          if (fetchError.code === "PGRST116") {
+            return {} as Record<number, ProductVariant[]>;
+          }
+          throw fetchError;
         }
-        throw fetchError;
+
+        const grouped: Record<number, ProductVariant[]> = {};
+        (data || []).forEach(
+          (variant: ProductVariant & { product_id: number }) => {
+            if (!grouped[variant.product_id]) {
+              grouped[variant.product_id] = [];
+            }
+            grouped[variant.product_id].push(variant);
+          },
+        );
+
+        return grouped;
+      } catch {
+        return {} as Record<number, ProductVariant[]>;
       }
-
-      const grouped: Record<number, ProductVariant[]> = {};
-      (data || []).forEach((variant: ProductVariant & { product_id: number }) => {
-        if (!grouped[variant.product_id]) {
-          grouped[variant.product_id] = [];
-        }
-        grouped[variant.product_id].push(variant);
-      });
-
-      return grouped;
-    } catch {
-      return {} as Record<number, ProductVariant[]>;
-    }
-  }, []);
+    },
+    [],
+  );
 
   const ensureVariantsLoaded = useCallback(
     async (productIds: number[], options?: { silent?: boolean }) => {
@@ -70,9 +89,11 @@ export function ProductVariantsSection({
       const toLoad = Array.from(
         new Set(
           productIds.filter(
-            (id) => Number.isFinite(id) && !loadedVariantProductIdsRef.current.has(id)
-          )
-        )
+            (id) =>
+              Number.isFinite(id) &&
+              !loadedVariantProductIdsRef.current.has(id),
+          ),
+        ),
       );
       if (toLoad.length === 0) return;
 
@@ -108,7 +129,7 @@ export function ProductVariantsSection({
         }
       }
     },
-    [fetchVariantsByProductIds]
+    [fetchVariantsByProductIds],
   );
 
   const variantsForProduct = useCallback(
@@ -117,7 +138,7 @@ export function ProductVariantsSection({
       if (Array.isArray(fromParent) && fromParent.length > 0) return fromParent;
       return variantMap[product.id] ?? [];
     },
-    [variantMap]
+    [variantMap],
   );
 
   const clearVariantCache = useCallback(() => {
@@ -132,7 +153,9 @@ export function ProductVariantsSection({
 
   const [useNewVariantSystem, setUseNewVariantSystem] = useState(false);
   const [isAddProductOpen, setIsAddProductOpen] = useState(false);
-  const [selectedProductForVariants, setSelectedProductForVariants] = useState<number | null>(null);
+  const [selectedProductForVariants, setSelectedProductForVariants] = useState<
+    number | null
+  >(null);
 
   type ModalProduct = NonNullable<
     React.ComponentProps<typeof EditProductModal>["product"]
@@ -201,17 +224,19 @@ export function ProductVariantsSection({
 
           const uploadResponse = await fetch(
             `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
-            { method: "POST", body: formData }
+            { method: "POST", body: formData },
           );
 
           const uploadText = await uploadResponse.text();
           if (!uploadResponse.ok) {
             throw new Error(
-              `Cloudinary upload failed: ${uploadResponse.status} - ${uploadText}`
+              `Cloudinary upload failed: ${uploadResponse.status} - ${uploadText}`,
             );
           }
 
-          const uploadedImage = JSON.parse(uploadText) as { secure_url?: string };
+          const uploadedImage = JSON.parse(uploadText) as {
+            secure_url?: string;
+          };
           if (!uploadedImage.secure_url) {
             throw new Error("Cloudinary did not return an image URL");
           }
@@ -234,11 +259,14 @@ export function ProductVariantsSection({
 
           if (coverError) throw coverError;
         } catch (imageError) {
-          console.error("Product created, but image upload failed:", imageError);
+          console.error(
+            "Product created, but image upload failed:",
+            imageError,
+          );
           alert(
             `Product was created, but its photo could not be saved: ${
               imageError instanceof Error ? imageError.message : "Unknown error"
-            }`
+            }`,
           );
         }
       }
@@ -248,7 +276,7 @@ export function ProductVariantsSection({
       setSelectedProductForVariants(createdProduct.id);
       setIsAddProductOpen(false);
     },
-    [clearVariantCache, fetchCategories]
+    [clearVariantCache, fetchCategories],
   );
 
   const handleUnusedProductUpdate = useCallback(async () => {
@@ -256,7 +284,10 @@ export function ProductVariantsSection({
   }, []);
 
   const productVariantOptions = useMemo(() => {
-    const uniqueProducts = new Map<string, Product & { categoryName: string }>();
+    const uniqueProducts = new Map<
+      string,
+      Product & { categoryName: string }
+    >();
     categories.forEach((category) => {
       category.products.forEach((product) => {
         const productNameKey = (product.Product || "").trim().toLowerCase();
@@ -280,7 +311,8 @@ export function ProductVariantsSection({
   const productVariantOptionCount = productVariantOptions.length;
 
   useEffect(() => {
-    if (selectedProductForVariants !== null || productVariantOptionCount === 0) return;
+    if (selectedProductForVariants !== null || productVariantOptionCount === 0)
+      return;
     const first = productVariantOptionsRef.current[0];
     if (!first) return;
     setSelectedProductForVariants(first.id);
@@ -297,12 +329,23 @@ export function ProductVariantsSection({
     if (selectedProductForVariants != null) {
       await ensureVariantsLoaded([selectedProductForVariants]);
     }
-  }, [clearVariantCache, ensureVariantsLoaded, fetchCategories, selectedProductForVariants]);
+  }, [
+    clearVariantCache,
+    ensureVariantsLoaded,
+    fetchCategories,
+    selectedProductForVariants,
+  ]);
 
   return (
-    <section aria-labelledby="product-variants-heading" className="min-w-0 max-w-full overflow-hidden rounded-xl bg-white p-4 shadow sm:p-6">
+    <section
+      aria-labelledby="product-variants-heading"
+      className="min-w-0 max-w-full overflow-hidden rounded-xl bg-white p-4 shadow sm:p-6"
+    >
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-xl font-bold text-gray-900 sm:text-2xl" id="product-variants-heading">
+        <h2
+          className="text-xl font-bold text-gray-900 sm:text-2xl"
+          id="product-variants-heading"
+        >
           {t("title")}
         </h2>
         <div className="flex items-center gap-3">
@@ -338,62 +381,66 @@ export function ProductVariantsSection({
       )}
 
       <Autocomplete
-  aria-label={t("selectAria")}
-  className="w-full"
-  classNames={{
-    base: "w-full",
-    popoverContent: "bg-white overflow-hidden",
-    listboxWrapper: "p-0 overflow-hidden max-h-[280px]",
-    listbox: "max-h-[280px] overflow-y-auto",
-    selectorButton: "h-auto min-h-12",
-  }}
-  inputProps={{
-    classNames: {
-      inputWrapper: "min-h-12 h-auto py-2",
-      input: "truncate",
-    },
-  }}
-  items={productVariantOptions}
-  listboxProps={{
-    itemClasses: {
-      base: "h-auto min-h-12 py-2 data-[hover=true]:bg-blue-50 data-[hover=true]:text-blue-700",
-      wrapper: "h-auto",
-      title: "whitespace-normal break-words leading-5",
-    },
-  }}
-  placeholder={t("select")}
-  selectedKey={
-    selectedProductForVariants !== null ? String(selectedProductForVariants) : null
-  }
-  onSelectionChange={(key) => {
-    if (!key) {
-      setSelectedProductForVariants(null);
-      return;
-    }
-    const newProductId = Number(key);
-    if (Number.isNaN(newProductId)) return;
-    setSelectedProductForVariants(newProductId);
-  }}
->
-  {(item) => (
-    <AutocompleteItem
-      key={String(item.id)}
-      className="h-auto py-2"
-      textValue={`${item.Product} ${item.Variation || ""} ${item.countryName || ""} ${
-        item.weight || ""
-      } ${item.categoryName || ""}`}
-    >
-      {item.Product} {item.categoryName ? `(${item.categoryName})` : ""}
-    </AutocompleteItem>
-  )}
-</Autocomplete>
+        aria-label={t("selectAria")}
+        className="w-full"
+        classNames={{
+          base: "w-full",
+          popoverContent: "bg-white overflow-hidden",
+          listboxWrapper: "p-0 overflow-hidden max-h-[280px]",
+          listbox: "max-h-[280px] overflow-y-auto",
+          selectorButton: "h-auto min-h-12",
+        }}
+        inputProps={{
+          classNames: {
+            inputWrapper: "min-h-12 h-auto py-2",
+            input: "truncate",
+          },
+        }}
+        items={productVariantOptions}
+        listboxProps={{
+          itemClasses: {
+            base: "h-auto min-h-12 py-2 data-[hover=true]:bg-blue-50 data-[hover=true]:text-blue-700",
+            wrapper: "h-auto",
+            title: "whitespace-normal break-words leading-5",
+          },
+        }}
+        placeholder={t("select")}
+        selectedKey={
+          selectedProductForVariants !== null
+            ? String(selectedProductForVariants)
+            : null
+        }
+        onSelectionChange={(key) => {
+          if (!key) {
+            setSelectedProductForVariants(null);
+            return;
+          }
+          const newProductId = Number(key);
+          if (Number.isNaN(newProductId)) return;
+          setSelectedProductForVariants(newProductId);
+        }}
+      >
+        {(item) => (
+          <AutocompleteItem
+            key={String(item.id)}
+            className="h-auto py-2"
+            textValue={`${item.Product} ${item.Variation || ""} ${item.countryName || ""} ${
+              item.weight || ""
+            } ${item.categoryName || ""}`}
+          >
+            {item.Product} {item.categoryName ? `(${item.categoryName})` : ""}
+          </AutocompleteItem>
+        )}
+      </Autocomplete>
       {(() => {
         if (!selectedProductForVariants) return null;
 
         const selectedProductData = categories
           .flatMap((c: Category) => c.products)
           .find((p) => p.id === selectedProductForVariants);
-        const isLoadingSelectedVariants = loadingVariantProductIds.has(selectedProductForVariants);
+        const isLoadingSelectedVariants = loadingVariantProductIds.has(
+          selectedProductForVariants,
+        );
 
         if (!selectedProductData) return null;
 
@@ -417,9 +464,11 @@ export function ProductVariantsSection({
                       prevCategories.map((category) => ({
                         ...category,
                         products: category.products.map((p) =>
-                          p.id === selectedProductForVariants ? { ...p, variants: newVariants } : p
+                          p.id === selectedProductForVariants
+                            ? { ...p, variants: newVariants }
+                            : p,
                         ),
-                      }))
+                      })),
                     );
                   }}
                 />

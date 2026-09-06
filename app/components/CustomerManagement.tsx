@@ -29,7 +29,11 @@ interface EditCustomer extends Customer {
 
 type CustomerManagementView = "all" | "pending";
 
-export default function CustomerManagement({ view = "all" }: { view?: CustomerManagementView }) {
+export default function CustomerManagement({
+  view = "all",
+}: {
+  view?: CustomerManagementView;
+}) {
   const t = useTranslations("Admin.customers");
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -43,7 +47,9 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
     customer_code: "",
     whatsapp_notifications: true,
   });
-  const [editingCustomer, setEditingCustomer] = useState<EditCustomer | null>(null);
+  const [editingCustomer, setEditingCustomer] = useState<EditCustomer | null>(
+    null,
+  );
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
 
@@ -55,7 +61,10 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
   const fetchCustomers = useCallback(async () => {
     setIsLoading(true);
     try {
-      let query = supabase.from("customers").select("*").order("created_at", { ascending: false });
+      let query = supabase
+        .from("customers")
+        .select("*")
+        .order("created_at", { ascending: false });
 
       if (view === "pending") {
         query = query.eq("status", false);
@@ -85,7 +94,10 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
                 .maybeSingle();
 
               if (userError && userError.code !== "PGRST116") {
-                console.error(`Error fetching user data for customer ${customer.id}:`, userError);
+                console.error(
+                  `Error fetching user data for customer ${customer.id}:`,
+                  userError,
+                );
                 return { ...customer, user: null };
               }
 
@@ -94,12 +106,15 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
                 user: userData || null,
               };
             } catch (error) {
-              console.error(`Error fetching user data for customer ${customer.id}:`, error);
+              console.error(
+                `Error fetching user data for customer ${customer.id}:`,
+                error,
+              );
               return { ...customer, user: null };
             }
           }
           return customer;
-        })
+        }),
       );
 
       setCustomers(customersWithUsers);
@@ -139,7 +154,11 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
 
         let userId = existingUser?.id;
         if (!userId) {
-          const { data: anyUser } = await supabase.from("users").select("id").limit(1).single();
+          const { data: anyUser } = await supabase
+            .from("users")
+            .select("id")
+            .limit(1)
+            .single();
           userId = anyUser?.id;
         }
 
@@ -158,7 +177,9 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
           customerData.customer_code = newCustomer.customer_code.trim();
         }
 
-        const { error } = await supabase.from("customers").insert([customerData]);
+        const { error } = await supabase
+          .from("customers")
+          .insert([customerData]);
 
         if (error) {
           console.error("Error adding customer:", error);
@@ -180,7 +201,9 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
             if (errorMessage) {
               setError(errorMessage);
 
-              const { error: retryError } = await supabase.from("customers").insert([retryData]);
+              const { error: retryError } = await supabase
+                .from("customers")
+                .insert([retryData]);
               if (!retryError) {
                 setError(null);
                 setNewCustomer({
@@ -217,13 +240,16 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
         setIsModalOpen(false);
         setCurrentPage(1); // Reset to first page after adding
         await fetchCustomers();
-      } catch (error) {
+      } catch {
         alert("Failed to add customer. Please try again.");
       }
     }
   };
 
-  const handleStatusToggle = async (customerId: string, currentStatus: boolean) => {
+  const handleStatusToggle = async (
+    customerId: string,
+    currentStatus: boolean,
+  ) => {
     const { error } = await supabase
       .from("customers")
       .update({ status: !currentStatus })
@@ -267,7 +293,10 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
         whatsapp_notifications: editingCustomer.whatsapp_notifications ?? true,
       };
 
-      if (editingCustomer.customer_code && editingCustomer.customer_code.trim()) {
+      if (
+        editingCustomer.customer_code &&
+        editingCustomer.customer_code.trim()
+      ) {
         updateData.customer_code = editingCustomer.customer_code.trim();
       } else if (editingCustomer.customer_code === "") {
         updateData.customer_code = null;
@@ -334,7 +363,10 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
           errorInfo.serializationError = String(e);
         }
 
-        console.error("Supabase error updating customer - Full details:", errorInfo);
+        console.error(
+          "Supabase error updating customer - Full details:",
+          errorInfo,
+        );
         console.error("Raw error object:", error);
         console.error("Error JSON:", JSON.stringify(error, null, 2));
 
@@ -353,9 +385,10 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
         } else {
           const keys = Object.keys(error);
           if (keys.length === 0) {
-            errorMessage = "An unknown error occurred. Please check the console for details.";
+            errorMessage =
+              "An unknown error occurred. Please check the console for details.";
             console.warn(
-              "Empty error object detected. This might indicate a Supabase connection issue."
+              "Empty error object detected. This might indicate a Supabase connection issue.",
             );
           } else {
             errorMessage = `Update failed: ${keys.join(", ")}`;
@@ -496,14 +529,18 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
               </div>
               <form className="space-y-4" onSubmit={handleAddCustomer}>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">{t("name")} *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    {t("name")} *
+                  </label>
                   <input
                     required
                     className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     placeholder={t("namePlaceholder")}
                     type="text"
                     value={newCustomer.name}
-                    onChange={(e) => setNewCustomer({ ...newCustomer, name: e.target.value })}
+                    onChange={(e) =>
+                      setNewCustomer({ ...newCustomer, name: e.target.value })
+                    }
                   />
                 </div>
                 <div>
@@ -516,39 +553,57 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
                     type="text"
                     value={newCustomer.customer_code || ""}
                     onChange={(e) =>
-                      setNewCustomer({ ...newCustomer, customer_code: e.target.value })
+                      setNewCustomer({
+                        ...newCustomer,
+                        customer_code: e.target.value,
+                      })
                     }
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">{t("email")} *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    {t("email")} *
+                  </label>
                   <input
                     required
                     className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     placeholder={t("emailPlaceholder")}
                     type="email"
                     value={newCustomer.email}
-                    onChange={(e) => setNewCustomer({ ...newCustomer, email: e.target.value })}
+                    onChange={(e) =>
+                      setNewCustomer({ ...newCustomer, email: e.target.value })
+                    }
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">{t("phone")}</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    {t("phone")}
+                  </label>
                   <input
                     className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     placeholder={t("phonePlaceholder")}
                     type="tel"
                     value={newCustomer.phone}
-                    onChange={(e) => setNewCustomer({ ...newCustomer, phone: e.target.value })}
+                    onChange={(e) =>
+                      setNewCustomer({ ...newCustomer, phone: e.target.value })
+                    }
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">{t("address")}</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    {t("address")}
+                  </label>
                   <input
                     className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     placeholder={t("addressPlaceholder")}
                     type="text"
                     value={newCustomer.address}
-                    onChange={(e) => setNewCustomer({ ...newCustomer, address: e.target.value })}
+                    onChange={(e) =>
+                      setNewCustomer({
+                        ...newCustomer,
+                        address: e.target.value,
+                      })
+                    }
                   />
                 </div>
                 <div className="flex items-center">
@@ -558,7 +613,10 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
                     id="new_whatsapp_notifications"
                     type="checkbox"
                     onChange={(e) =>
-                      setNewCustomer({ ...newCustomer, whatsapp_notifications: e.target.checked })
+                      setNewCustomer({
+                        ...newCustomer,
+                        whatsapp_notifications: e.target.checked,
+                      })
                     }
                   />
                   <label
@@ -614,7 +672,12 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
                     setError(null);
                   }}
                 >
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg
+                    className="w-6 h-6"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
                     <path
                       d="M6 18L18 6M6 6l12 12"
                       strokeLinecap="round"
@@ -631,7 +694,9 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
               )}
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">{t("name")} *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    {t("name")} *
+                  </label>
                   <input
                     required
                     className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -639,7 +704,10 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
                     type="text"
                     value={editingCustomer.name}
                     onChange={(e) =>
-                      setEditingCustomer({ ...editingCustomer, name: e.target.value })
+                      setEditingCustomer({
+                        ...editingCustomer,
+                        name: e.target.value,
+                      })
                     }
                   />
                 </div>
@@ -653,12 +721,17 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
                     type="text"
                     value={editingCustomer.customer_code || ""}
                     onChange={(e) =>
-                      setEditingCustomer({ ...editingCustomer, customer_code: e.target.value })
+                      setEditingCustomer({
+                        ...editingCustomer,
+                        customer_code: e.target.value,
+                      })
                     }
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">{t("email")} *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    {t("email")} *
+                  </label>
                   <input
                     required
                     className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -666,31 +739,44 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
                     type="email"
                     value={editingCustomer.email}
                     onChange={(e) =>
-                      setEditingCustomer({ ...editingCustomer, email: e.target.value })
+                      setEditingCustomer({
+                        ...editingCustomer,
+                        email: e.target.value,
+                      })
                     }
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">{t("phone")}</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    {t("phone")}
+                  </label>
                   <input
                     className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     placeholder={t("phonePlaceholder")}
                     type="tel"
                     value={editingCustomer.phone}
                     onChange={(e) =>
-                      setEditingCustomer({ ...editingCustomer, phone: e.target.value })
+                      setEditingCustomer({
+                        ...editingCustomer,
+                        phone: e.target.value,
+                      })
                     }
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">{t("address")}</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    {t("address")}
+                  </label>
                   <input
                     className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     placeholder={t("addressPlaceholder")}
                     type="text"
                     value={editingCustomer.address}
                     onChange={(e) =>
-                      setEditingCustomer({ ...editingCustomer, address: e.target.value })
+                      setEditingCustomer({
+                        ...editingCustomer,
+                        address: e.target.value,
+                      })
                     }
                   />
                 </div>
@@ -736,155 +822,185 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
       </LazyMotion>
 
       <div className="min-w-0 space-y-3 md:hidden">
-  {paginatedCustomers.map((customer) => (
-    <div
-      key={customer.id}
-      className="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
-    >
-      <div className="space-y-2 text-sm">
-        <div>
-          <span className="font-semibold text-gray-500">
-            {t("customerCode")}:
-          </span>{" "}
-          {customer.customer_code || "-"}
-        </div>
+        {paginatedCustomers.map((customer) => (
+          <div
+            key={customer.id}
+            className="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+          >
+            <div className="space-y-2 text-sm">
+              <div>
+                <span className="font-semibold text-gray-500">
+                  {t("customerCode")}:
+                </span>{" "}
+                {customer.customer_code || "-"}
+              </div>
 
-        <div>
-          <span className="font-semibold text-gray-500">
-            {t("name")}:
-          </span>{" "}
-          {customer.name}
-        </div>
+              <div>
+                <span className="font-semibold text-gray-500">
+                  {t("name")}:
+                </span>{" "}
+                {customer.name}
+              </div>
 
-        <div className="break-all">
-          <span className="font-semibold text-gray-500">
-            {t("email")}:
-          </span>{" "}
-          {customer.email}
-        </div>
+              <div className="break-all">
+                <span className="font-semibold text-gray-500">
+                  {t("email")}:
+                </span>{" "}
+                {customer.email}
+              </div>
 
-        <div>
-          <span className="font-semibold text-gray-500">
-            {t("phone")}:
-          </span>{" "}
-          {customer.phone || "-"}
-        </div>
+              <div>
+                <span className="font-semibold text-gray-500">
+                  {t("phone")}:
+                </span>{" "}
+                {customer.phone || "-"}
+              </div>
 
-        <div className="break-words [overflow-wrap:anywhere]">
-          <span className="font-semibold text-gray-500">
-            {t("address")}:
-          </span>{" "}
-          {customer.address || "-"}
-        </div>
-      </div>
+              <div className="break-words [overflow-wrap:anywhere]">
+                <span className="font-semibold text-gray-500">
+                  {t("address")}:
+                </span>{" "}
+                {customer.address || "-"}
+              </div>
+            </div>
 
-      <div className="mt-4 flex flex-wrap gap-2">
-        <span
-          className={`rounded-full px-3 py-1 text-xs font-semibold ${
-            customer.status
-              ? "bg-green-100 text-green-800"
-              : "bg-red-100 text-red-800"
-          }`}
-        >
-          {t("status")}: {customer.status ? t("active") : t("inactive")}
-        </span>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <span
+                className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                  customer.status
+                    ? "bg-green-100 text-green-800"
+                    : "bg-red-100 text-red-800"
+                }`}
+              >
+                {t("status")}: {customer.status ? t("active") : t("inactive")}
+              </span>
 
-        <span
-          className={`rounded-full px-3 py-1 text-xs font-semibold ${
-            customer.whatsapp_notifications !== false
-              ? "bg-green-100 text-green-800"
-              : "bg-gray-100 text-gray-800"
-          }`}
-        >
-          WhatsApp:{" "}
-          {customer.whatsapp_notifications !== false
-            ? t("enabled")
-            : t("disabled")}
-        </span>
-      </div>
+              <span
+                className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                  customer.whatsapp_notifications !== false
+                    ? "bg-green-100 text-green-800"
+                    : "bg-gray-100 text-gray-800"
+                }`}
+              >
+                WhatsApp:{" "}
+                {customer.whatsapp_notifications !== false
+                  ? t("enabled")
+                  : t("disabled")}
+              </span>
+            </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
-        <button
-          onClick={() => handleEdit(customer)}
-          className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white"
-        >
-          {t("edit")}
-        </button>
-
-        <button
-          onClick={() =>
-            handleStatusToggle(customer.id, customer.status)
-          }
-          className={`w-full rounded-lg px-4 py-2.5 text-sm font-medium text-white ${
-            customer.status
-              ? "bg-red-600"
-              : "bg-green-600"
-          }`}
-        >
-          {customer.status ? t("deactivate") : t("activate")}
-        </button>
-      </div>
-    </div>
-  ))}
-</div>
-
-{/* Desktop table */}
-<div className="hidden w-full overflow-x-auto md:block">
-  <table className="min-w-[1100px] w-full divide-y divide-gray-200">
-    <thead className="bg-gray-50">
-      <tr>
-        <th className="px-3 py-3 text-left text-xs font-semibold">{t("customerCode")}</th>
-        <th className="px-3 py-3 text-left text-xs font-semibold">{t("name")}</th>
-        <th className="px-3 py-3 text-left text-xs font-semibold">{t("email")}</th>
-        <th className="px-3 py-3 text-left text-xs font-semibold">{t("phone")}</th>
-        <th className="px-3 py-3 text-left text-xs font-semibold">{t("address")}</th>
-        <th className="px-3 py-3 text-left text-xs font-semibold">{t("status")}</th>
-        <th className="px-3 py-3 text-left text-xs font-semibold">{t("whatsapp")}</th>
-        <th className="px-3 py-3 text-left text-xs font-semibold">{t("actions")}</th>
-      </tr>
-    </thead>
-
-    <tbody className="divide-y divide-gray-200 bg-white">
-      {paginatedCustomers.map((customer) => (
-        <tr key={customer.id}>
-          <td className="px-3 py-4 text-sm">{customer.customer_code || "-"}</td>
-          <td className="px-3 py-4 text-sm font-medium">{customer.name}</td>
-          <td className="px-3 py-4 text-sm break-words">{customer.email}</td>
-          <td className="px-3 py-4 text-sm whitespace-nowrap">{customer.phone || "-"}</td>
-          <td className="px-3 py-4 text-sm break-words">{customer.address || "-"}</td>
-          <td className="px-3 py-4 text-sm whitespace-nowrap">
-            {customer.status ? t("active") : t("inactive")}
-          </td>
-          <td className="px-3 py-4 text-sm whitespace-nowrap">
-            {customer.whatsapp_notifications !== false ? t("enabled") : t("disabled")}
-          </td>
-          <td className="px-3 py-4 text-sm">
-            <div className="flex gap-3 whitespace-nowrap">
+            <div className="mt-4 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
               <button
                 onClick={() => handleEdit(customer)}
-                className="text-blue-600"
+                className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white"
               >
                 {t("edit")}
               </button>
+
               <button
                 onClick={() => handleStatusToggle(customer.id, customer.status)}
-                className={customer.status ? "text-red-600" : "text-green-600"}
+                className={`w-full rounded-lg px-4 py-2.5 text-sm font-medium text-white ${
+                  customer.status ? "bg-red-600" : "bg-green-600"
+                }`}
               >
                 {customer.status ? t("deactivate") : t("activate")}
               </button>
             </div>
-          </td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
+          </div>
+        ))}
+      </div>
 
+      {/* Desktop table */}
+      <div className="hidden w-full overflow-x-auto md:block">
+        <table className="min-w-[1100px] w-full divide-y divide-gray-200">
+          <thead className="bg-gray-50">
+            <tr>
+              <th className="px-3 py-3 text-left text-xs font-semibold">
+                {t("customerCode")}
+              </th>
+              <th className="px-3 py-3 text-left text-xs font-semibold">
+                {t("name")}
+              </th>
+              <th className="px-3 py-3 text-left text-xs font-semibold">
+                {t("email")}
+              </th>
+              <th className="px-3 py-3 text-left text-xs font-semibold">
+                {t("phone")}
+              </th>
+              <th className="px-3 py-3 text-left text-xs font-semibold">
+                {t("address")}
+              </th>
+              <th className="px-3 py-3 text-left text-xs font-semibold">
+                {t("status")}
+              </th>
+              <th className="px-3 py-3 text-left text-xs font-semibold">
+                {t("whatsapp")}
+              </th>
+              <th className="px-3 py-3 text-left text-xs font-semibold">
+                {t("actions")}
+              </th>
+            </tr>
+          </thead>
+
+          <tbody className="divide-y divide-gray-200 bg-white">
+            {paginatedCustomers.map((customer) => (
+              <tr key={customer.id}>
+                <td className="px-3 py-4 text-sm">
+                  {customer.customer_code || "-"}
+                </td>
+                <td className="px-3 py-4 text-sm font-medium">
+                  {customer.name}
+                </td>
+                <td className="px-3 py-4 text-sm break-words">
+                  {customer.email}
+                </td>
+                <td className="px-3 py-4 text-sm whitespace-nowrap">
+                  {customer.phone || "-"}
+                </td>
+                <td className="px-3 py-4 text-sm break-words">
+                  {customer.address || "-"}
+                </td>
+                <td className="px-3 py-4 text-sm whitespace-nowrap">
+                  {customer.status ? t("active") : t("inactive")}
+                </td>
+                <td className="px-3 py-4 text-sm whitespace-nowrap">
+                  {customer.whatsapp_notifications !== false
+                    ? t("enabled")
+                    : t("disabled")}
+                </td>
+                <td className="px-3 py-4 text-sm">
+                  <div className="flex gap-3 whitespace-nowrap">
+                    <button
+                      onClick={() => handleEdit(customer)}
+                      className="text-blue-600"
+                    >
+                      {t("edit")}
+                    </button>
+                    <button
+                      onClick={() =>
+                        handleStatusToggle(customer.id, customer.status)
+                      }
+                      className={
+                        customer.status ? "text-red-600" : "text-green-600"
+                      }
+                    >
+                      {customer.status ? t("deactivate") : t("activate")}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
 
         {!isLoading && customers.length > 0 && (
           <div className="bg-white px-4 py-3 flex flex-col gap-3 border-t border-gray-200 sm:px-6">
             <div className="flex items-center justify-end">
               <div className="flex items-center gap-2">
-                <label className="text-sm text-gray-600" htmlFor="customer-records-per-page-footer">
+                <label
+                  className="text-sm text-gray-600"
+                  htmlFor="customer-records-per-page-footer"
+                >
                   {t("recordsPerPage")}
                 </label>
                 <select
@@ -915,7 +1031,9 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
               <button
                 className="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={currentPage >= totalPages}
-                onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+                onClick={() =>
+                  setCurrentPage((prev) => Math.min(totalPages, prev + 1))
+                }
               >
                 {t("next")}
               </button>
@@ -923,7 +1041,11 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
             <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
               <div>
                 <p className="text-sm text-gray-700">
-                  {t("showing", { from: offset + 1, to: Math.min(offset + itemsPerPage, customers.length), total: customers.length })}
+                  {t("showing", {
+                    from: offset + 1,
+                    to: Math.min(offset + itemsPerPage, customers.length),
+                    total: customers.length,
+                  })}
                 </p>
               </div>
               <div>
@@ -934,7 +1056,9 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
                   <button
                     className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                     disabled={currentPage === 1}
-                    onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                    onClick={() =>
+                      setCurrentPage((prev) => Math.max(1, prev - 1))
+                    }
                   >
                     <span className="sr-only">{t("previous")}</span>
                     <svg
@@ -955,13 +1079,16 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
                     .filter((page) => {
                       if (totalPages <= 7) return true;
                       if (page === 1 || page === totalPages) return true;
-                      if (page >= currentPage - 1 && page <= currentPage + 1) return true;
+                      if (page >= currentPage - 1 && page <= currentPage + 1)
+                        return true;
                       return false;
                     })
                     .map((page, index, array) => {
-                      const showEllipsisBefore = index > 0 && array[index - 1] !== page - 1;
+                      const showEllipsisBefore =
+                        index > 0 && array[index - 1] !== page - 1;
                       const showEllipsisAfter =
-                        index < array.length - 1 && array[index + 1] !== page + 1;
+                        index < array.length - 1 &&
+                        array[index + 1] !== page + 1;
 
                       return (
                         <div key={page} className="flex items-center">
@@ -991,7 +1118,9 @@ export default function CustomerManagement({ view = "all" }: { view?: CustomerMa
                   <button
                     className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                     disabled={currentPage >= totalPages}
-                    onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+                    onClick={() =>
+                      setCurrentPage((prev) => Math.min(totalPages, prev + 1))
+                    }
                   >
                     <span className="sr-only">{t("next")}</span>
                     <svg

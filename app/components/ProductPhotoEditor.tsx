@@ -1,8 +1,11 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { X, Trash2 } from "@/app/lib/icons";
-import { getCloudinaryCloudName, getCloudinaryUploadPreset } from "@/app/lib/cloudinary";
+import {
+  getCloudinaryCloudName,
+  getCloudinaryUploadPreset,
+} from "@/app/lib/cloudinary";
 import { supabase } from "@/app/lib/supabaseClient";
 import ImageCropEditor from "@/app/components/ImageCropEditor";
 import ProductImage from "@/app/components/ProductImage";
@@ -73,20 +76,28 @@ export default function ProductPhotoEditor({
 
       let list = (data as ProductImageRow[]) || [];
 
-      if (currentImageUrl && !list.some((img) => img.image_url === currentImageUrl)) {
+      if (
+        currentImageUrl &&
+        !list.some((img) => img.image_url === currentImageUrl)
+      ) {
         await supabase
           .from("product_images")
           .update({ is_cover: false })
           .eq("product_id", productId);
 
-        const maxSort = list.reduce((m, x) => Math.max(m, x.sort_order ?? 0), -1);
+        const maxSort = list.reduce(
+          (m, x) => Math.max(m, x.sort_order ?? 0),
+          -1,
+        );
 
-        const { error: insertErr } = await supabase.from("product_images").insert({
-          product_id: productId,
-          image_url: currentImageUrl,
-          sort_order: maxSort + 1,
-          is_cover: true,
-        });
+        const { error: insertErr } = await supabase
+          .from("product_images")
+          .insert({
+            product_id: productId,
+            image_url: currentImageUrl,
+            sort_order: maxSort + 1,
+            is_cover: true,
+          });
 
         if (insertErr) {
           console.error("[PhotoEditor] sync insert failed:", insertErr);
@@ -136,10 +147,13 @@ export default function ProductPhotoEditor({
     formData.append("upload_preset", uploadPreset);
     formData.append("folder", `products/${productId}`);
 
-    const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
-      method: "POST",
-      body: formData,
-    });
+    const response = await fetch(
+      `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+      {
+        method: "POST",
+        body: formData,
+      },
+    );
 
     const text = await response.text();
 
@@ -179,7 +193,9 @@ export default function ProductPhotoEditor({
       await onRefetchProducts();
     }
 
-    setImages((prev) => prev.map((x) => ({ ...x, is_cover: x.image_url === url })));
+    setImages((prev) =>
+      prev.map((x) => ({ ...x, is_cover: x.image_url === url })),
+    );
   }
 
   async function insertImage(url: string) {
@@ -233,14 +249,19 @@ export default function ProductPhotoEditor({
     }
 
     setImages((prev) =>
-      prev.map((img) => (img.id === row.id ? { ...img, image_url: newUrl } : img))
+      prev.map((img) =>
+        img.id === row.id ? { ...img, image_url: newUrl } : img,
+      ),
     );
 
     await onRefetchProducts();
   }
 
   async function deleteImage(row: ProductImageRow) {
-    const { error } = await supabase.from("product_images").delete().eq("id", row.id);
+    const { error } = await supabase
+      .from("product_images")
+      .delete()
+      .eq("id", row.id);
     if (error) {
       console.error("[PhotoEditor] delete error:", error);
       return;
@@ -284,7 +305,10 @@ export default function ProductPhotoEditor({
       setCropSource(blobUrl);
       setCropOpen(true);
     } catch (err) {
-      console.error("[PhotoEditor] failed to load existing image for editing:", err);
+      console.error(
+        "[PhotoEditor] failed to load existing image for editing:",
+        err,
+      );
       alert("Failed to open image editor");
     }
   }
@@ -349,8 +373,12 @@ export default function ProductPhotoEditor({
                 }}
               />
 
-              {loading && <div className="text-sm text-gray-500">Loading...</div>}
-              {isUploading && <div className="text-sm text-blue-600">Saving...</div>}
+              {loading && (
+                <div className="text-sm text-gray-500">Loading...</div>
+              )}
+              {isUploading && (
+                <div className="text-sm text-blue-600">Saving...</div>
+              )}
             </div>
 
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
@@ -410,10 +438,14 @@ export default function ProductPhotoEditor({
               ))}
             </div>
 
-            <div className="text-sm text-gray-500">Click an existing photo to edit it.</div>
+            <div className="text-sm text-gray-500">
+              Click an existing photo to edit it.
+            </div>
 
             {images.length === 0 && !loading && (
-              <div className="text-sm text-gray-500">No extra photos yet. Add one to start.</div>
+              <div className="text-sm text-gray-500">
+                No extra photos yet. Add one to start.
+              </div>
             )}
           </div>
         </div>
@@ -436,7 +468,10 @@ export default function ProductPhotoEditor({
             try {
               setIsUploading(true);
 
-              const uploadedUrl = await uploadBlobToCloudinary(croppedBlob, pendingFileName);
+              const uploadedUrl = await uploadBlobToCloudinary(
+                croppedBlob,
+                pendingFileName,
+              );
 
               if (editingRow) {
                 await replaceExistingImage(editingRow, uploadedUrl);
@@ -454,7 +489,9 @@ export default function ProductPhotoEditor({
               setEditingRow(null);
             } catch (err) {
               console.error("[PhotoEditor] save failed:", err);
-              alert(err instanceof Error ? err.message : "Failed to save image");
+              alert(
+                err instanceof Error ? err.message : "Failed to save image",
+              );
             } finally {
               setIsUploading(false);
             }

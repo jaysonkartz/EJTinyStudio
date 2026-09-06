@@ -1,7 +1,10 @@
 "use client";
 
 import React from "react";
-import { motion, AnimatePresence as FramerAnimatePresence } from "framer-motion";
+import {
+  motion,
+  AnimatePresence as FramerAnimatePresence,
+} from "framer-motion";
 
 interface ScrollToTopProps {
   show: boolean;
@@ -13,7 +16,11 @@ const AnimatePresence = FramerAnimatePresence as unknown as React.FC<
   React.PropsWithChildren<Record<string, unknown>>
 >;
 
-export const ScrollToTop: React.FC<ScrollToTopProps> = ({ show, onClick, className = "" }) => {
+export const ScrollToTop: React.FC<ScrollToTopProps> = ({
+  show,
+  onClick,
+  className = "",
+}) => {
   return (
     <AnimatePresence>
       {show && (
@@ -36,7 +43,11 @@ export const ScrollToTop: React.FC<ScrollToTopProps> = ({ show, onClick, classNa
             strokeWidth="2"
             viewBox="0 0 24 24"
           >
-            <path d="M5 15l7-7 7 7" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M5 15l7-7 7 7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </motion.button>
       )}

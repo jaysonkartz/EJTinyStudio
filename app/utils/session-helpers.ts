@@ -28,7 +28,8 @@ export const clearInvalidSession = (): void => {
   try {
     const keys = Object.keys(localStorage);
     const supabaseKeys = keys.filter(
-      (key) => key.includes("supabase") || key.includes(STORAGE_KEYS.SUPABASE_PREFIX)
+      (key) =>
+        key.includes("supabase") || key.includes(STORAGE_KEYS.SUPABASE_PREFIX),
     );
     supabaseKeys.forEach((key) => localStorage.removeItem(key));
     localStorage.removeItem(STORAGE_KEYS.SESSION);
@@ -63,7 +64,7 @@ export const refreshSession = async (): Promise<Session | null> => {
 
 export const handleRefreshTokenError = (
   setSession: (session: Session | null) => void,
-  setUserRole: (role: string) => void
+  setUserRole: (role: string) => void,
 ): void => {
   clearInvalidSession();
   setSession(null);

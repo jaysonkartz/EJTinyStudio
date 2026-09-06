@@ -57,7 +57,11 @@ describe("useSignInLogging", () => {
     const { result } = renderHook(() => useSignInLogging());
 
     await act(async () => {
-      await result.current.logSignInSuccess("user-123", "test@example.com", "session-456");
+      await result.current.logSignInSuccess(
+        "user-123",
+        "test@example.com",
+        "session-456",
+      );
     });
 
     expect(SignInLogger.logSignIn).toHaveBeenCalledTimes(1);
@@ -72,7 +76,11 @@ describe("useSignInLogging", () => {
     const { result } = renderHook(() => useSignInLogging());
 
     await act(async () => {
-      await result.current.logSignInFailure("user-123", "test@example.com", "Invalid credentials");
+      await result.current.logSignInFailure(
+        "user-123",
+        "test@example.com",
+        "Invalid credentials",
+      );
     });
 
     expect(SignInLogger.logSignIn).toHaveBeenCalledTimes(1);
@@ -87,7 +95,11 @@ describe("useSignInLogging", () => {
     const { result } = renderHook(() => useSignInLogging());
 
     await act(async () => {
-      await result.current.logSignInFailure("", "test@example.com", "User not found");
+      await result.current.logSignInFailure(
+        "",
+        "test@example.com",
+        "User not found",
+      );
     });
 
     expect(SignInLogger.logSignIn).not.toHaveBeenCalled();
@@ -108,12 +120,17 @@ describe("useSignInLogging", () => {
       history = await result.current.getUserSignInHistory("user-123", 10);
     });
 
-    expect(SignInLogger.getUserSignInHistory).toHaveBeenCalledWith("user-123", 10);
+    expect(SignInLogger.getUserSignInHistory).toHaveBeenCalledWith(
+      "user-123",
+      10,
+    );
     expect(history).toEqual(mockHistory);
   });
 
   it("should handle errors gracefully without throwing", async () => {
-    (SignInLogger.logSignIn as any).mockRejectedValue(new Error("Database error"));
+    (SignInLogger.logSignIn as any).mockRejectedValue(
+      new Error("Database error"),
+    );
 
     const { result } = renderHook(() => useSignInLogging());
 

@@ -19,7 +19,7 @@ export type PricingTabProps = {
       offered_price: number;
       previous_price: number;
       created_at?: string;
-    }>
+    }>,
   ) => Promise<void>;
   getReadableErrorMessage: (error: unknown, fallback: string) => string;
 };

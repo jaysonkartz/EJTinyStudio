@@ -20,7 +20,11 @@ interface ProductModalProps {
   categoryId: number;
 }
 
-export default function ProductModal({ isOpen, onClose, categoryId }: ProductModalProps) {
+export default function ProductModal({
+  isOpen,
+  onClose,
+  categoryId,
+}: ProductModalProps) {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -47,7 +51,9 @@ export default function ProductModal({ isOpen, onClose, categoryId }: ProductMod
         }
       } catch (err) {
         console.error("Error fetching products:", err);
-        setError(err instanceof Error ? err.message : "Failed to fetch products");
+        setError(
+          err instanceof Error ? err.message : "Failed to fetch products",
+        );
       } finally {
         setIsLoading(false);
       }
@@ -89,7 +95,9 @@ export default function ProductModal({ isOpen, onClose, categoryId }: ProductMod
                   </div>
                   <h3 className="font-semibold">{product.title}</h3>
                   <p className="text-gray-600">${product.price}</p>
-                  <p className="text-sm text-gray-500">Max Quantity: {product.maxQuantity}</p>
+                  <p className="text-sm text-gray-500">
+                    Max Quantity: {product.maxQuantity}
+                  </p>
                 </div>
               ))}
               {products.length === 0 && (

@@ -25,12 +25,12 @@ export const PROXY_AUTH_EXCLUDED_PREFIXES = [
 
 export function isAdminRoutePath(pathname: string): boolean {
   return ADMIN_ROUTE_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
 }
 
 export function isProxyAuthExcludedPath(pathname: string): boolean {
   return PROXY_AUTH_EXCLUDED_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
 }

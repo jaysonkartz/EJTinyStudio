@@ -26,11 +26,17 @@ export default function SignupPage() {
   const [resolvedPostalCode, setResolvedPostalCode] = useState("");
   const [isSearchingPostalCode, setIsSearchingPostalCode] = useState(false);
   const [unitNumber, setUnitNumber] = useState("");
-  const [addressSource, setAddressSource] = useState<"manual" | "postal" | "geolocation">("manual");
+  const [addressSource, setAddressSource] = useState<
+    "manual" | "postal" | "geolocation"
+  >("manual");
 
   const getPasswordStrength = (
-    password: string
-  ): { strength: "weak" | "medium" | "strong"; score: number; feedback: string } => {
+    password: string,
+  ): {
+    strength: "weak" | "medium" | "strong";
+    score: number;
+    feedback: string;
+  } => {
     if (!password) {
       return { strength: "weak", score: 0, feedback: "" };
     }
@@ -67,13 +73,14 @@ export default function SignupPage() {
     return {
       strength,
       score,
-      feedback: feedback.length > 0 ? `Add: ${feedback.slice(0, 2).join(", ")}` : "",
+      feedback:
+        feedback.length > 0 ? `Add: ${feedback.slice(0, 2).join(", ")}` : "",
     };
   };
 
   const passwordStrength = useMemo(
     () => getPasswordStrength(formData.password),
-    [formData.password]
+    [formData.password],
   );
 
   const getCurrentLocation = async () => {
@@ -97,7 +104,7 @@ export default function SignupPage() {
               headers: {
                 "User-Agent": "SandyPOS/1.0", // Required by Nominatim
               },
-            }
+            },
           );
 
           if (!response.ok) {
@@ -128,7 +135,8 @@ export default function SignupPage() {
         let errorMessage = "Failed to get your location. ";
         switch (error.code) {
           case error.PERMISSION_DENIED:
-            errorMessage += "Please allow location access in your browser settings.";
+            errorMessage +=
+              "Please allow location access in your browser settings.";
             break;
           case error.POSITION_UNAVAILABLE:
             errorMessage += "Location information is unavailable.";
@@ -147,7 +155,7 @@ export default function SignupPage() {
         enableHighAccuracy: true,
         timeout: 10000,
         maximumAge: 0,
-      }
+      },
     );
   };
 
@@ -164,7 +172,9 @@ export default function SignupPage() {
       parts.push(result.ROAD_NAME);
     }
 
-    const formatted = parts.filter((part) => part && part.toUpperCase() !== "NIL").join(", ");
+    const formatted = parts
+      .filter((part) => part && part.toUpperCase() !== "NIL")
+      .join(", ");
     return (
       formatted ||
       (result.ADDRESS && result.ADDRESS.toUpperCase() !== "NIL"
@@ -186,14 +196,16 @@ export default function SignupPage() {
 
     try {
       const oneMapResponse = await fetch(
-        `https://www.onemap.gov.sg/api/common/elastic/search?searchVal=${encodeURIComponent(code)}&returnGeom=Y&getAddrDetails=Y&pageNum=1`
+        `https://www.onemap.gov.sg/api/common/elastic/search?searchVal=${encodeURIComponent(code)}&returnGeom=Y&getAddrDetails=Y&pageNum=1`,
       );
 
       if (oneMapResponse.ok) {
         const oneMapData = await oneMapResponse.json();
 
         if (oneMapData.results && oneMapData.results.length > 0) {
-          const exactMatch = oneMapData.results.find((r: any) => r.POSTAL === code);
+          const exactMatch = oneMapData.results.find(
+            (r: any) => r.POSTAL === code,
+          );
           const result = exactMatch || oneMapData.results[0];
 
           let formattedAddress = formatOneMapAddress(result);
@@ -232,7 +244,7 @@ export default function SignupPage() {
           headers: {
             "User-Agent": "SandyPOS/1.0", // Required by Nominatim
           },
-        }
+        },
       );
 
       if (!response.ok) {
@@ -247,7 +259,8 @@ export default function SignupPage() {
 
         if (addr.house_number && addr.house_number.toUpperCase() !== "NIL")
           formattedAddr += `${addr.house_number} `;
-        if (addr.road && addr.road.toUpperCase() !== "NIL") formattedAddr += `${addr.road}, `;
+        if (addr.road && addr.road.toUpperCase() !== "NIL")
+          formattedAddr += `${addr.road}, `;
         if (addr.suburb || addr.neighbourhood) {
           const suburb = addr.suburb || addr.neighbourhood;
           if (suburb.toUpperCase() !== "NIL") formattedAddr += `${suburb}, `;
@@ -289,7 +302,9 @@ export default function SignupPage() {
       }
     } catch (error) {
       console.error("Postal code search error:", error);
-      setPostalCodeError("Failed to find address for this postal code. Please enter manually.");
+      setPostalCodeError(
+        "Failed to find address for this postal code. Please enter manually.",
+      );
     } finally {
       setIsSearchingPostalCode(false);
     }
@@ -378,11 +393,12 @@ export default function SignupPage() {
     }
 
     try {
-      const { data: existingCustomer, error: customerCheckError } = await supabase
-        .from("customers")
-        .select("email")
-        .eq("email", formData.email)
-        .maybeSingle();
+      const { data: existingCustomer, error: customerCheckError } =
+        await supabase
+          .from("customers")
+          .select("email")
+          .eq("email", formData.email)
+          .maybeSingle();
 
       if (customerCheckError && customerCheckError.code !== "PGRST116") {
         throw customerCheckError;
@@ -392,10 +408,12 @@ export default function SignupPage() {
         throw new Error("An account with this email already exists");
       }
 
-      const { data: authData, error: signUpError } = await supabase.auth.signUp({
-        email: formData.email,
-        password: formData.password,
-      });
+      const { data: authData, error: signUpError } = await supabase.auth.signUp(
+        {
+          email: formData.email,
+          password: formData.password,
+        },
+      );
 
       if (signUpError) {
         if (signUpError.message.includes("already registered")) {
@@ -415,7 +433,9 @@ export default function SignupPage() {
         created_at: new Date().toISOString(),
       };
 
-      const { error: userError } = await supabase.from("users").insert([userData]);
+      const { error: userError } = await supabase
+        .from("users")
+        .insert([userData]);
 
       if (userError) throw userError;
 
@@ -423,7 +443,10 @@ export default function SignupPage() {
       if (unitNumber && unitNumber.trim()) {
         if (finalAddress && !finalAddress.includes(unitNumber.trim())) {
           if (finalAddress.includes("Singapore")) {
-            finalAddress = finalAddress.replace("Singapore", `#${unitNumber.trim()}, Singapore`);
+            finalAddress = finalAddress.replace(
+              "Singapore",
+              `#${unitNumber.trim()}, Singapore`,
+            );
           } else {
             if (postalCode && postalCode.length === 6) {
               finalAddress = `${finalAddress}, #${unitNumber.trim()}, Singapore ${postalCode}`;
@@ -433,7 +456,11 @@ export default function SignupPage() {
           }
         }
       } else {
-        if (postalCode && postalCode.length === 6 && !finalAddress.includes("Singapore")) {
+        if (
+          postalCode &&
+          postalCode.length === 6 &&
+          !finalAddress.includes("Singapore")
+        ) {
           finalAddress = `${finalAddress}, Singapore ${postalCode}`;
         }
       }
@@ -451,12 +478,14 @@ export default function SignupPage() {
         company_name: formData.company_name || null,
       };
 
-      const { error: customerError } = await supabase.from("customers").insert([customerData]);
+      const { error: customerError } = await supabase
+        .from("customers")
+        .insert([customerData]);
 
       if (customerError) throw customerError;
 
       alert(
-        "Account created successfully! Please check your email to verify your account. Your login will be enabled after admin approval."
+        "Account created successfully! Please check your email to verify your account. Your login will be enabled after admin approval.",
       );
       router.push("/login");
     } catch (error) {
@@ -474,7 +503,12 @@ export default function SignupPage() {
           className="absolute top-4 left-4 text-gray-500 hover:text-gray-700 transition-colors"
           onClick={() => router.push("/")}
         >
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg
+            className="w-6 h-6"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
             <path
               d="M15 19l-7-7 7-7"
               strokeLinecap="round"
@@ -485,7 +519,9 @@ export default function SignupPage() {
         </button>
 
         <div className="p-8">
-          <h1 className="text-2xl font-bold text-center mb-8">Register Account</h1>
+          <h1 className="text-2xl font-bold text-center mb-8">
+            Register Account
+          </h1>
 
           <form className="space-y-6" onSubmit={handleSignUp}>
             {error && (
@@ -495,7 +531,10 @@ export default function SignupPage() {
             )}
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2" htmlFor="name">
+              <label
+                className="block text-sm font-medium text-gray-700 mb-2"
+                htmlFor="name"
+              >
                 Full Name
               </label>
               <input
@@ -505,7 +544,9 @@ export default function SignupPage() {
                 placeholder="Enter your full name"
                 type="text"
                 value={formData.name}
-                onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
+                onChange={(e) =>
+                  setFormData((prev) => ({ ...prev, name: e.target.value }))
+                }
               />
             </div>
 
@@ -522,12 +563,20 @@ export default function SignupPage() {
                 placeholder="Enter your company name"
                 type="text"
                 value={formData.company_name}
-                onChange={(e) => setFormData((prev) => ({ ...prev, company_name: e.target.value }))}
+                onChange={(e) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    company_name: e.target.value,
+                  }))
+                }
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2" htmlFor="phone">
+              <label
+                className="block text-sm font-medium text-gray-700 mb-2"
+                htmlFor="phone"
+              >
                 Mobile Number
               </label>
               <input
@@ -537,12 +586,17 @@ export default function SignupPage() {
                 placeholder="Enter your mobile number"
                 type="tel"
                 value={formData.phone}
-                onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
+                onChange={(e) =>
+                  setFormData((prev) => ({ ...prev, phone: e.target.value }))
+                }
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2" htmlFor="postal_code">
+              <label
+                className="block text-sm font-medium text-gray-700 mb-2"
+                htmlFor="postal_code"
+              >
                 Postal Code
               </label>
               <input
@@ -579,10 +633,16 @@ export default function SignupPage() {
                   Searching address...
                 </p>
               )}
-              {postalCode && postalCode.length > 0 && postalCode.length !== 6 && (
-                <p className="text-xs text-red-600 mt-1">Postal code must be exactly 6 digits</p>
+              {postalCode &&
+                postalCode.length > 0 &&
+                postalCode.length !== 6 && (
+                  <p className="text-xs text-red-600 mt-1">
+                    Postal code must be exactly 6 digits
+                  </p>
+                )}
+              {postalCodeError && (
+                <p className="text-xs text-red-600 mt-1">{postalCodeError}</p>
               )}
-              {postalCodeError && <p className="text-xs text-red-600 mt-1">{postalCodeError}</p>}
               {postalCode &&
                 postalCode.length === 6 &&
                 !isSearchingPostalCode &&
@@ -596,7 +656,10 @@ export default function SignupPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2" htmlFor="unit_number">
+              <label
+                className="block text-sm font-medium text-gray-700 mb-2"
+                htmlFor="unit_number"
+              >
                 Unit Number (Optional)
               </label>
               <input
@@ -611,7 +674,10 @@ export default function SignupPage() {
 
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="block text-sm font-medium text-gray-700" htmlFor="address">
+                <label
+                  className="block text-sm font-medium text-gray-700"
+                  htmlFor="address"
+                >
                   Address
                 </label>
                 <button
@@ -685,7 +751,7 @@ export default function SignupPage() {
                         if (displayAddress.includes("Singapore")) {
                           displayAddress = displayAddress.replace(
                             "Singapore",
-                            `#${unitNumber.trim()}, Singapore`
+                            `#${unitNumber.trim()}, Singapore`,
                           );
                         } else {
                           displayAddress = `${displayAddress}, #${unitNumber.trim()}`;
@@ -707,12 +773,17 @@ export default function SignupPage() {
                     setFormData((prev) => ({ ...prev, address: baseAddress }));
                   }}
                 />
-                {locationError && <p className="text-xs text-red-600">{locationError}</p>}
+                {locationError && (
+                  <p className="text-xs text-red-600">{locationError}</p>
+                )}
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2" htmlFor="email">
+              <label
+                className="block text-sm font-medium text-gray-700 mb-2"
+                htmlFor="email"
+              >
                 Email Address
               </label>
               <input
@@ -722,12 +793,17 @@ export default function SignupPage() {
                 placeholder="Enter your email"
                 type="email"
                 value={formData.email}
-                onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
+                onChange={(e) =>
+                  setFormData((prev) => ({ ...prev, email: e.target.value }))
+                }
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2" htmlFor="password">
+              <label
+                className="block text-sm font-medium text-gray-700 mb-2"
+                htmlFor="password"
+              >
                 Password
               </label>
               <input
@@ -738,7 +814,9 @@ export default function SignupPage() {
                 placeholder="Enter your password (minimum 8 characters)"
                 type="password"
                 value={formData.password}
-                onChange={(e) => setFormData((prev) => ({ ...prev, password: e.target.value }))}
+                onChange={(e) =>
+                  setFormData((prev) => ({ ...prev, password: e.target.value }))
+                }
               />
               {formData.password && (
                 <div className="mt-2">
@@ -774,7 +852,9 @@ export default function SignupPage() {
                   </div>
 
                   {passwordStrength.feedback && (
-                    <p className="text-xs text-gray-500 mt-1">{passwordStrength.feedback}</p>
+                    <p className="text-xs text-gray-500 mt-1">
+                      {passwordStrength.feedback}
+                    </p>
                   )}
                 </div>
               )}
@@ -787,11 +867,18 @@ export default function SignupPage() {
                 id="whatsapp_notifications"
                 type="checkbox"
                 onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, whatsapp_notifications: e.target.checked }))
+                  setFormData((prev) => ({
+                    ...prev,
+                    whatsapp_notifications: e.target.checked,
+                  }))
                 }
               />
-              <label className="ml-2 block text-sm text-gray-700" htmlFor="whatsapp_notifications">
-                I want to receive WhatsApp notifications about my orders and updates
+              <label
+                className="ml-2 block text-sm text-gray-700"
+                htmlFor="whatsapp_notifications"
+              >
+                I want to receive WhatsApp notifications about my orders and
+                updates
               </label>
             </div>
 

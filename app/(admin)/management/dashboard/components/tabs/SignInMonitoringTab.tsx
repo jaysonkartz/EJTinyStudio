@@ -14,7 +14,9 @@ export default function SignInMonitoringTab() {
       initial={{ opacity: 0, y: 20 }}
     >
       <div className="flex justify-between items-center">
-        <h2 className="text-xl font-bold text-gray-900 sm:text-2xl">{t("title")}</h2>
+        <h2 className="text-xl font-bold text-gray-900 sm:text-2xl">
+          {t("title")}
+        </h2>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 min-w-0">
@@ -32,7 +34,9 @@ export default function SignInMonitoringTab() {
         </div>
         <div className="min-w-0">
           <div className="bg-white p-4 rounded-lg shadow">
-            <h3 className="text-lg font-medium text-gray-900 mb-4">{t("quickActions")}</h3>
+            <h3 className="text-lg font-medium text-gray-900 mb-4">
+              {t("quickActions")}
+            </h3>
             <div className="space-y-2">
               <a
                 className="block w-full px-4 py-2 text-left text-sm text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-md"

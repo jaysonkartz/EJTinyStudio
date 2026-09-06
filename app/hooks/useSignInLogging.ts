@@ -3,16 +3,32 @@ import { SignInLogger, SignInData } from "@/app/lib/signin-logger";
 
 export interface UseSignInLoggingReturn {
   logSignIn: (
-    data: Omit<SignInData, "userId" | "email"> & { userId: string; email: string }
+    data: Omit<SignInData, "userId" | "email"> & {
+      userId: string;
+      email: string;
+    },
   ) => Promise<void>;
-  logSignInSuccess: (userId: string, email: string, sessionId?: string) => Promise<void>;
-  logSignInFailure: (userId: string, email: string, failureReason: string) => Promise<void>;
+  logSignInSuccess: (
+    userId: string,
+    email: string,
+    sessionId?: string,
+  ) => Promise<void>;
+  logSignInFailure: (
+    userId: string,
+    email: string,
+    failureReason: string,
+  ) => Promise<void>;
   getUserSignInHistory: (userId: string, limit?: number) => Promise<any[]>;
 }
 
 export const useSignInLogging = (): UseSignInLoggingReturn => {
   const logSignIn = useCallback(
-    async (data: Omit<SignInData, "userId" | "email"> & { userId: string; email: string }) => {
+    async (
+      data: Omit<SignInData, "userId" | "email"> & {
+        userId: string;
+        email: string;
+      },
+    ) => {
       try {
         const userAgent = navigator.userAgent;
         const deviceInfo = SignInLogger.getDeviceInfo(userAgent);
@@ -28,7 +44,7 @@ export const useSignInLogging = (): UseSignInLoggingReturn => {
         console.error("Error logging sign-in:", error);
       }
     },
-    []
+    [],
   );
 
   const logSignInSuccess = useCallback(
@@ -46,7 +62,7 @@ export const useSignInLogging = (): UseSignInLoggingReturn => {
         console.error("Error in logSignInSuccess:", error);
       }
     },
-    [logSignIn]
+    [logSignIn],
   );
 
   const logSignInFailure = useCallback(
@@ -65,12 +81,15 @@ export const useSignInLogging = (): UseSignInLoggingReturn => {
         console.warn("Failed to log sign-in failure:", error);
       }
     },
-    [logSignIn]
+    [logSignIn],
   );
 
-  const getUserSignInHistory = useCallback(async (userId: string, limit: number = 10) => {
-    return await SignInLogger.getUserSignInHistory(userId, limit);
-  }, []);
+  const getUserSignInHistory = useCallback(
+    async (userId: string, limit: number = 10) => {
+      return await SignInLogger.getUserSignInHistory(userId, limit);
+    },
+    [],
+  );
 
   return {
     logSignIn,

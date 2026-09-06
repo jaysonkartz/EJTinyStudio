@@ -40,11 +40,13 @@ export type UseProductsOptions = {
 export const useProducts = (
   selectedCategory: string,
   isEnglish: boolean,
-  session: Session | null,
-  options?: UseProductsOptions
+  _session: Session | null,
+  options?: UseProductsOptions,
 ): UseProductsReturn => {
   const initialProducts = options?.initialProducts;
-  const [products, setProducts] = useState<Product[]>(() => initialProducts ?? []);
+  const [products, setProducts] = useState<Product[]>(
+    () => initialProducts ?? [],
+  );
   const [loading, setLoading] = useState(() => initialProducts === undefined);
   const skipInitialClientFetch = useRef(initialProducts !== undefined);
   const [error, setError] = useState<string | null>(null);
@@ -66,7 +68,10 @@ export const useProducts = (
     let filtered = products;
 
     if (selectedCategory && selectedCategory !== "all") {
-      const selectedIds = selectedCategory.split(",").map((id) => id.trim()).filter(Boolean);
+      const selectedIds = selectedCategory
+        .split(",")
+        .map((id) => id.trim())
+        .filter(Boolean);
 
       filtered = filtered.filter((product) => {
         const productCategory = product.Category;
@@ -92,11 +97,14 @@ export const useProducts = (
       const searchLower = searchTerm.toLowerCase();
       filtered = filtered.filter((product) => {
         return (
-          (product.Product && String(product.Product).toLowerCase().includes(searchLower)) ||
-          (product.Product_CH && String(product.Product_CH).toLowerCase().includes(searchLower)) ||
+          (product.Product &&
+            String(product.Product).toLowerCase().includes(searchLower)) ||
+          (product.Product_CH &&
+            String(product.Product_CH).toLowerCase().includes(searchLower)) ||
           (product["Item Code"] &&
             String(product["Item Code"]).toLowerCase().includes(searchLower)) ||
-          (product.Category && String(product.Category).toLowerCase().includes(searchLower))
+          (product.Category &&
+            String(product.Category).toLowerCase().includes(searchLower))
         );
       });
     }
@@ -106,67 +114,68 @@ export const useProducts = (
 
   const productGroups = useMemo(() => {
     const normalizeKeyPart = (value?: string | null) =>
-      String(value || "").trim().toLowerCase();
-  
+      String(value || "")
+        .trim()
+        .toLowerCase();
+
     const categoryGroups: Record<string, Product[]> = {};
-  
+
     filteredProducts.forEach((p) => {
       const englishCategory = getCategoryName(p.Category);
       const chineseCategory =
         CATEGORY_ID_NAME_MAP_CH[String(p.Category)] || englishCategory;
-  
+
       const category = isEnglish ? englishCategory : chineseCategory;
-  
+
       if (!categoryGroups[category]) {
         categoryGroups[category] = [];
       }
-  
+
       categoryGroups[category].push(p);
     });
-  
+
     const result: ProductGroup[] = [];
-  
+
     Object.entries(categoryGroups).forEach(([category, categoryProducts]) => {
       const englishNameCounts: Record<string, number> = {};
-  
+
       categoryProducts.forEach((p) => {
         const englishName = normalizeKeyPart(p.Product);
         englishNameCounts[englishName] =
           (englishNameCounts[englishName] || 0) + 1;
       });
-  
+
       const groupedByTitle: Record<
         string,
         { title: string; products: Product[] }
       > = {};
-  
+
       categoryProducts.forEach((p) => {
         const title = isEnglish ? p.Product : p.Product_CH || p.Product;
-  
+
         const englishName = normalizeKeyPart(p.Product);
         const chineseName = normalizeKeyPart(p.Product_CH);
-  
-        const hasEnglishCollision =
-          (englishNameCounts[englishName] || 0) > 1;
-  
+
+        const hasEnglishCollision = (englishNameCounts[englishName] || 0) > 1;
+
         const groupKey = hasEnglishCollision
           ? `${englishName}::${chineseName || `id:${p.id}`}`
           : `${englishName}::${chineseName}`;
-  
+
         if (!groupedByTitle[groupKey]) {
           groupedByTitle[groupKey] = {
             title,
             products: [],
           };
         }
-  
+
         groupedByTitle[groupKey].products.push(p);
       });
-  
+
       Object.entries(groupedByTitle).forEach(([groupKey, group]) => {
         const { products } = group;
         const firstProduct = products[0];
-  
+
         result.push({
           groupKey,
           title: isEnglish
@@ -181,9 +190,10 @@ export const useProducts = (
         });
       });
     });
-  
+
     return result.sort((a, b) => {
-      const rank = categoryGridRank(a.categoryId) - categoryGridRank(b.categoryId);
+      const rank =
+        categoryGridRank(a.categoryId) - categoryGridRank(b.categoryId);
       if (rank !== 0) return rank;
 
       return a.title.localeCompare(b.title);
@@ -195,14 +205,15 @@ export const useProducts = (
       setError(null);
 
       if (!isSupabaseConfigured()) {
-        setError("Supabase environment variables not configured. Please set up .env.local file.");
+        setError(
+          "Supabase environment variables not configured. Please set up .env.local file.",
+        );
         setLoading(false);
         return;
       }
 
-      const { data: productsData, error: productsError } = await supabasePublic
-        .from("products")
-        .select(`
+      const { data: productsData, error: productsError } =
+        await supabasePublic.from("products").select(`
           *,
           product_images (
             id,
@@ -217,15 +228,17 @@ export const useProducts = (
         throw productsError;
       }
 
-      const normalizedProducts: Product[] = ((productsData as any[]) || []).map((product) => ({
-        ...product,
-        product_images: [...(product.product_images || [])].sort(
-          (a: ProductImageRow, b: ProductImageRow) => {
-            if (a.is_cover !== b.is_cover) return a.is_cover ? -1 : 1;
-            return (a.sort_order ?? 0) - (b.sort_order ?? 0);
-          }
-        ),
-      }));
+      const normalizedProducts: Product[] = ((productsData as any[]) || []).map(
+        (product) => ({
+          ...product,
+          product_images: [...(product.product_images || [])].sort(
+            (a: ProductImageRow, b: ProductImageRow) => {
+              if (a.is_cover !== b.is_cover) return a.is_cover ? -1 : 1;
+              return (a.sort_order ?? 0) - (b.sort_order ?? 0);
+            },
+          ),
+        }),
+      );
 
       setProducts(normalizedProducts);
     } catch (error) {

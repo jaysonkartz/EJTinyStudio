@@ -77,9 +77,7 @@ export default function ResetPasswordModal({
       setConfirmPassword("");
     } catch (error) {
       setError(
-        error instanceof Error
-          ? error.message
-          : "Unable to reset password."
+        error instanceof Error ? error.message : "Unable to reset password.",
       );
     } finally {
       setIsSubmitting(false);
@@ -89,9 +87,7 @@ export default function ResetPasswordModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
       <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl">
-        <h2 className="text-xl font-semibold text-gray-900">
-          Reset Password
-        </h2>
+        <h2 className="text-xl font-semibold text-gray-900">Reset Password</h2>
 
         <p className="mt-2 text-sm text-gray-600">
           Set a new password for{" "}

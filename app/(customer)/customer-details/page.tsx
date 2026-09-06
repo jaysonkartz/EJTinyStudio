@@ -83,7 +83,10 @@ export default function CustomerDetails() {
         phone: editedCustomer.phone,
       };
 
-      const { error } = await supabase.from("customers").update(updates).eq("user_id", user?.id);
+      const { error } = await supabase
+        .from("customers")
+        .update(updates)
+        .eq("user_id", user?.id);
 
       if (error) throw error;
 
@@ -126,62 +129,66 @@ export default function CustomerDetails() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-  {/* Back Button */}
-  <button
-    className="inline-flex h-12 items-center justify-center rounded-md bg-blue-600 px-5 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700"
-    onClick={() => router.push("/")}
-  >
-    <svg
-      className="mr-2 h-5 w-5"
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M10 19l-7-7m0 0l7-7m-7 7h18"
-      />
-    </svg>
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          {/* Back Button */}
+          <button
+            className="inline-flex h-12 items-center justify-center rounded-md bg-blue-600 px-5 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700"
+            onClick={() => router.push("/")}
+          >
+            <svg
+              className="mr-2 h-5 w-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M10 19l-7-7m0 0l7-7m-7 7h18"
+              />
+            </svg>
 
-    {t("back")}
-  </button>
+            {t("back")}
+          </button>
 
-  {!editMode ? (
-    <button
-      className="inline-flex h-12 items-center justify-center rounded-md bg-green-600 px-5 text-sm font-medium text-white shadow-sm transition hover:bg-green-700"
-      onClick={handleEdit}
-    >
-      {t("edit")}
-    </button>
-  ) : (
-    <div className="flex flex-col gap-3 sm:flex-row">
-      <button
-        className="inline-flex h-12 items-center justify-center rounded-md border border-gray-300 bg-white px-5 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-50"
-        disabled={saving}
-        onClick={handleCancel}
-      >
-        {t("cancel")}
-      </button>
+          {!editMode ? (
+            <button
+              className="inline-flex h-12 items-center justify-center rounded-md bg-green-600 px-5 text-sm font-medium text-white shadow-sm transition hover:bg-green-700"
+              onClick={handleEdit}
+            >
+              {t("edit")}
+            </button>
+          ) : (
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <button
+                className="inline-flex h-12 items-center justify-center rounded-md border border-gray-300 bg-white px-5 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-50"
+                disabled={saving}
+                onClick={handleCancel}
+              >
+                {t("cancel")}
+              </button>
 
-      <button
-        className="inline-flex h-12 items-center justify-center rounded-md bg-green-600 px-5 text-sm font-medium text-white shadow-sm transition hover:bg-green-700 disabled:opacity-50"
-        disabled={saving}
-        onClick={handleSave}
-      >
-        {saving ? t("saving") : t("save")}
-      </button>
-    </div>
-  )}
-</div>
+              <button
+                className="inline-flex h-12 items-center justify-center rounded-md bg-green-600 px-5 text-sm font-medium text-white shadow-sm transition hover:bg-green-700 disabled:opacity-50"
+                disabled={saving}
+                onClick={handleSave}
+              >
+                {saving ? t("saving") : t("save")}
+              </button>
+            </div>
+          )}
+        </div>
 
         <div className="bg-white shadow-xl rounded-lg overflow-hidden">
           <div className="bg-blue-600 px-6 py-4">
             <h1 className="text-2xl font-bold text-white">{t("title")}</h1>
             <p className="text-blue-100 mt-1">
-              {t("memberSince", { date: new Date(customer.created_at).toLocaleDateString(isEnglish ? "en-SG" : "zh-SG") })}
+              {t("memberSince", {
+                date: new Date(customer.created_at).toLocaleDateString(
+                  isEnglish ? "en-SG" : "zh-SG",
+                ),
+              })}
             </p>
           </div>
 
@@ -189,7 +196,9 @@ export default function CustomerDetails() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-6">
                 <div className="bg-gray-50 p-4 rounded-lg">
-                  <h2 className="text-sm font-medium text-gray-500">{t("personalInformation")}</h2>
+                  <h2 className="text-sm font-medium text-gray-500">
+                    {t("personalInformation")}
+                  </h2>
                   <div className="mt-2 space-y-3">
                     <div>
                       <p className="text-sm text-gray-500">{t("fullName")}</p>
@@ -201,53 +210,75 @@ export default function CustomerDetails() {
                           onChange={(e) => handleChange("name", e.target.value)}
                         />
                       ) : (
-                        <p className="text-lg font-medium text-gray-900">{customer.name}</p>
+                        <p className="text-lg font-medium text-gray-900">
+                          {customer.name}
+                        </p>
                       )}
                     </div>
                     <div>
                       <p className="text-sm text-gray-500">{t("email")}</p>
-                      <p className="text-lg font-medium text-gray-900">{customer.email}</p>
+                      <p className="text-lg font-medium text-gray-900">
+                        {customer.email}
+                      </p>
                     </div>
                     <div>
-                      <p className="text-sm text-gray-500">{t("mobileNumber")}</p>
+                      <p className="text-sm text-gray-500">
+                        {t("mobileNumber")}
+                      </p>
                       {editMode ? (
                         <input
                           className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                           type="text"
                           value={editedCustomer.phone ?? ""}
-                          onChange={(e) => handleChange("phone", e.target.value)}
+                          onChange={(e) =>
+                            handleChange("phone", e.target.value)
+                          }
                         />
                       ) : (
-                        <p className="text-lg font-medium text-gray-900">{customer.phone}</p>
+                        <p className="text-lg font-medium text-gray-900">
+                          {customer.phone}
+                        </p>
                       )}
                     </div>
                   </div>
                 </div>
 
                 <div className="bg-gray-50 p-4 rounded-lg">
-                  <h2 className="text-sm font-medium text-gray-500">{t("companyInformation")}</h2>
+                  <h2 className="text-sm font-medium text-gray-500">
+                    {t("companyInformation")}
+                  </h2>
                   <div className="mt-2 space-y-3">
                     <div>
-                      <p className="text-sm text-gray-500">{t("companyName")}</p>
+                      <p className="text-sm text-gray-500">
+                        {t("companyName")}
+                      </p>
                       {editMode ? (
                         <input
                           className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                           type="text"
                           value={editedCustomer.company_name ?? ""}
-                          onChange={(e) => handleChange("company_name", e.target.value)}
+                          onChange={(e) =>
+                            handleChange("company_name", e.target.value)
+                          }
                         />
                       ) : (
-                        <p className="text-lg font-medium text-gray-900">{customer.company_name}</p>
+                        <p className="text-lg font-medium text-gray-900">
+                          {customer.company_name}
+                        </p>
                       )}
                     </div>
                     <div>
-                      <p className="text-sm text-gray-500">{t("companyAddress")}</p>
+                      <p className="text-sm text-gray-500">
+                        {t("companyAddress")}
+                      </p>
                       {editMode ? (
                         <textarea
                           className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                           rows={3}
                           value={editedCustomer.address ?? ""}
-                          onChange={(e) => handleChange("address", e.target.value)}
+                          onChange={(e) =>
+                            handleChange("address", e.target.value)
+                          }
                         />
                       ) : (
                         <p className="text-lg font-medium text-gray-900 whitespace-pre-line">
@@ -261,15 +292,21 @@ export default function CustomerDetails() {
 
               <div className="space-y-6">
                 <div className="bg-gray-50 p-4 rounded-lg">
-                  <h2 className="text-sm font-medium text-gray-500">{t("deliveryInformation")}</h2>
+                  <h2 className="text-sm font-medium text-gray-500">
+                    {t("deliveryInformation")}
+                  </h2>
                   <div className="mt-2">
-                    <p className="text-sm text-gray-500">{t("deliveryAddress")}</p>
+                    <p className="text-sm text-gray-500">
+                      {t("deliveryAddress")}
+                    </p>
                     {editMode ? (
                       <textarea
                         className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                         rows={3}
                         value={editedCustomer.delivery_address ?? ""}
-                        onChange={(e) => handleChange("delivery_address", e.target.value)}
+                        onChange={(e) =>
+                          handleChange("delivery_address", e.target.value)
+                        }
                       />
                     ) : (
                       <p className="text-lg font-medium text-gray-900 whitespace-pre-line">
@@ -280,10 +317,14 @@ export default function CustomerDetails() {
                 </div>
 
                 <div className="bg-gray-50 p-4 rounded-lg">
-                  <h2 className="text-sm font-medium text-gray-500">{t("accountDetails")}</h2>
+                  <h2 className="text-sm font-medium text-gray-500">
+                    {t("accountDetails")}
+                  </h2>
                   <div className="mt-2 space-y-3">
                     <div>
-                      <p className="text-sm text-gray-500">{t("accountStatus")}</p>
+                      <p className="text-sm text-gray-500">
+                        {t("accountStatus")}
+                      </p>
                       <p className="text-lg font-medium text-gray-900">
                         <span
                           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
@@ -297,9 +338,13 @@ export default function CustomerDetails() {
                       </p>
                     </div>
                     <div>
-                      <p className="text-sm text-gray-500">{t("memberSinceLabel")}</p>
+                      <p className="text-sm text-gray-500">
+                        {t("memberSinceLabel")}
+                      </p>
                       <p className="text-lg font-medium text-gray-900">
-                        {new Date(customer.created_at).toLocaleDateString(isEnglish ? "en-SG" : "zh-SG")}
+                        {new Date(customer.created_at).toLocaleDateString(
+                          isEnglish ? "en-SG" : "zh-SG",
+                        )}
                       </p>
                     </div>
                   </div>

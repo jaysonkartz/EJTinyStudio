@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import { useCallback, useState } from "react";
 import Cropper from "react-easy-crop";
 import type { Area } from "react-easy-crop";
 import "react-easy-crop/react-easy-crop.css";
@@ -41,7 +41,7 @@ async function getCroppedImg(imageSrc: string, pixelCrop: Area): Promise<Blob> {
     0,
     0,
     pixelCrop.width,
-    pixelCrop.height
+    pixelCrop.height,
   );
 
   return new Promise((resolve, reject) => {
@@ -54,7 +54,7 @@ async function getCroppedImg(imageSrc: string, pixelCrop: Area): Promise<Blob> {
         resolve(blob);
       },
       "image/jpeg",
-      0.92
+      0.92,
     );
   });
 }
@@ -72,9 +72,12 @@ export default function ImageCropEditor({
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const onCropComplete = useCallback((_croppedArea: Area, croppedAreaPixels: Area) => {
-    setCroppedAreaPixels(croppedAreaPixels);
-  }, []);
+  const onCropComplete = useCallback(
+    (_croppedArea: Area, croppedAreaPixels: Area) => {
+      setCroppedAreaPixels(croppedAreaPixels);
+    },
+    [],
+  );
 
   if (!isOpen) return null;
 
@@ -141,7 +144,9 @@ export default function ImageCropEditor({
         </div>
 
         <div className="space-y-2 border-t p-4">
-          <label className="block text-sm font-medium text-gray-700">Zoom</label>
+          <label className="block text-sm font-medium text-gray-700">
+            Zoom
+          </label>
           <input
             className="w-full"
             max={3}

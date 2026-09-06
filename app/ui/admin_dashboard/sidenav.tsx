@@ -12,12 +12,16 @@ export default function SideNav() {
   const { toggleLanguage } = useLanguage();
   return (
     <div className="flex h-full flex-col px-3 py-4 md:px-2">
-<div className="mb-2 flex min-h-[130px] items-center justify-center rounded-md bg-yellow-800 p-3 md:min-h-[160px]">
-  <CompanyLogo />
-</div>
+      <div className="mb-2 flex min-h-[130px] items-center justify-center rounded-md bg-yellow-800 p-3 md:min-h-[160px]">
+        <CompanyLogo />
+      </div>
       <div className="flex flex-wrap flex-row justify-between space-x-2 md:flex-col md:space-x-0 md:space-y-2">
         <NavLinks />
-        <button type="button" onClick={toggleLanguage} className="flex h-[48px] w-full items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-sky-100 hover:text-blue-600 md:justify-start md:p-2 md:px-3">
+        <button
+          type="button"
+          onClick={toggleLanguage}
+          className="flex h-[48px] w-full items-center justify-center gap-2 rounded-md bg-gray-50 p-3 text-sm font-medium hover:bg-sky-100 hover:text-blue-600 md:justify-start md:p-2 md:px-3"
+        >
           <LanguageIcon className="w-6" />
           <span className="hidden md:block">{t("language")}</span>
         </button>

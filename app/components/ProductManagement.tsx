@@ -1,9 +1,21 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { motion, AnimatePresence as FramerAnimatePresence } from "framer-motion";
+import {
+  motion,
+  AnimatePresence as FramerAnimatePresence,
+} from "framer-motion";
 import { supabase } from "@/app/lib/supabaseClient";
-import { Plus, Edit3, Trash2, Search, Camera, Image as ImageIcon, Eye, EyeOff } from "lucide-react";
+import {
+  Plus,
+  Edit3,
+  Trash2,
+  Search,
+  Camera,
+  Image as ImageIcon,
+  Eye,
+  EyeOff,
+} from "lucide-react";
 import EditProductModal from "./EditProductModal";
 import ProductPhotoEditor from "./ProductPhotoEditor";
 import ProductImage from "./ProductImage";
@@ -48,9 +60,9 @@ export default function ProductManagement() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [isAddingProduct, setIsAddingProduct] = useState(false);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isPhotoEditorOpen, setIsPhotoEditorOpen] = useState(false);
-  const [selectedProductForPhoto, setSelectedProductForPhoto] = useState<Product | null>(null);
+  const [selectedProductForPhoto, setSelectedProductForPhoto] =
+    useState<Product | null>(null);
   const [showImages, setShowImages] = useState(true);
   const latestFetchIdRef = useRef(0);
 
@@ -64,7 +76,7 @@ export default function ProductManagement() {
       let query = supabase
         .from("products")
         .select(
-          'id, Product, Product_CH, Category, "Item Code", price, UOM, Country, Variation, weight, stock_quantity, image_url, created_at, updated_at'
+          'id, Product, Product_CH, Category, "Item Code", price, UOM, Country, Variation, weight, stock_quantity, image_url, created_at, updated_at',
         )
         .order("created_at", { ascending: false });
 
@@ -93,7 +105,7 @@ export default function ProductManagement() {
         variantsByProductId = safeVariants.reduce(
           (
             acc: Record<number, ProductVariant[]>,
-            variant: ProductVariant & { product_id: number }
+            variant: ProductVariant & { product_id: number },
           ) => {
             if (!acc[variant.product_id]) {
               acc[variant.product_id] = [];
@@ -101,7 +113,7 @@ export default function ProductManagement() {
             acc[variant.product_id].push(variant);
             return acc;
           },
-          {}
+          {},
         );
       }
 
@@ -149,9 +161,10 @@ export default function ProductManagement() {
   const filteredProducts = products.filter(
     (product) =>
       product.Product.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (product.Product_CH && product.Product_CH.toLowerCase().includes(searchTerm.toLowerCase())) ||
+      (product.Product_CH &&
+        product.Product_CH.toLowerCase().includes(searchTerm.toLowerCase())) ||
       product["Item Code"].toLowerCase().includes(searchTerm.toLowerCase()) ||
-      product.Category.toLowerCase().includes(searchTerm.toLowerCase())
+      product.Category.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   const handleProductUpdate = useCallback(
@@ -167,13 +180,14 @@ export default function ProductManagement() {
       if (error) throw error;
 
       setProducts((prev) =>
-        prev.map((product) => (product.id === productId ? { ...product, ...updatedData } : product))
+        prev.map((product) =>
+          product.id === productId ? { ...product, ...updatedData } : product,
+        ),
       );
 
       setEditingProduct(null);
-      setIsEditModalOpen(false);
     },
-    []
+    [],
   );
 
   const handleProductCreate = useCallback(
@@ -193,8 +207,13 @@ export default function ProductManagement() {
       if (duplicateError) throw duplicateError;
       if (duplicate) throw new Error(`Item Code ${itemCode} already exists`);
 
-      const { variants: _variants, id: _id, created_at: _createdAt, updated_at: _updatedAt, ...insertData } =
-        newProduct as Partial<Product>;
+      const {
+        variants: _variants,
+        id: _id,
+        created_at: _createdAt,
+        updated_at: _updatedAt,
+        ...insertData
+      } = newProduct as Partial<Product>;
 
       const { error: insertError } = await supabase.from("products").insert({
         ...insertData,
@@ -212,14 +231,17 @@ export default function ProductManagement() {
       await fetchProducts();
       setIsAddingProduct(false);
     },
-    [fetchProducts]
+    [fetchProducts],
   );
 
   const handleProductDelete = useCallback(async (productId: number) => {
     if (!confirm("Are you sure you want to delete this product?")) return;
 
     try {
-      const { error } = await supabase.from("products").delete().eq("id", productId);
+      const { error } = await supabase
+        .from("products")
+        .delete()
+        .eq("id", productId);
 
       if (error) throw error;
 
@@ -242,12 +264,12 @@ export default function ProductManagement() {
           prev.map((product) =>
             product.id === selectedProductForPhoto.id
               ? { ...product, image_url: imageUrl }
-              : product
-          )
+              : product,
+          ),
         );
       }
     },
-    [selectedProductForPhoto]
+    [selectedProductForPhoto],
   );
 
   const getImageSource = (product: Product) => {
@@ -331,7 +353,11 @@ export default function ProductManagement() {
           className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
           onClick={() => setShowImages(!showImages)}
         >
-          {showImages ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+          {showImages ? (
+            <EyeOff className="w-4 h-4" />
+          ) : (
+            <Eye className="w-4 h-4" />
+          )}
           {showImages ? t("hideImages") : t("showImages")}
         </button>
       </div>
@@ -379,14 +405,15 @@ export default function ProductManagement() {
 
               <div className="p-4">
                 <div className="flex items-start justify-between mb-2">
-                  <h3 className="font-semibold text-gray-900 truncate flex-1">{product.Product}</h3>
+                  <h3 className="font-semibold text-gray-900 truncate flex-1">
+                    {product.Product}
+                  </h3>
                   <div className="flex gap-1 ml-2">
                     <button
                       className="text-blue-500 hover:text-blue-700 transition-colors"
                       title="Edit product"
                       onClick={() => {
                         setEditingProduct(product);
-                        setIsEditModalOpen(true);
                       }}
                     >
                       <Edit3 className="w-4 h-4" />
@@ -401,8 +428,12 @@ export default function ProductManagement() {
                   </div>
                 </div>
 
-                <p className="text-sm text-gray-500 mb-2">{product["Item Code"]}</p>
-                <p className="text-sm text-gray-600 mb-2">{getCategoryName(product.Category)}</p>
+                <p className="text-sm text-gray-500 mb-2">
+                  {product["Item Code"]}
+                </p>
+                <p className="text-sm text-gray-600 mb-2">
+                  {getCategoryName(product.Category)}
+                </p>
 
                 <div className="flex items-center justify-between">
                   <span className="text-lg font-bold text-gray-900">
@@ -412,7 +443,9 @@ export default function ProductManagement() {
                 </div>
 
                 {product.stock_quantity !== undefined && (
-                  <p className="text-sm text-gray-500 mt-1">{t("stock", { count: product.stock_quantity })}</p>
+                  <p className="text-sm text-gray-500 mt-1">
+                    {t("stock", { count: product.stock_quantity })}
+                  </p>
                 )}
               </div>
             </motion.div>
@@ -423,7 +456,9 @@ export default function ProductManagement() {
       {filteredProducts.length === 0 && !loading && (
         <div className="text-center py-12">
           <ImageIcon className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">{t("noProducts")}</h3>
+          <h3 className="text-lg font-medium text-gray-900 mb-2">
+            {t("noProducts")}
+          </h3>
           <p className="text-gray-500">
             {searchTerm || selectedCategory !== "all"
               ? t("adjustSearch")
@@ -437,7 +472,6 @@ export default function ProductManagement() {
           product={editingProduct}
           onClose={() => {
             setEditingProduct(null);
-            setIsEditModalOpen(false);
           }}
           onRefetchProducts={fetchProducts}
           onUpdate={handleProductUpdate}

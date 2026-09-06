@@ -46,7 +46,9 @@ export default function HistoryTab(props: HistoryTabProps) {
       initial={{ opacity: 0, y: 20 }}
     >
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold sm:text-2xl">{t("transactionHistory")}</h2>
+        <h2 className="text-xl font-semibold sm:text-2xl">
+          {t("transactionHistory")}
+        </h2>
       </div>
 
       {isLoading ? (
@@ -57,10 +59,15 @@ export default function HistoryTab(props: HistoryTabProps) {
         <>
           <div className="space-y-3 md:hidden">
             {orderDetails.map((order) => (
-              <article key={order.id} className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+              <article
+                key={order.id}
+                className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+              >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="font-semibold text-gray-900">Sales Order #{order.id}</p>
+                    <p className="font-semibold text-gray-900">
+                      Sales Order #{order.id}
+                    </p>
                     <p className="mt-1 text-xs text-gray-500">
                       {new Date(order.created_at).toLocaleDateString("en-GB")}
                     </p>
@@ -71,8 +78,12 @@ export default function HistoryTab(props: HistoryTabProps) {
                 </div>
 
                 <div className="mt-3 border-t pt-3 text-sm">
-                  <p className="font-medium text-gray-900">{order.customer_name}</p>
-                  {order.customer_phone && <p className="mt-1 text-gray-500">{order.customer_phone}</p>}
+                  <p className="font-medium text-gray-900">
+                    {order.customer_name}
+                  </p>
+                  {order.customer_phone && (
+                    <p className="mt-1 text-gray-500">{order.customer_phone}</p>
+                  )}
                 </div>
 
                 <div className="mt-4 space-y-2">
@@ -86,7 +97,9 @@ export default function HistoryTab(props: HistoryTabProps) {
                     } ${updatingStatus === order.id ? "cursor-not-allowed opacity-50" : ""}`}
                     disabled={updatingStatus === order.id}
                     value={order.status}
-                    onChange={(event) => handleStatusChange(order.id, event.target.value)}
+                    onChange={(event) =>
+                      handleStatusChange(order.id, event.target.value)
+                    }
                   >
                     <option value="pending">{t("pending")}</option>
                     <option value="completed">{t("completed")}</option>
@@ -106,209 +119,232 @@ export default function HistoryTab(props: HistoryTabProps) {
 
           <div className="hidden overflow-hidden rounded-lg bg-white shadow md:block">
             <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-12"></th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Order Number
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Date
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    {t("customer")}
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Amount
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    {t("status")}
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    {t("actions")}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {orderDetails.map((order) => {
-                  const isExpanded = expandedOrderId === order.id;
-                  const items = orderItems[order.id] || [];
-                  return (
-                    <React.Fragment key={order.id}>
-                      <tr
-                        className="hover:bg-gray-50 cursor-pointer"
-                        onClick={() => setExpandedOrderId(isExpanded ? null : order.id)}
-                      >
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <button
-                            className="text-gray-500 hover:text-gray-700 focus:outline-none"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setExpandedOrderId(isExpanded ? null : order.id);
-                            }}
-                          >
-                            <svg
-                              className={`w-5 h-5 transform transition-transform ${isExpanded ? "rotate-180" : ""}`}
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-12"></th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Order Number
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Date
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      {t("customer")}
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Amount
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      {t("status")}
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      {t("actions")}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white divide-y divide-gray-200">
+                  {orderDetails.map((order) => {
+                    const isExpanded = expandedOrderId === order.id;
+                    const items = orderItems[order.id] || [];
+                    return (
+                      <React.Fragment key={order.id}>
+                        <tr
+                          className="hover:bg-gray-50 cursor-pointer"
+                          onClick={() =>
+                            setExpandedOrderId(isExpanded ? null : order.id)
+                          }
+                        >
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <button
+                              className="text-gray-500 hover:text-gray-700 focus:outline-none"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setExpandedOrderId(
+                                  isExpanded ? null : order.id,
+                                );
+                              }}
                             >
-                              <path
-                                d="M19 9l-7 7-7-7"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                              />
-                            </svg>
-                          </button>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap">{order.id}</td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                         {new Date(order.created_at).toLocaleDateString("en-GB")}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          {order.customer_name}
-                          {order.customer_phone ? ` (${order.customer_phone})` : ""}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          ${order.total_amount?.toFixed(2)}
-                        </td>
-                        <td
-                          className="px-6 py-4 whitespace-nowrap"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <select
-                            className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                              order.status === "completed"
-                                ? "bg-green-100 text-green-800"
-                                : order.status === "pending"
-                                  ? "bg-yellow-100 text-yellow-800"
-                                  : "bg-red-100 text-red-800"
-                            } ${updatingStatus === order.id ? "opacity-50 cursor-not-allowed" : ""}`}
-                            disabled={updatingStatus === order.id}
-                            value={order.status}
-                            onChange={(e) => handleStatusChange(order.id, e.target.value)}
+                              <svg
+                                className={`w-5 h-5 transform transition-transform ${isExpanded ? "rotate-180" : ""}`}
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  d="M19 9l-7 7-7-7"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                />
+                              </svg>
+                            </button>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            {order.id}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            {new Date(order.created_at).toLocaleDateString(
+                              "en-GB",
+                            )}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            {order.customer_name}
+                            {order.customer_phone
+                              ? ` (${order.customer_phone})`
+                              : ""}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            ${order.total_amount?.toFixed(2)}
+                          </td>
+                          <td
+                            className="px-6 py-4 whitespace-nowrap"
+                            onClick={(e) => e.stopPropagation()}
                           >
-                            <option value="pending">{t("pending")}</option>
-                            <option value="completed">{t("completed")}</option>
-                            <option value="cancelled">{t("cancelled")}</option>
-                          </select>
-                          {updatingStatus === order.id && (
-                            <span className="ml-2 text-xs text-gray-500">{t("updating")}</span>
-                          )}
-                        </td>
-                        <td
-                          className="px-6 py-4 whitespace-nowrap"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <button
-                            type="button"
-                            className="rounded-md border border-blue-600 px-3 py-1.5 text-sm font-medium text-blue-600 hover:bg-blue-50"
-                            onClick={() => setSelectedOrder(order)}
+                            <select
+                              className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                                order.status === "completed"
+                                  ? "bg-green-100 text-green-800"
+                                  : order.status === "pending"
+                                    ? "bg-yellow-100 text-yellow-800"
+                                    : "bg-red-100 text-red-800"
+                              } ${updatingStatus === order.id ? "opacity-50 cursor-not-allowed" : ""}`}
+                              disabled={updatingStatus === order.id}
+                              value={order.status}
+                              onChange={(e) =>
+                                handleStatusChange(order.id, e.target.value)
+                              }
+                            >
+                              <option value="pending">{t("pending")}</option>
+                              <option value="completed">
+                                {t("completed")}
+                              </option>
+                              <option value="cancelled">
+                                {t("cancelled")}
+                              </option>
+                            </select>
+                            {updatingStatus === order.id && (
+                              <span className="ml-2 text-xs text-gray-500">
+                                {t("updating")}
+                              </span>
+                            )}
+                          </td>
+                          <td
+                            className="px-6 py-4 whitespace-nowrap"
+                            onClick={(e) => e.stopPropagation()}
                           >
-                            {t("viewDetails")}
-                          </button>
-                        </td>
-                      </tr>
-                      {isExpanded && (
-                        <tr>
-                          <td className="px-6 py-4 bg-gray-50" colSpan={7}>
-                            <div className="mt-2">
-                              <div className="mb-4 pb-3 border-b border-gray-200">
-                                <div className="flex items-center space-x-4">
-                                  <div>
-                                    <span className="text-xs font-medium text-gray-500 uppercase">
-                                      Purchase Date:
-                                    </span>
-                                    <p className="text-sm font-semibold text-gray-900 mt-1">
-                                      {new Date(order.created_at).toLocaleString("en-US", {
-                                        year: "numeric",
-                                        month: "long",
-                                        day: "numeric",
-                                        hour: "2-digit",
-                                        minute: "2-digit",
-                                        hour12: true,
-                                      })}
-                                    </p>
-                                  </div>
-                                </div>
-                              </div>
-                              <h4 className="text-sm font-semibold text-gray-700 mb-3">
-                                {t("items")}
-                              </h4>
-                              {items.length > 0 ? (
-                                <div className="overflow-x-auto">
-                                  <table className="min-w-full divide-y divide-gray-200">
-                                    <thead className="bg-gray-100">
-                                      <tr>
-                                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-600 uppercase">
-                                          Product Name
-                                        </th>
-                                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-600 uppercase">
-                                          Product Code
-                                        </th>
-                                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-600 uppercase">
-                                          Quantity
-                                        </th>
-                                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-600 uppercase">
-                                          Unit Price
-                                        </th>
-                                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-600 uppercase">
-                                          Total Price
-                                        </th>
-                                      </tr>
-                                    </thead>
-                                    <tbody className="bg-white divide-y divide-gray-200">
-                                      {items.map((item) => (
-                                        <tr key={item.id} className="hover:bg-gray-50">
-                                          <td className="px-4 py-2 text-sm text-gray-900">
-                                            {item.product_name}
-                                          </td>
-                                          <td className="px-4 py-2 text-sm text-gray-600">
-                                            {item.product_code || "N/A"}
-                                          </td>
-                                          <td className="px-4 py-2 text-sm text-gray-600">
-                                            {item.quantity}
-                                          </td>
-                                          <td className="px-4 py-2 text-sm text-gray-600">
-                                            ${item.price.toFixed(2)}
-                                          </td>
-                                          <td className="px-4 py-2 text-sm font-medium text-gray-900">
-                                            ${item.total_price.toFixed(2)}
-                                          </td>
-                                        </tr>
-                                      ))}
-                                    </tbody>
-                                    <tfoot className="bg-gray-100">
-                                      <tr>
-                                        <td
-                                          className="px-4 py-2 text-sm font-semibold text-gray-700 text-right"
-                                          colSpan={4}
-                                        >
-                                          Order Total:
-                                        </td>
-                                        <td className="px-4 py-2 text-sm font-bold text-gray-900">
-                                          ${order.total_amount.toFixed(2)}
-                                        </td>
-                                      </tr>
-                                    </tfoot>
-                                  </table>
-                                </div>
-                              ) : (
-                                <p className="text-sm text-gray-500">
-                                  No items found for this order.
-                                </p>
-                              )}
-                            </div>
+                            <button
+                              type="button"
+                              className="rounded-md border border-blue-600 px-3 py-1.5 text-sm font-medium text-blue-600 hover:bg-blue-50"
+                              onClick={() => setSelectedOrder(order)}
+                            >
+                              {t("viewDetails")}
+                            </button>
                           </td>
                         </tr>
-                      )}
-                    </React.Fragment>
-                  );
-                })}
-              </tbody>
-            </table>
+                        {isExpanded && (
+                          <tr>
+                            <td className="px-6 py-4 bg-gray-50" colSpan={7}>
+                              <div className="mt-2">
+                                <div className="mb-4 pb-3 border-b border-gray-200">
+                                  <div className="flex items-center space-x-4">
+                                    <div>
+                                      <span className="text-xs font-medium text-gray-500 uppercase">
+                                        Purchase Date:
+                                      </span>
+                                      <p className="text-sm font-semibold text-gray-900 mt-1">
+                                        {new Date(
+                                          order.created_at,
+                                        ).toLocaleString("en-US", {
+                                          year: "numeric",
+                                          month: "long",
+                                          day: "numeric",
+                                          hour: "2-digit",
+                                          minute: "2-digit",
+                                          hour12: true,
+                                        })}
+                                      </p>
+                                    </div>
+                                  </div>
+                                </div>
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">
+                                  {t("items")}
+                                </h4>
+                                {items.length > 0 ? (
+                                  <div className="overflow-x-auto">
+                                    <table className="min-w-full divide-y divide-gray-200">
+                                      <thead className="bg-gray-100">
+                                        <tr>
+                                          <th className="px-4 py-2 text-left text-xs font-medium text-gray-600 uppercase">
+                                            Product Name
+                                          </th>
+                                          <th className="px-4 py-2 text-left text-xs font-medium text-gray-600 uppercase">
+                                            Product Code
+                                          </th>
+                                          <th className="px-4 py-2 text-left text-xs font-medium text-gray-600 uppercase">
+                                            Quantity
+                                          </th>
+                                          <th className="px-4 py-2 text-left text-xs font-medium text-gray-600 uppercase">
+                                            Unit Price
+                                          </th>
+                                          <th className="px-4 py-2 text-left text-xs font-medium text-gray-600 uppercase">
+                                            Total Price
+                                          </th>
+                                        </tr>
+                                      </thead>
+                                      <tbody className="bg-white divide-y divide-gray-200">
+                                        {items.map((item) => (
+                                          <tr
+                                            key={item.id}
+                                            className="hover:bg-gray-50"
+                                          >
+                                            <td className="px-4 py-2 text-sm text-gray-900">
+                                              {item.product_name}
+                                            </td>
+                                            <td className="px-4 py-2 text-sm text-gray-600">
+                                              {item.product_code || "N/A"}
+                                            </td>
+                                            <td className="px-4 py-2 text-sm text-gray-600">
+                                              {item.quantity}
+                                            </td>
+                                            <td className="px-4 py-2 text-sm text-gray-600">
+                                              ${item.price.toFixed(2)}
+                                            </td>
+                                            <td className="px-4 py-2 text-sm font-medium text-gray-900">
+                                              ${item.total_price.toFixed(2)}
+                                            </td>
+                                          </tr>
+                                        ))}
+                                      </tbody>
+                                      <tfoot className="bg-gray-100">
+                                        <tr>
+                                          <td
+                                            className="px-4 py-2 text-sm font-semibold text-gray-700 text-right"
+                                            colSpan={4}
+                                          >
+                                            Order Total:
+                                          </td>
+                                          <td className="px-4 py-2 text-sm font-bold text-gray-900">
+                                            ${order.total_amount.toFixed(2)}
+                                          </td>
+                                        </tr>
+                                      </tfoot>
+                                    </table>
+                                  </div>
+                                ) : (
+                                  <p className="text-sm text-gray-500">
+                                    No items found for this order.
+                                  </p>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           </div>
         </>
@@ -328,7 +364,9 @@ export default function HistoryTab(props: HistoryTabProps) {
               className="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
               disabled={currentPage >= Math.ceil(totalOrders / pageSize)}
               onClick={() =>
-                setCurrentPage((prev) => Math.min(Math.ceil(totalOrders / pageSize), prev + 1))
+                setCurrentPage((prev) =>
+                  Math.min(Math.ceil(totalOrders / pageSize), prev + 1),
+                )
               }
             >
               Next
@@ -337,8 +375,14 @@ export default function HistoryTab(props: HistoryTabProps) {
           <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
             <div>
               <p className="text-sm text-gray-700">
-                Showing <span className="font-medium">{(currentPage - 1) * pageSize + 1}</span> to{" "}
-                <span className="font-medium">{Math.min(currentPage * pageSize, totalOrders)}</span>{" "}
+                Showing{" "}
+                <span className="font-medium">
+                  {(currentPage - 1) * pageSize + 1}
+                </span>{" "}
+                to{" "}
+                <span className="font-medium">
+                  {Math.min(currentPage * pageSize, totalOrders)}
+                </span>{" "}
                 of <span className="font-medium">{totalOrders}</span> results
               </p>
             </div>
@@ -350,7 +394,9 @@ export default function HistoryTab(props: HistoryTabProps) {
                 <button
                   className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                   disabled={currentPage === 1}
-                  onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                  onClick={() =>
+                    setCurrentPage((prev) => Math.max(1, prev - 1))
+                  }
                 >
                   <span className="sr-only">Previous</span>
                   <svg
@@ -367,17 +413,21 @@ export default function HistoryTab(props: HistoryTabProps) {
                     />
                   </svg>
                 </button>
-                {Array.from({ length: Math.ceil(totalOrders / pageSize) }, (_, i) => i + 1)
+                {Array.from(
+                  { length: Math.ceil(totalOrders / pageSize) },
+                  (_, i) => i + 1,
+                )
                   .filter((page) => {
                     const totalPages = Math.ceil(totalOrders / pageSize);
                     if (totalPages <= 7) return true;
                     if (page === 1 || page === totalPages) return true;
-                    if (page >= currentPage - 1 && page <= currentPage + 1) return true;
+                    if (page >= currentPage - 1 && page <= currentPage + 1)
+                      return true;
                     return false;
                   })
                   .map((page, index, array) => {
-                    const totalPages = Math.ceil(totalOrders / pageSize);
-                    const showEllipsisBefore = index > 0 && array[index - 1] !== page - 1;
+                    const showEllipsisBefore =
+                      index > 0 && array[index - 1] !== page - 1;
                     const showEllipsisAfter =
                       index < array.length - 1 && array[index + 1] !== page + 1;
 
@@ -410,7 +460,9 @@ export default function HistoryTab(props: HistoryTabProps) {
                   className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                   disabled={currentPage >= Math.ceil(totalOrders / pageSize)}
                   onClick={() =>
-                    setCurrentPage((prev) => Math.min(Math.ceil(totalOrders / pageSize), prev + 1))
+                    setCurrentPage((prev) =>
+                      Math.min(Math.ceil(totalOrders / pageSize), prev + 1),
+                    )
                   }
                 >
                   <span className="sr-only">Next</span>

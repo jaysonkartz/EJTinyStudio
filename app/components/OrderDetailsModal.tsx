@@ -67,12 +67,15 @@ function parseAttachments(value: unknown): Attachment[] {
     }
 
     const record = file as Record<string, unknown>;
-    const url = String(record.url ?? record.publicUrl ?? record.signedUrl ?? "");
+    const url = String(
+      record.url ?? record.publicUrl ?? record.signedUrl ?? "",
+    );
     const rawName = record.name ?? record.fileName;
     const fallbackName = url.split("/").pop() || `Attachment ${index + 1}`;
 
     return {
-      name: typeof rawName === "string" && rawName.trim() ? rawName : fallbackName,
+      name:
+        typeof rawName === "string" && rawName.trim() ? rawName : fallbackName,
       url: url || undefined,
     };
   });
@@ -125,13 +128,20 @@ export default function OrderDetailsModal({ order, items, onClose }: Props) {
   const status = String(order.status || "").toLowerCase();
   const statusLabel = (() => {
     switch (status) {
-      case "pending": return statusT("pending");
-      case "completed": return statusT("completed");
-      case "cancelled": return statusT("cancelled");
-      case "processing": return statusT("processing");
-      case "shipped": return statusT("shipped");
-      case "paid": return statusT("paid");
-      default: return statusT("unknown");
+      case "pending":
+        return statusT("pending");
+      case "completed":
+        return statusT("completed");
+      case "cancelled":
+        return statusT("cancelled");
+      case "processing":
+        return statusT("processing");
+      case "shipped":
+        return statusT("shipped");
+      case "paid":
+        return statusT("paid");
+      default:
+        return statusT("unknown");
     }
   })();
 
@@ -151,20 +161,29 @@ export default function OrderDetailsModal({ order, items, onClose }: Props) {
       >
         <div className="sticky top-0 z-10 flex items-start justify-between border-b bg-white p-5">
           <div>
-            <h2 id="order-details-title" className="text-xl font-semibold text-gray-900">
+            <h2
+              id="order-details-title"
+              className="text-xl font-semibold text-gray-900"
+            >
               {t("order", { id: order.id })}
             </h2>
             <p className="mt-1 text-sm text-gray-500">
-              {new Date(order.created_at).toLocaleString(isEnglish ? "en-SG" : "zh-SG", {
-                day: "2-digit",
-                month: "2-digit",
-                year: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
+              {new Date(order.created_at).toLocaleString(
+                isEnglish ? "en-SG" : "zh-SG",
+                {
+                  day: "2-digit",
+                  month: "2-digit",
+                  year: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                },
+              )}
             </p>
           </div>
-          <div className="flex items-center gap-2" data-html2canvas-ignore="true">
+          <div
+            className="flex items-center gap-2"
+            data-html2canvas-ignore="true"
+          >
             <button
               type="button"
               className="inline-flex items-center gap-2 rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
@@ -199,13 +218,23 @@ export default function OrderDetailsModal({ order, items, onClose }: Props) {
 
           <section className="grid gap-4 rounded-lg bg-gray-50 p-4 sm:grid-cols-2">
             <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{t("customer")}</p>
-              <p className="mt-1 text-sm font-medium text-gray-900">{order.customer_name || t("notProvided")}</p>
-              <p className="text-sm text-gray-600">{order.customer_phone || t("noPhone")}</p>
+              <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+                {t("customer")}
+              </p>
+              <p className="mt-1 text-sm font-medium text-gray-900">
+                {order.customer_name || t("notProvided")}
+              </p>
+              <p className="text-sm text-gray-600">
+                {order.customer_phone || t("noPhone")}
+              </p>
             </div>
             <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{t("status")}</p>
-              <p className="mt-1 text-sm font-medium text-gray-900">{statusLabel}</p>
+              <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+                {t("status")}
+              </p>
+              <p className="mt-1 text-sm font-medium text-gray-900">
+                {statusLabel}
+              </p>
             </div>
           </section>
 
@@ -221,38 +250,66 @@ export default function OrderDetailsModal({ order, items, onClose }: Props) {
 
           <section className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-lg border p-3">
-              <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{t("paymentTerms")}</p>
+              <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+                {t("paymentTerms")}
+              </p>
               <p className="mt-1 text-sm text-gray-900">{t("notRecorded")}</p>
             </div>
             <div className="rounded-lg border p-3">
-              <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{t("purchaseOrder")}</p>
-              <p className="mt-1 break-words text-sm text-gray-900">{order.purchase_order || t("notProvided")}</p>
+              <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+                {t("purchaseOrder")}
+              </p>
+              <p className="mt-1 break-words text-sm text-gray-900">
+                {order.purchase_order || t("notProvided")}
+              </p>
             </div>
           </section>
 
           <section>
-            <h3 className="text-sm font-semibold text-gray-900">{t("items")}</h3>
+            <h3 className="text-sm font-semibold text-gray-900">
+              {t("items")}
+            </h3>
             <div className="mt-2 divide-y rounded-lg border">
               {items.map((item, index) => {
-                const variation = (isEnglish ? item.variation : item.variation_ch) || item.variation;
-                const country = (isEnglish ? item.country : item.country_ch) || item.country;
+                const variation =
+                  (isEnglish ? item.variation : item.variation_ch) ||
+                  item.variation;
+                const country =
+                  (isEnglish ? item.country : item.country_ch) || item.country;
                 const options = [
                   variation ? `${historyT("variation")}: ${variation}` : null,
                   country ? `${historyT("country")}: ${country}` : null,
                   item.weight ? `${historyT("weight")}: ${item.weight}` : null,
-                ].filter(Boolean).join(" · ");
+                ]
+                  .filter(Boolean)
+                  .join(" · ");
 
                 return (
-                  <div key={`${item.product_id}-${index}`} className="flex justify-between gap-4 p-3 text-sm">
+                  <div
+                    key={`${item.product_id}-${index}`}
+                    className="flex justify-between gap-4 p-3 text-sm"
+                  >
                     <div>
                       <p className="font-medium text-gray-900">
-                        {isEnglish ? item.product_name : item.product_name_ch || item.product_name} × {item.quantity}
+                        {isEnglish
+                          ? item.product_name
+                          : item.product_name_ch || item.product_name}{" "}
+                        × {item.quantity}
                       </p>
-                      {options && <p className="mt-1 text-xs text-gray-500">{options}</p>}
-                      <p className="mt-1 text-xs text-gray-500">{t("each", { price: `$${Number(item.price || 0).toFixed(2)}` })}</p>
+                      {options && (
+                        <p className="mt-1 text-xs text-gray-500">{options}</p>
+                      )}
+                      <p className="mt-1 text-xs text-gray-500">
+                        {t("each", {
+                          price: `$${Number(item.price || 0).toFixed(2)}`,
+                        })}
+                      </p>
                     </div>
                     <p className="shrink-0 font-medium text-gray-900">
-                      ${(Number(item.price || 0) * Number(item.quantity || 0)).toFixed(2)}
+                      $
+                      {(
+                        Number(item.price || 0) * Number(item.quantity || 0)
+                      ).toFixed(2)}
                     </p>
                   </div>
                 );
@@ -265,7 +322,9 @@ export default function OrderDetailsModal({ order, items, onClose }: Props) {
           </section>
 
           <section>
-            <h3 className="text-sm font-semibold text-gray-900">{t("remarks")}</h3>
+            <h3 className="text-sm font-semibold text-gray-900">
+              {t("remarks")}
+            </h3>
             <p className="mt-2 whitespace-pre-wrap rounded-lg border p-3 text-sm text-gray-700">
               {order.remarks || t("noRemarks")}
             </p>
@@ -290,10 +349,13 @@ export default function OrderDetailsModal({ order, items, onClose }: Props) {
                       {file.name}
                     </a>
                   ) : (
-                    <p key={`${file.name}-${index}`} className="break-all rounded-lg border p-3 text-sm text-gray-700">
+                    <p
+                      key={`${file.name}-${index}`}
+                      className="break-all rounded-lg border p-3 text-sm text-gray-700"
+                    >
                       {file.name}
                     </p>
-                  )
+                  ),
                 )}
               </div>
             ) : (

@@ -1,7 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence as FramerAnimatePresence } from "framer-motion";
+import {
+  motion,
+  AnimatePresence as FramerAnimatePresence,
+} from "framer-motion";
 import { Loader2, X, FileText, Upload, MessageSquare } from "lucide-react";
 
 interface Product {
@@ -64,7 +67,8 @@ export const OrderReview = ({
   const getVariationLabel = (product: Product) =>
     (!isEnglish ? product.Variation_CH : product.Variation) ??
     product.Variation ??
-    (product as Product & { variation?: string; variation_name?: string }).variation ??
+    (product as Product & { variation?: string; variation_name?: string })
+      .variation ??
     (product as Product & { variation_name?: string }).variation_name ??
     "";
 
@@ -92,7 +96,9 @@ export const OrderReview = ({
     const originKey = String(rawOrigin).trim();
     const mapped = countryMap[originKey];
     if (mapped) {
-      return isEnglish ? mapped.name || originKey : mapped.chineseName || mapped.name || originKey;
+      return isEnglish
+        ? mapped.name || originKey
+        : mapped.chineseName || mapped.name || originKey;
     }
 
     return originKey;
@@ -104,7 +110,7 @@ export const OrderReview = ({
 
   const subtotal = selectedProducts.reduce(
     (sum, item) => sum + item.product.price * item.quantity,
-    0
+    0,
   );
 
   const gstRate = 0.09; // 9% GST
@@ -124,15 +130,22 @@ export const OrderReview = ({
     <>
       {!embedded && (
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-xl font-semibold">{isEnglish ? "Review Order" : "审核订单"}</h2>
-          <button className="text-gray-500 hover:text-gray-700" onClick={onClose}>
+          <h2 className="text-xl font-semibold">
+            {isEnglish ? "Review Order" : "审核订单"}
+          </h2>
+          <button
+            className="text-gray-500 hover:text-gray-700"
+            onClick={onClose}
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
       )}
 
       <div className="mb-4 p-3 bg-gray-50 rounded-lg">
-        <h3 className="font-semibold mb-2">{isEnglish ? "Company Details" : "客户详情"}</h3>
+        <h3 className="font-semibold mb-2">
+          {isEnglish ? "Company Details" : "客户详情"}
+        </h3>
         <p className="text-sm">
           <strong>{isEnglish ? "Name" : "姓名"}:</strong> {customerName}
         </p>
@@ -145,17 +158,24 @@ export const OrderReview = ({
       </div>
 
       <div className="mb-4">
-        <h3 className="font-semibold mb-2">{isEnglish ? "Order Items" : "订单项目"}</h3>
+        <h3 className="font-semibold mb-2">
+          {isEnglish ? "Order Items" : "订单项目"}
+        </h3>
         {selectedProducts.map(({ product, quantity }) => {
           const variation = getVariationLabel(product);
           const origin = getOriginLabel(product);
           const weight = getWeightLabel(product);
 
           return (
-            <div key={product.id} className="flex justify-between items-start py-2 border-b">
+            <div
+              key={product.id}
+              className="flex justify-between items-start py-2 border-b"
+            >
               <div className="flex-1">
                 <p className="font-medium text-sm">
-                  {isEnglish ? product.Product : product.Product_CH || product.Product}
+                  {isEnglish
+                    ? product.Product
+                    : product.Product_CH || product.Product}
                 </p>
                 {variation && (
                   <p className="text-xs text-gray-500">
@@ -177,7 +197,9 @@ export const OrderReview = ({
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-sm font-medium">${(product.price * quantity).toFixed(2)}</p>
+                <p className="text-sm font-medium">
+                  ${(product.price * quantity).toFixed(2)}
+                </p>
               </div>
             </div>
           );
@@ -207,7 +229,11 @@ export const OrderReview = ({
         </div>
         <textarea
           className="w-full p-2 border rounded-md resize-none"
-          placeholder={isEnglish ? "Enter any special instructions..." : "输入任何特殊说明..."}
+          placeholder={
+            isEnglish
+              ? "Enter any special instructions..."
+              : "输入任何特殊说明..."
+          }
           rows={3}
           value={remarks}
           onChange={(e) => setRemarks(e.target.value)}
@@ -217,7 +243,9 @@ export const OrderReview = ({
       <div className="mb-4">
         <div className="flex items-center gap-2 mb-2">
           <FileText className="w-4 h-4" />
-          <h3 className="font-semibold">{isEnglish ? "Purchase Order" : "采购订单"}</h3>
+          <h3 className="font-semibold">
+            {isEnglish ? "Purchase Order" : "采购订单"}
+          </h3>
         </div>
         <input
           className="w-full p-2 border rounded-md"

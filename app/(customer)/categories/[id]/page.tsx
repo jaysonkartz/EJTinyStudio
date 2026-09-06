@@ -76,7 +76,10 @@ export default function CategoryPage({ params }: { params: { id: string } }) {
     <div className="container mx-auto p-4">
       {category && (
         <div className="mb-8">
-          <button className="mb-4 text-blue-500 hover:text-blue-700" onClick={() => router.back()}>
+          <button
+            className="mb-4 text-blue-500 hover:text-blue-700"
+            onClick={() => router.back()}
+          >
             ← Back to Categories
           </button>
           <div className="relative mb-4 h-[200px] w-[100px] overflow-hidden rounded-lg">
@@ -94,7 +97,10 @@ export default function CategoryPage({ params }: { params: { id: string } }) {
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
         {products.map((product) => (
-          <div key={product.id} className="border rounded-lg overflow-hidden shadow-md">
+          <div
+            key={product.id}
+            className="border rounded-lg overflow-hidden shadow-md"
+          >
             <div className="relative h-[150px] w-full">
               <ProductImage
                 alt={product.title}

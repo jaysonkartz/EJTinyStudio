@@ -42,7 +42,6 @@ export default function PendingApprovalPage() {
 
   useEffect(() => {
     refreshStatus();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleSignOut = async () => {
@@ -53,10 +52,12 @@ export default function PendingApprovalPage() {
   return (
     <div className="min-h-[70vh] flex items-center justify-center">
       <div className="w-full max-w-lg bg-white border rounded-xl shadow-sm p-6">
-        <h1 className="text-2xl font-semibold text-gray-900">Account pending approval</h1>
+        <h1 className="text-2xl font-semibold text-gray-900">
+          Account pending approval
+        </h1>
         <p className="mt-2 text-gray-600">
-          Your account{email ? ` (${email})` : ""} has been created, but it needs admin approval
-          before you can access the system.
+          Your account{email ? ` (${email})` : ""} has been created, but it
+          needs admin approval before you can access the system.
         </p>
 
         <div className="mt-6 flex flex-col gap-3">

@@ -9,24 +9,24 @@ describe("extractCloudinaryPublicId", () => {
   it("parses a versioned Cloudinary URL", () => {
     expect(
       extractCloudinaryPublicId(
-        "https://res.cloudinary.com/demo/image/upload/v1730000000/products/42/abc.jpg"
-      )
+        "https://res.cloudinary.com/demo/image/upload/v1730000000/products/42/abc.jpg",
+      ),
     ).toBe("products/42/abc");
   });
 
   it("parses an unversioned Cloudinary URL", () => {
     expect(
       extractCloudinaryPublicId(
-        "https://res.cloudinary.com/demo/image/upload/products/42/abc.jpg"
-      )
+        "https://res.cloudinary.com/demo/image/upload/products/42/abc.jpg",
+      ),
     ).toBe("products/42/abc");
   });
 
   it("strips transformation segments before the public id", () => {
     expect(
       extractCloudinaryPublicId(
-        "https://res.cloudinary.com/demo/image/upload/c_fill,w_800/v12/products/42/abc.jpg"
-      )
+        "https://res.cloudinary.com/demo/image/upload/c_fill,w_800/v12/products/42/abc.jpg",
+      ),
     ).toBe("products/42/abc");
   });
 
@@ -43,8 +43,8 @@ describe("getImageDeliverySrc", () => {
   it("returns cloudinary from a versioned URL", () => {
     expect(
       getImageDeliverySrc(
-        "https://res.cloudinary.com/demo/image/upload/v1/products/1/x.png"
-      )
+        "https://res.cloudinary.com/demo/image/upload/v1/products/1/x.png",
+      ),
     ).toEqual({ kind: "cloudinary", publicId: "products/1/x" });
   });
 

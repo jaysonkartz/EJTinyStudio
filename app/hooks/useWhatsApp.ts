@@ -34,95 +34,77 @@ export const useWhatsApp = () => {
         inquiryLines.push(
           "",
           "Product details:",
-          `Product: ${productDetails.productName}`
+          `Product: ${productDetails.productName}`,
         );
 
         if (productDetails.variation) {
-          inquiryLines.push(
-            `Variation: ${productDetails.variation}`
-          );
+          inquiryLines.push(`Variation: ${productDetails.variation}`);
         }
 
         if (productDetails.origin) {
-          inquiryLines.push(
-            `Origin: ${productDetails.origin}`
-          );
+          inquiryLines.push(`Origin: ${productDetails.origin}`);
         }
 
         if (productDetails.weight) {
-          inquiryLines.push(
-            `Weight: ${productDetails.weight}`
-          );
+          inquiryLines.push(`Weight: ${productDetails.weight}`);
         }
       }
 
       const message = inquiryLines.join("\n");
 
       const whatsappUrl =
-  `https://wa.me/${WHATSAPP_PHONE_NUMBER}` +
-  `?text=${encodeURIComponent(message)}`;
-
-window.open(
-  whatsappUrl,
-  "_blank",
-  "noopener,noreferrer"
-);
-    },
-    []
-  );
-
-  const sendWhatsAppNotification = useCallback(
-    (orderDetails: OrderDetails) => {
-      const itemLines: string[] = [];
-  
-      orderDetails.items.forEach((item, index) => {
-        itemLines.push(
-          `- ${item.productName} x ${item.quantity} @ $${Number(
-            item.price
-          ).toFixed(2)}`
-        );
-  
-        if (item.variation) {
-          itemLines.push(`  Variation: ${item.variation}`);
-        }
-  
-        if (item.country) {
-          itemLines.push(`  Country: ${item.country}`);
-        }
-  
-        if (item.weight) {
-          itemLines.push(`  Weight: ${item.weight}`);
-        }
-  
-        if (index < orderDetails.items.length - 1) {
-          itemLines.push("");
-        }
-      });
-  
-      const message = [
-        "New Order Notification",
-        `Order ID: ${orderDetails.orderId}`,
-        `Customer: ${orderDetails.customerName}`,
-        `Total Amount: $${Number(orderDetails.totalAmount).toFixed(2)}`,
-        "",
-        "Order Items:",
-        ...itemLines,
-        "",
-
-      ].join("\n");
-  
-      const whatsappUrl =
         `https://wa.me/${WHATSAPP_PHONE_NUMBER}` +
         `?text=${encodeURIComponent(message)}`;
-  
-      window.open(
-        whatsappUrl,
-        "_blank",
-        "noopener,noreferrer"
-      );
+
+      window.open(whatsappUrl, "_blank", "noopener,noreferrer");
     },
-    []
+    [],
   );
+
+  const sendWhatsAppNotification = useCallback((orderDetails: OrderDetails) => {
+    const itemLines: string[] = [];
+
+    orderDetails.items.forEach((item, index) => {
+      itemLines.push(
+        `- ${item.productName} x ${item.quantity} @ $${Number(
+          item.price,
+        ).toFixed(2)}`,
+      );
+
+      if (item.variation) {
+        itemLines.push(`  Variation: ${item.variation}`);
+      }
+
+      if (item.country) {
+        itemLines.push(`  Country: ${item.country}`);
+      }
+
+      if (item.weight) {
+        itemLines.push(`  Weight: ${item.weight}`);
+      }
+
+      if (index < orderDetails.items.length - 1) {
+        itemLines.push("");
+      }
+    });
+
+    const message = [
+      "New Order Notification",
+      `Order ID: ${orderDetails.orderId}`,
+      `Customer: ${orderDetails.customerName}`,
+      `Total Amount: $${Number(orderDetails.totalAmount).toFixed(2)}`,
+      "",
+      "Order Items:",
+      ...itemLines,
+      "",
+    ].join("\n");
+
+    const whatsappUrl =
+      `https://wa.me/${WHATSAPP_PHONE_NUMBER}` +
+      `?text=${encodeURIComponent(message)}`;
+
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+  }, []);
 
   return {
     handleCustomerService,

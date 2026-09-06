@@ -14,7 +14,11 @@ describe("CategoryFilter", () => {
   it("should render all categories option", () => {
     const onCategoryChange = vi.fn();
     render(
-      <CategoryFilter isEnglish={true} selectedCategory="all" onCategoryChange={onCategoryChange} />
+      <CategoryFilter
+        isEnglish={true}
+        selectedCategory="all"
+        onCategoryChange={onCategoryChange}
+      />,
     );
 
     expect(screen.getByText("All Categories")).toBeInTheDocument();
@@ -29,7 +33,7 @@ describe("CategoryFilter", () => {
         isEnglish={false}
         selectedCategory="all"
         onCategoryChange={onCategoryChange}
-      />
+      />,
     );
 
     expect(screen.getByText("所有类别")).toBeInTheDocument();
@@ -38,7 +42,11 @@ describe("CategoryFilter", () => {
   it("should call onCategoryChange when selection changes", () => {
     const onCategoryChange = vi.fn();
     render(
-      <CategoryFilter isEnglish={true} selectedCategory="all" onCategoryChange={onCategoryChange} />
+      <CategoryFilter
+        isEnglish={true}
+        selectedCategory="all"
+        onCategoryChange={onCategoryChange}
+      />,
     );
 
     const select = screen.getByRole("combobox");
@@ -52,7 +60,11 @@ describe("CategoryFilter", () => {
   it("should have correct selected value", () => {
     const onCategoryChange = vi.fn();
     render(
-      <CategoryFilter isEnglish={true} selectedCategory="1" onCategoryChange={onCategoryChange} />
+      <CategoryFilter
+        isEnglish={true}
+        selectedCategory="1"
+        onCategoryChange={onCategoryChange}
+      />,
     );
 
     const select = screen.getByRole("combobox") as HTMLSelectElement;
@@ -62,7 +74,11 @@ describe("CategoryFilter", () => {
   it("should render select element with correct classes", () => {
     const onCategoryChange = vi.fn();
     const { container } = render(
-      <CategoryFilter isEnglish={true} selectedCategory="all" onCategoryChange={onCategoryChange} />
+      <CategoryFilter
+        isEnglish={true}
+        selectedCategory="all"
+        onCategoryChange={onCategoryChange}
+      />,
     );
 
     const select = container.querySelector("select");

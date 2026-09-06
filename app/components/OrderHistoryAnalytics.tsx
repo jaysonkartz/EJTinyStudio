@@ -25,7 +25,7 @@ ChartJS.register(
   Title,
   Tooltip,
   Legend,
-  ArcElement
+  ArcElement,
 );
 
 type OrderSummary = {
@@ -38,17 +38,21 @@ interface OrderHistoryAnalyticsProps {
   orders: OrderSummary[];
 }
 
-export default function OrderHistoryAnalytics({ orders }: OrderHistoryAnalyticsProps) {
+export default function OrderHistoryAnalytics({
+  orders,
+}: OrderHistoryAnalyticsProps) {
   const t = useTranslations("Analytics");
   const statusT = useTranslations("OrderHistory.status");
   const { sortedMonthlyData, statusData, totalSpent } = useMemo(() => {
     const monthlyData = orders.reduce(
       (acc: Record<string, number>, order) => {
-        const month = new Date(order.created_at).toLocaleString("default", { month: "short" });
+        const month = new Date(order.created_at).toLocaleString("default", {
+          month: "short",
+        });
         acc[month] = (acc[month] || 0) + Number(order.total_amount || 0);
         return acc;
       },
-      {} as Record<string, number>
+      {} as Record<string, number>,
     );
 
     const monthOrder = [
@@ -71,7 +75,7 @@ export default function OrderHistoryAnalytics({ orders }: OrderHistoryAnalyticsP
         if (monthlyData[month]) acc[month] = monthlyData[month];
         return acc;
       },
-      {} as Record<string, number>
+      {} as Record<string, number>,
     );
 
     const status = orders.reduce(
@@ -79,10 +83,13 @@ export default function OrderHistoryAnalytics({ orders }: OrderHistoryAnalyticsP
         acc[order.status] = (acc[order.status] || 0) + 1;
         return acc;
       },
-      {} as Record<string, number>
+      {} as Record<string, number>,
     );
 
-    const total = orders.reduce((sum, order) => sum + Number(order.total_amount || 0), 0);
+    const total = orders.reduce(
+      (sum, order) => sum + Number(order.total_amount || 0),
+      0,
+    );
 
     return {
       sortedMonthlyData: sorted,
@@ -132,8 +139,23 @@ export default function OrderHistoryAnalytics({ orders }: OrderHistoryAnalyticsP
           data={{
             labels: Object.keys(statusData).map((status) => {
               const key = status.toLowerCase();
-              return ["pending", "completed", "cancelled", "processing", "shipped", "paid"].includes(key)
-                ? statusT(key as "pending" | "completed" | "cancelled" | "processing" | "shipped" | "paid")
+              return [
+                "pending",
+                "completed",
+                "cancelled",
+                "processing",
+                "shipped",
+                "paid",
+              ].includes(key)
+                ? statusT(
+                    key as
+                      | "pending"
+                      | "completed"
+                      | "cancelled"
+                      | "processing"
+                      | "shipped"
+                      | "paid",
+                  )
                 : status;
             }),
             datasets: [
@@ -160,16 +182,26 @@ export default function OrderHistoryAnalytics({ orders }: OrderHistoryAnalyticsP
 
       <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-white p-6 rounded-lg shadow-xl">
-          <h3 className="text-sm font-medium text-gray-500">{t("totalOrders")}</h3>
+          <h3 className="text-sm font-medium text-gray-500">
+            {t("totalOrders")}
+          </h3>
           <p className="text-2xl font-bold text-gray-900">{orders.length}</p>
         </div>
         <div className="bg-white p-6 rounded-lg shadow-xl">
-          <h3 className="text-sm font-medium text-gray-500">{t("totalSpent")}</h3>
-          <p className="text-2xl font-bold text-gray-900">${totalSpent.toFixed(2)}</p>
+          <h3 className="text-sm font-medium text-gray-500">
+            {t("totalSpent")}
+          </h3>
+          <p className="text-2xl font-bold text-gray-900">
+            ${totalSpent.toFixed(2)}
+          </p>
         </div>
         <div className="bg-white p-6 rounded-lg shadow-xl">
-          <h3 className="text-sm font-medium text-gray-500">{t("averageOrderValue")}</h3>
-          <p className="text-2xl font-bold text-gray-900">${averageOrderValue.toFixed(2)}</p>
+          <h3 className="text-sm font-medium text-gray-500">
+            {t("averageOrderValue")}
+          </h3>
+          <p className="text-2xl font-bold text-gray-900">
+            ${averageOrderValue.toFixed(2)}
+          </p>
         </div>
       </div>
     </div>

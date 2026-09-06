@@ -22,7 +22,7 @@ ChartJS.register(
   Title,
   Tooltip,
   Legend,
-  ArcElement
+  ArcElement,
 );
 
 interface Order {
@@ -35,12 +35,19 @@ interface OrderHistoryChartsProps {
   orders: Order[];
 }
 
-export default function OrderHistoryCharts({ orders }: OrderHistoryChartsProps) {
-  const monthlySales = orders.reduce((acc: { [key: string]: number }, order) => {
-    const month = new Date(order.created_at).toLocaleString("default", { month: "short" });
-    acc[month] = (acc[month] || 0) + order.total_amount;
-    return acc;
-  }, {});
+export default function OrderHistoryCharts({
+  orders,
+}: OrderHistoryChartsProps) {
+  const monthlySales = orders.reduce(
+    (acc: { [key: string]: number }, order) => {
+      const month = new Date(order.created_at).toLocaleString("default", {
+        month: "short",
+      });
+      acc[month] = (acc[month] || 0) + order.total_amount;
+      return acc;
+    },
+    {},
+  );
 
   const orderStatus = orders.reduce((acc: { [key: string]: number }, order) => {
     acc[order.status] = (acc[order.status] || 0) + 1;
@@ -95,7 +102,9 @@ export default function OrderHistoryCharts({ orders }: OrderHistoryChartsProps) 
     <div className="space-y-8">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="bg-white p-6 rounded-lg shadow">
-          <h3 className="text-lg font-medium text-gray-900 mb-4">Monthly Sales</h3>
+          <h3 className="text-lg font-medium text-gray-900 mb-4">
+            Monthly Sales
+          </h3>
           <Line
             data={salesData}
             options={{
@@ -115,7 +124,9 @@ export default function OrderHistoryCharts({ orders }: OrderHistoryChartsProps) 
         </div>
 
         <div className="bg-white p-6 rounded-lg shadow">
-          <h3 className="text-lg font-medium text-gray-900 mb-4">Order Status Distribution</h3>
+          <h3 className="text-lg font-medium text-gray-900 mb-4">
+            Order Status Distribution
+          </h3>
           <Pie
             data={statusData}
             options={{
@@ -130,7 +141,9 @@ export default function OrderHistoryCharts({ orders }: OrderHistoryChartsProps) 
         </div>
 
         <div className="bg-white p-6 rounded-lg shadow md:col-span-2">
-          <h3 className="text-lg font-medium text-gray-900 mb-4">Daily Orders</h3>
+          <h3 className="text-lg font-medium text-gray-900 mb-4">
+            Daily Orders
+          </h3>
           <Bar
             data={ordersData}
             options={{
@@ -158,16 +171,22 @@ export default function OrderHistoryCharts({ orders }: OrderHistoryChartsProps) 
         <div className="bg-white p-6 rounded-lg shadow">
           <h3 className="text-lg font-medium text-gray-900">Total Sales</h3>
           <p className="text-3xl font-bold text-green-600">
-            ${orders.reduce((sum, order) => sum + order.total_amount, 0).toFixed(2)}
+            $
+            {orders
+              .reduce((sum, order) => sum + order.total_amount, 0)
+              .toFixed(2)}
           </p>
         </div>
         <div className="bg-white p-6 rounded-lg shadow">
-          <h3 className="text-lg font-medium text-gray-900">Average Order Value</h3>
+          <h3 className="text-lg font-medium text-gray-900">
+            Average Order Value
+          </h3>
           <p className="text-3xl font-bold text-purple-600">
             $
-            {(orders.reduce((sum, order) => sum + order.total_amount, 0) / orders.length).toFixed(
-              2
-            )}
+            {(
+              orders.reduce((sum, order) => sum + order.total_amount, 0) /
+              orders.length
+            ).toFixed(2)}
           </p>
         </div>
       </div>

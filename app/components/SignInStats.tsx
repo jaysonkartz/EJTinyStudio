@@ -52,7 +52,9 @@ export default function SignInStats({
   if (loading) {
     return (
       <div className="bg-white shadow rounded-lg p-6 min-w-0 max-w-full">
-        <h3 className="text-lg leading-6 font-medium text-gray-900 mb-4">{title}</h3>
+        <h3 className="text-lg leading-6 font-medium text-gray-900 mb-4">
+          {title}
+        </h3>
         <div className="flex items-center justify-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
         </div>
@@ -63,7 +65,9 @@ export default function SignInStats({
   if (error) {
     return (
       <div className="bg-white shadow rounded-lg p-6 min-w-0 max-w-full">
-        <h3 className="text-lg leading-6 font-medium text-gray-900 mb-4">{title}</h3>
+        <h3 className="text-lg leading-6 font-medium text-gray-900 mb-4">
+          {title}
+        </h3>
         <div className="text-red-600 text-center">{error}</div>
       </div>
     );
@@ -76,7 +80,9 @@ export default function SignInStats({
 
   return (
     <div className="bg-white shadow rounded-lg p-6 min-w-0 max-w-full">
-      <h3 className="text-lg leading-6 font-medium text-gray-900 mb-4 break-words">{title}</h3>
+      <h3 className="text-lg leading-6 font-medium text-gray-900 mb-4 break-words">
+        {title}
+      </h3>
 
       <div className="grid grid-cols-2 gap-3 sm:gap-5">
         <div className="bg-blue-50 shadow rounded-lg min-w-0">

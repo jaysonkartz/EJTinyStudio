@@ -1,4 +1,4 @@
-import React, { memo, useMemo } from "react";
+import { memo, useMemo } from "react";
 import type { Product, ProductGroup } from "@/app/types/product";
 import { getCartKey } from "@/app/context/CartContext";
 import { ProductCard } from "./ProductCard";
@@ -18,16 +18,13 @@ interface ProductGridProps {
   selectedProducts: { product: Product; quantity: number }[];
   countryMap: { [key: string]: { name: string; chineseName: string } };
   isLoggingIn: boolean;
-  reorderedProductIds?: number[];
   onOptionChange: (
     title: string,
     type: "variation" | "countryId" | "weight",
-    value: string
+    value: string,
   ) => void;
   onAddToOrder: (product: Product) => void;
   onUpdateQuantity: (cartKey: string, newQuantity: number) => void;
-  onCustomerService: () => void;
-  onOpenPhotoEditor: (product: Product) => void;
   onOpenSignupModal: () => void;
 }
 
@@ -41,12 +38,9 @@ export const ProductGrid = memo<ProductGridProps>(
     selectedProducts,
     countryMap,
     isLoggingIn,
-    reorderedProductIds = [],
     onOptionChange,
     onAddToOrder,
     onUpdateQuantity,
-    onCustomerService,
-    onOpenPhotoEditor,
     onOpenSignupModal,
   }) => {
     const quantityByProductKey = useMemo(() => {
@@ -61,7 +55,11 @@ export const ProductGrid = memo<ProductGridProps>(
     }, [selectedProducts]);
 
     const categoryDisplayGroups = useMemo(() => {
-      const grouped: { categoryId: string; category: string; groups: ProductGroup[] }[] = [];
+      const grouped: {
+        categoryId: string;
+        category: string;
+        groups: ProductGroup[];
+      }[] = [];
       const indexById = new Map<string, number>();
 
       productGroups.forEach((group) => {
@@ -114,7 +112,7 @@ export const ProductGrid = memo<ProductGridProps>(
               </h2>
             </div>
 
-           <div className="grid grid-cols-2 gap-0.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            <div className="grid grid-cols-2 gap-0.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {cards.map(({ group, priority, eager }) => (
                 <ProductCard
                   key={group.groupKey}
@@ -126,12 +124,9 @@ export const ProductGrid = memo<ProductGridProps>(
                   isLoggingIn={isLoggingIn}
                   isSessionValid={isSessionValid}
                   priority={priority}
-                  reorderedProductIds={reorderedProductIds}
                   selectedOptions={selectedOptions}
                   userRole={userRole}
                   onAddToOrder={onAddToOrder}
-                  onCustomerService={onCustomerService}
-                  onOpenPhotoEditor={onOpenPhotoEditor}
                   onOpenSignupModal={onOpenSignupModal}
                   onOptionChange={onOptionChange}
                   onUpdateQuantity={onUpdateQuantity}
@@ -142,7 +137,7 @@ export const ProductGrid = memo<ProductGridProps>(
         ))}
       </div>
     );
-  }
+  },
 );
 
 ProductGrid.displayName = "ProductGrid";

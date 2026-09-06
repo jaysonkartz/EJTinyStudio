@@ -1,6 +1,7 @@
 import { createBrowserClient } from "@supabase/ssr";
 
-const getSupabaseUrl = (): string => (process.env.NEXT_PUBLIC_SUPABASE_URL || "") as string;
+const getSupabaseUrl = (): string =>
+  (process.env.NEXT_PUBLIC_SUPABASE_URL || "") as string;
 const getSupabaseAnonKey = (): string =>
   (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "") as string;
 
@@ -23,14 +24,14 @@ const createSafeFetch = () => {
         console.warn(
           "⚠️ Browser extension may be interfering with network requests.",
           "The app will continue, but some operations may be limited.",
-          "Consider disabling extensions that modify network requests."
+          "Consider disabling extensions that modify network requests.",
         );
         return new Response(
           JSON.stringify({
             error: "extension_fetch_failed",
             message: "Fetch failed due to browser extension interference.",
           }),
-          { status: 503, headers: { "Content-Type": "application/json" } }
+          { status: 503, headers: { "Content-Type": "application/json" } },
         );
       }
 
@@ -40,7 +41,8 @@ const createSafeFetch = () => {
 };
 
 if (!supabaseUrl) {
-  const error = "NEXT_PUBLIC_SUPABASE_URL is not set. Please check your environment variables.";
+  const error =
+    "NEXT_PUBLIC_SUPABASE_URL is not set. Please check your environment variables.";
   if (typeof window === "undefined") {
     throw new Error(error);
   }
@@ -56,39 +58,47 @@ if (!supabaseAnonKey) {
   console.error(error);
 }
 
-export const supabase = createBrowserClient(supabaseUrl || "", supabaseAnonKey || "", {
-  auth: {
-    flowType: "pkce",
-    autoRefreshToken: true,
-    persistSession: true,
-    detectSessionInUrl: true,
+export const supabase = createBrowserClient(
+  supabaseUrl || "",
+  supabaseAnonKey || "",
+  {
+    auth: {
+      flowType: "pkce",
+      autoRefreshToken: true,
+      persistSession: true,
+      detectSessionInUrl: true,
+    },
+    global: {
+      fetch: createSafeFetch(),
+    },
+    cookieOptions: {
+      path: "/",
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+    },
   },
-  global: {
-    fetch: createSafeFetch(),
-  },
-  cookieOptions: {
-    path: "/",
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-  },
-});
+);
 
-export const supabasePublic = createBrowserClient(supabaseUrl || "", supabaseAnonKey || "", {
-  auth: {
-    flowType: "pkce",
-    autoRefreshToken: false,
-    persistSession: false,
-    detectSessionInUrl: false,
+export const supabasePublic = createBrowserClient(
+  supabaseUrl || "",
+  supabaseAnonKey || "",
+  {
+    auth: {
+      flowType: "pkce",
+      autoRefreshToken: false,
+      persistSession: false,
+      detectSessionInUrl: false,
+    },
+    global: {
+      fetch: createSafeFetch(),
+    },
+    cookieOptions: {
+      path: "/",
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+    },
   },
-  global: {
-    fetch: createSafeFetch(),
-  },
-  cookieOptions: {
-    path: "/",
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-  },
-});
+);
 
 export const isSupabaseConfigured = (): boolean => {
   const url = getSupabaseUrl();

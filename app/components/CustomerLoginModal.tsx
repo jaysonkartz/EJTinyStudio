@@ -44,7 +44,9 @@ export default function CustomerLoginModal({
   const [resolvedPostalCode, setResolvedPostalCode] = useState("");
   const [isSearchingPostalCode, setIsSearchingPostalCode] = useState(false);
   const [unitNumber, setUnitNumber] = useState("");
-  const [addressSource, setAddressSource] = useState<"manual" | "postal" | "geolocation">("manual");
+  const [addressSource, setAddressSource] = useState<
+    "manual" | "postal" | "geolocation"
+  >("manual");
 
   useEffect(() => {
     setMounted(true);
@@ -87,8 +89,12 @@ export default function CustomerLoginModal({
   }, [isOpen, onClose]);
 
   const getPasswordStrength = (
-    password: string
-  ): { strength: "weak" | "medium" | "strong"; score: number; feedback: string } => {
+    password: string,
+  ): {
+    strength: "weak" | "medium" | "strong";
+    score: number;
+    feedback: string;
+  } => {
     if (!password) {
       return { strength: "weak", score: 0, feedback: "" };
     }
@@ -125,13 +131,14 @@ export default function CustomerLoginModal({
     return {
       strength,
       score,
-      feedback: feedback.length > 0 ? `Add: ${feedback.slice(0, 2).join(", ")}` : "",
+      feedback:
+        feedback.length > 0 ? `Add: ${feedback.slice(0, 2).join(", ")}` : "",
     };
   };
 
   const passwordStrength = useMemo(
     () => getPasswordStrength(formData.password),
-    [formData.password]
+    [formData.password],
   );
 
   const getCurrentLocation = async () => {
@@ -155,7 +162,7 @@ export default function CustomerLoginModal({
               headers: {
                 "User-Agent": "SandyPOS/1.0", // Required by Nominatim
               },
-            }
+            },
           );
 
           if (!response.ok) {
@@ -186,7 +193,8 @@ export default function CustomerLoginModal({
         let errorMessage = "Failed to get your location. ";
         switch (error.code) {
           case error.PERMISSION_DENIED:
-            errorMessage += "Please allow location access in your browser settings.";
+            errorMessage +=
+              "Please allow location access in your browser settings.";
             break;
           case error.POSITION_UNAVAILABLE:
             errorMessage += "Location information is unavailable.";
@@ -205,7 +213,7 @@ export default function CustomerLoginModal({
         enableHighAccuracy: true,
         timeout: 10000,
         maximumAge: 0,
-      }
+      },
     );
   };
 
@@ -222,7 +230,9 @@ export default function CustomerLoginModal({
       parts.push(result.ROAD_NAME);
     }
 
-    const formatted = parts.filter((part) => part && part.toUpperCase() !== "NIL").join(", ");
+    const formatted = parts
+      .filter((part) => part && part.toUpperCase() !== "NIL")
+      .join(", ");
     return (
       formatted ||
       (result.ADDRESS && result.ADDRESS.toUpperCase() !== "NIL"
@@ -244,14 +254,16 @@ export default function CustomerLoginModal({
 
     try {
       const oneMapResponse = await fetch(
-        `https://www.onemap.gov.sg/api/common/elastic/search?searchVal=${encodeURIComponent(code)}&returnGeom=Y&getAddrDetails=Y&pageNum=1`
+        `https://www.onemap.gov.sg/api/common/elastic/search?searchVal=${encodeURIComponent(code)}&returnGeom=Y&getAddrDetails=Y&pageNum=1`,
       );
 
       if (oneMapResponse.ok) {
         const oneMapData = await oneMapResponse.json();
 
         if (oneMapData.results && oneMapData.results.length > 0) {
-          const exactMatch = oneMapData.results.find((r: any) => r.POSTAL === code);
+          const exactMatch = oneMapData.results.find(
+            (r: any) => r.POSTAL === code,
+          );
           const result = exactMatch || oneMapData.results[0];
 
           let formattedAddress = formatOneMapAddress(result);
@@ -292,7 +304,7 @@ export default function CustomerLoginModal({
           headers: {
             "User-Agent": "SandyPOS/1.0", // Required by Nominatim
           },
-        }
+        },
       );
 
       if (!response.ok) {
@@ -307,7 +319,8 @@ export default function CustomerLoginModal({
 
         if (addr.house_number && addr.house_number.toUpperCase() !== "NIL")
           formattedAddr += `${addr.house_number} `;
-        if (addr.road && addr.road.toUpperCase() !== "NIL") formattedAddr += `${addr.road}, `;
+        if (addr.road && addr.road.toUpperCase() !== "NIL")
+          formattedAddr += `${addr.road}, `;
         if (addr.suburb || addr.neighbourhood) {
           const suburb = addr.suburb || addr.neighbourhood;
           if (suburb.toUpperCase() !== "NIL") formattedAddr += `${suburb}, `;
@@ -352,7 +365,9 @@ export default function CustomerLoginModal({
       }
     } catch (error) {
       console.error("Postal code search error:", error);
-      setPostalCodeError("Failed to find address for this postal code. Please enter manually.");
+      setPostalCodeError(
+        "Failed to find address for this postal code. Please enter manually.",
+      );
     } finally {
       setIsSearchingPostalCode(false);
     }
@@ -387,10 +402,11 @@ export default function CustomerLoginModal({
     setIsLoading(true);
 
     try {
-      const { data, error: signInError } = await supabase.auth.signInWithPassword({
-        email: formData.email,
-        password: formData.password,
-      });
+      const { data, error: signInError } =
+        await supabase.auth.signInWithPassword({
+          email: formData.email,
+          password: formData.password,
+        });
 
       if (signInError) {
         await logSignInFailure("", formData.email, signInError.message);
@@ -419,7 +435,7 @@ export default function CustomerLoginModal({
         await logSignInSuccess(
           data.user.id,
           data.user.email || formData.email,
-          data.session?.access_token
+          data.session?.access_token,
         );
 
         onLoginSuccess?.();
@@ -503,11 +519,12 @@ export default function CustomerLoginModal({
       if (postalCode && postalCode.length !== 6)
         throw new Error("Postal code must be exactly 6 digits");
 
-      const { data: existingCustomer, error: customerCheckError } = await supabase
-        .from("customers")
-        .select("email")
-        .eq("email", formData.email)
-        .maybeSingle();
+      const { data: existingCustomer, error: customerCheckError } =
+        await supabase
+          .from("customers")
+          .select("email")
+          .eq("email", formData.email)
+          .maybeSingle();
 
       if (customerCheckError && customerCheckError.code !== "PGRST116") {
         throw customerCheckError;
@@ -517,10 +534,12 @@ export default function CustomerLoginModal({
         throw new Error("An account with this email already exists");
       }
 
-      const { data: authData, error: signUpError } = await supabase.auth.signUp({
-        email: formData.email,
-        password: formData.password,
-      });
+      const { data: authData, error: signUpError } = await supabase.auth.signUp(
+        {
+          email: formData.email,
+          password: formData.password,
+        },
+      );
 
       if (signUpError) {
         if (signUpError.message.includes("already registered")) {
@@ -540,7 +559,9 @@ export default function CustomerLoginModal({
         created_at: new Date().toISOString(),
       };
 
-      const { error: userError } = await supabase.from("users").insert([userData]);
+      const { error: userError } = await supabase
+        .from("users")
+        .insert([userData]);
 
       if (userError) throw userError;
 
@@ -548,7 +569,10 @@ export default function CustomerLoginModal({
       if (unitNumber && unitNumber.trim()) {
         if (finalAddress && !finalAddress.includes(unitNumber.trim())) {
           if (finalAddress.includes("Singapore")) {
-            finalAddress = finalAddress.replace("Singapore", `#${unitNumber.trim()}, Singapore`);
+            finalAddress = finalAddress.replace(
+              "Singapore",
+              `#${unitNumber.trim()}, Singapore`,
+            );
           } else {
             if (postalCode && postalCode.length === 6) {
               finalAddress = `${finalAddress}, #${unitNumber.trim()}, Singapore ${postalCode}`;
@@ -558,7 +582,11 @@ export default function CustomerLoginModal({
           }
         }
       } else {
-        if (postalCode && postalCode.length === 6 && !finalAddress.includes("Singapore")) {
+        if (
+          postalCode &&
+          postalCode.length === 6 &&
+          !finalAddress.includes("Singapore")
+        ) {
           finalAddress = `${finalAddress}, Singapore ${postalCode}`;
         }
       }
@@ -575,12 +603,14 @@ export default function CustomerLoginModal({
         whatsapp_notifications: formData.whatsapp_notifications,
       };
 
-      const { error: customerError } = await supabase.from("customers").insert([customerData]);
+      const { error: customerError } = await supabase
+        .from("customers")
+        .insert([customerData]);
 
       if (customerError) throw customerError;
 
       alert(
-        "Account created successfully! Please check your email to verify your account. Your login will be enabled after admin approval."
+        "Account created successfully! Please check your email to verify your account. Your login will be enabled after admin approval.",
       );
       onClose();
     } catch (error) {
@@ -601,7 +631,12 @@ export default function CustomerLoginModal({
             className="absolute top-4 right-4 text-gray-500 hover:text-gray-700"
             onClick={onClose}
           >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
               <path
                 d="M6 18L18 6M6 6l12 12"
                 strokeLinecap="round"
@@ -616,7 +651,10 @@ export default function CustomerLoginModal({
               {isRegistering ? "Register Account" : "Customer Login"}
             </h1>
 
-            <form className="space-y-6" onSubmit={isRegistering ? handleSignUp : handleSubmit}>
+            <form
+              className="space-y-6"
+              onSubmit={isRegistering ? handleSignUp : handleSubmit}
+            >
               {error && (
                 <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded text-center">
                   {error}
@@ -627,25 +665,25 @@ export default function CustomerLoginModal({
                 <>
                   <div>
                     {/* NAME */}
-<div>
-  <label className="mb-2 block text-sm font-medium text-gray-700">
-    Full Name
-  </label>
+                    <div>
+                      <label className="mb-2 block text-sm font-medium text-gray-700">
+                        Full Name
+                      </label>
 
-  <input
-    required
-    type="text"
-    value={formData.name}
-    onChange={(e) =>
-      setFormData((prev) => ({
-        ...prev,
-        name: e.target.value,
-      }))
-    }
-    placeholder="Enter your full name"
-    className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-blue-500"
-  />
-</div>
+                      <input
+                        required
+                        type="text"
+                        value={formData.name}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            name: e.target.value,
+                          }))
+                        }
+                        placeholder="Enter your full name"
+                        className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-blue-500"
+                      />
+                    </div>
                     <div>
                       <label
                         className="block text-sm font-medium text-gray-700 mb-2"
@@ -661,7 +699,10 @@ export default function CustomerLoginModal({
                         type="tel"
                         value={formData.phone}
                         onChange={(e) =>
-                          setFormData((prev) => ({ ...prev, phone: e.target.value }))
+                          setFormData((prev) => ({
+                            ...prev,
+                            phone: e.target.value,
+                          }))
                         }
                       />
                     </div>
@@ -707,13 +748,17 @@ export default function CustomerLoginModal({
                           Searching address...
                         </p>
                       )}
-                      {postalCode && postalCode.length > 0 && postalCode.length !== 6 && (
-                        <p className="text-xs text-red-600 mt-1">
-                          Postal code must be exactly 6 digits
-                        </p>
-                      )}
+                      {postalCode &&
+                        postalCode.length > 0 &&
+                        postalCode.length !== 6 && (
+                          <p className="text-xs text-red-600 mt-1">
+                            Postal code must be exactly 6 digits
+                          </p>
+                        )}
                       {postalCodeError && (
-                        <p className="text-xs text-red-600 mt-1">{postalCodeError}</p>
+                        <p className="text-xs text-red-600 mt-1">
+                          {postalCodeError}
+                        </p>
                       )}
                       {postalCode &&
                         postalCode.length === 6 &&
@@ -727,7 +772,6 @@ export default function CustomerLoginModal({
                         )}
                     </div>
                   </div>
-
 
                   <div>
                     <label
@@ -747,7 +791,6 @@ export default function CustomerLoginModal({
                   </div>
 
                   <div>
-
                     <div>
                       <div className="flex items-center justify-between mb-2">
                         <label
@@ -765,8 +808,6 @@ export default function CustomerLoginModal({
                           {isGettingLocation ? "Getting..." : "Use My Location"}
                         </button>
                       </div>
-
-                     
                     </div>
 
                     <textarea
@@ -784,7 +825,7 @@ export default function CustomerLoginModal({
                             if (displayAddress.includes("Singapore")) {
                               displayAddress = displayAddress.replace(
                                 "Singapore",
-                                `#${unitNumber.trim()}, Singapore`
+                                `#${unitNumber.trim()}, Singapore`,
                               );
                             } else {
                               displayAddress = `${displayAddress}, #${unitNumber.trim()}`;
@@ -804,17 +845,26 @@ export default function CustomerLoginModal({
                         }
                         setLocationError("");
                         setAddressSource("manual");
-                        setFormData((prev) => ({ ...prev, address: baseAddress }));
+                        setFormData((prev) => ({
+                          ...prev,
+                          address: baseAddress,
+                        }));
                       }}
                     />
-                    {locationError && <p className="text-xs text-red-600 mt-1">{locationError}</p>}
+                    {locationError && (
+                      <p className="text-xs text-red-600 mt-1">
+                        {locationError}
+                      </p>
+                    )}
                   </div>
-
                 </>
               )}
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2" htmlFor="email">
+                <label
+                  className="block text-sm font-medium text-gray-700 mb-2"
+                  htmlFor="email"
+                >
                   Email Address
                 </label>
                 <input
@@ -824,12 +874,17 @@ export default function CustomerLoginModal({
                   placeholder="Enter your email"
                   type="email"
                   value={formData.email}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, email: e.target.value }))
+                  }
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2" htmlFor="password">
+                <label
+                  className="block text-sm font-medium text-gray-700 mb-2"
+                  htmlFor="password"
+                >
                   Password
                 </label>
                 <div className="relative">
@@ -845,15 +900,26 @@ export default function CustomerLoginModal({
                     }
                     type={showPassword ? "text" : "password"}
                     value={formData.password}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, password: e.target.value }))}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        password: e.target.value,
+                      }))
+                    }
                   />
                   <button
-                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
                     className="absolute right-3 top-1/2 -translate-y-1/2 z-10 text-gray-600 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded p-1"
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                   >
-                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                    {showPassword ? (
+                      <EyeOff className="h-5 w-5" />
+                    ) : (
+                      <Eye className="h-5 w-5" />
+                    )}
                   </button>
                 </div>
                 {isRegistering && formData.password && (
@@ -890,39 +956,43 @@ export default function CustomerLoginModal({
                     </div>
 
                     {passwordStrength.feedback && (
-                      <p className="text-xs text-gray-500 mt-1">{passwordStrength.feedback}</p>
+                      <p className="text-xs text-gray-500 mt-1">
+                        {passwordStrength.feedback}
+                      </p>
                     )}
                   </div>
                 )}
               </div>
 
+              {!isRegistering && (
+                <div className="text-center">
+                  <button
+                    type="button"
+                    className="text-sm text-blue-600 hover:underline"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      onClose();
+                      router.push("/forgot-password");
+                    }}
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+              )}
+              <button
+                className="w-full rounded-xl bg-blue-600 py-3 px-4 text-white hover:bg-blue-700 transition-colors disabled:bg-blue-400"
+                disabled={isLoading}
+                type="submit"
+              >
+                {isLoading
+                  ? "Processing..."
+                  : isRegistering
+                    ? "Sign Up"
+                    : "Sign In"}
+              </button>
 
-{!isRegistering && (
-  <div className="text-center">
-    <button
-      type="button"
-      className="text-sm text-blue-600 hover:underline"
-      onClick={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        onClose();
-        router.push("/forgot-password");
-      }}
-    >
-      Forgot password?
-    </button>
-  </div>
-)}
-<button
-  className="w-full rounded-xl bg-blue-600 py-3 px-4 text-white hover:bg-blue-700 transition-colors disabled:bg-blue-400"
-  disabled={isLoading}
-  type="submit"
->
-  {isLoading ? "Processing..." : isRegistering ? "Sign Up" : "Sign In"}
-</button>
-
-
-<div className="text-center text-sm text-gray-600">
+              <div className="text-center text-sm text-gray-600">
                 <button
                   className="text-blue-600 hover:underline"
                   type="button"
@@ -933,13 +1003,12 @@ export default function CustomerLoginModal({
                     : "New customer? Register here"}
                 </button>
               </div>
-              
             </form>
           </div>
         </div>
       </div>
     </div>,
 
-    portalEl
+    portalEl,
   );
 }

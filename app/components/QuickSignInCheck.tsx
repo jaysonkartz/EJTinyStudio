@@ -33,7 +33,7 @@ export default function QuickSignInCheck({
       }
 
       setRecords(filteredRecords.slice(0, limit));
-    } catch (err) {
+    } catch {
       setError("Failed to fetch records");
     } finally {
       setLoading(false);
@@ -81,24 +81,32 @@ export default function QuickSignInCheck({
 
       <div className="divide-y divide-gray-200">
         {records.length === 0 ? (
-          <div className="px-4 py-3 text-sm text-gray-500 text-center">No records found</div>
+          <div className="px-4 py-3 text-sm text-gray-500 text-center">
+            No records found
+          </div>
         ) : (
           records.map((record) => (
             <div key={record.id} className="px-4 py-3">
               <div className="flex items-center justify-between">
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 truncate">{record.email}</p>
+                  <p className="text-sm font-medium text-gray-900 truncate">
+                    {record.email}
+                  </p>
                   <p className="text-xs text-gray-500">
                     {new Date(record.sign_in_at).toLocaleString()}
                   </p>
                   {record.failure_reason && (
-                    <p className="text-xs text-red-600 mt-1">{record.failure_reason}</p>
+                    <p className="text-xs text-red-600 mt-1">
+                      {record.failure_reason}
+                    </p>
                   )}
                 </div>
                 <div className="ml-4 flex-shrink-0">
                   <span
                     className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                      record.success ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
+                      record.success
+                        ? "bg-green-100 text-green-800"
+                        : "bg-red-100 text-red-800"
                     }`}
                   >
                     {record.success ? "Success" : "Failed"}
@@ -110,7 +118,8 @@ export default function QuickSignInCheck({
                 "browser" in record.device_info &&
                 "os" in record.device_info && (
                   <div className="mt-1 text-xs text-gray-500">
-                    {String(record.device_info.browser)} on {String(record.device_info.os)}
+                    {String(record.device_info.browser)} on{" "}
+                    {String(record.device_info.os)}
                   </div>
                 )}
             </div>

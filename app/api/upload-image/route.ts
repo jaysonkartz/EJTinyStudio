@@ -26,12 +26,15 @@ export async function POST(request: NextRequest) {
           {
             folder: folder,
             resource_type: "auto",
-            transformation: [{ width: 800, height: 800, crop: "limit" }, { quality: "auto" }],
+            transformation: [
+              { width: 800, height: 800, crop: "limit" },
+              { quality: "auto" },
+            ],
           },
           (error, result) => {
             if (error) reject(error);
             else resolve(result);
-          }
+          },
         )
         .end(buffer);
     });

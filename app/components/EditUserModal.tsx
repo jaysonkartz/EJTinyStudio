@@ -20,7 +20,12 @@ interface EditUserModalProps {
   onUpdate: () => void;
 }
 
-export default function EditUserModal({ user, isOpen, onClose, onUpdate }: EditUserModalProps) {
+export default function EditUserModal({
+  user,
+  isOpen,
+  onClose,
+  onUpdate,
+}: EditUserModalProps) {
   const t = useTranslations("Admin");
   const [role, setRole] = useState<string>(user?.role || USER_ROLES.CUSTOMER);
   const [isLoading, setIsLoading] = useState(false);
@@ -74,7 +79,9 @@ export default function EditUserModal({ user, isOpen, onClose, onUpdate }: EditU
 
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">{t("users.email")}</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              {t("users.email")}
+            </label>
             <input
               disabled
               className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100"
@@ -84,7 +91,9 @@ export default function EditUserModal({ user, isOpen, onClose, onUpdate }: EditU
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">{t("users.role")}</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              {t("users.role")}
+            </label>
             <select
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               disabled={isLoading}
@@ -92,7 +101,9 @@ export default function EditUserModal({ user, isOpen, onClose, onUpdate }: EditU
               onChange={(e) => setRole(e.target.value)}
             >
               <option value={USER_ROLES.CUSTOMER}>{t("users.customer")}</option>
-              <option value={USER_ROLES.ADMIN}>{t("users.administrator")}</option>
+              <option value={USER_ROLES.ADMIN}>
+                {t("users.administrator")}
+              </option>
             </select>
             <p className="text-xs text-gray-500 mt-1">{t("users.roleHelp")}</p>
           </div>

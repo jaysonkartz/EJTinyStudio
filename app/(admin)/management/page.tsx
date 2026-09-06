@@ -30,7 +30,7 @@ export default function ManagementDashboard() {
               price,
               stock
             )
-          `
+          `,
           )
           .order("name");
 
@@ -99,10 +99,14 @@ export default function ManagementDashboard() {
                   {countries.map((country) => (
                     <tr key={country.id}>
                       <td className="px-3 sm:px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-gray-900">{country.name}</div>
+                        <div className="text-sm font-medium text-gray-900">
+                          {country.name}
+                        </div>
                       </td>
                       <td className="px-3 sm:px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm text-gray-500">{country.code}</div>
+                        <div className="text-sm text-gray-500">
+                          {country.code}
+                        </div>
                       </td>
                       <td className="px-3 sm:px-6 py-4 whitespace-nowrap">
                         <div className="text-sm text-gray-500">

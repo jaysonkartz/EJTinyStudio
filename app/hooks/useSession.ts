@@ -18,7 +18,11 @@ export const useSession = (): UseSessionReturn => {
   const [isLoading, setIsLoading] = useState(true);
 
   const withTimeout = useCallback(
-    async <T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> => {
+    async <T>(
+      promise: Promise<T>,
+      timeoutMs: number,
+      label: string,
+    ): Promise<T> => {
       let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
 
       const timeoutPromise = new Promise<never>((_, reject) => {
@@ -35,7 +39,7 @@ export const useSession = (): UseSessionReturn => {
         }
       }
     },
-    []
+    [],
   );
 
   const fetchUserRole = useCallback(async (userId?: string) => {
@@ -67,7 +71,7 @@ export const useSession = (): UseSessionReturn => {
       setSession(nextSession);
       void fetchUserRole(nextSession?.user?.id);
     },
-    [fetchUserRole]
+    [fetchUserRole],
   );
 
   const forceRefreshSession = useCallback(async () => {
@@ -79,7 +83,7 @@ export const useSession = (): UseSessionReturn => {
       } = await withTimeout(
         supabase.auth.getSession(),
         SESSION_TIMEOUT_MS,
-        "getSession(forceRefresh)"
+        "getSession(forceRefresh)",
       );
 
       syncSessionState(currentSession);
@@ -95,7 +99,11 @@ export const useSession = (): UseSessionReturn => {
       try {
         const {
           data: { session: initialSession },
-        } = await withTimeout(supabase.auth.getSession(), SESSION_TIMEOUT_MS, "getSession(init)");
+        } = await withTimeout(
+          supabase.auth.getSession(),
+          SESSION_TIMEOUT_MS,
+          "getSession(init)",
+        );
 
         if (!isMounted) return;
         syncSessionState(initialSession);
@@ -110,11 +118,13 @@ export const useSession = (): UseSessionReturn => {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event: AuthChangeEvent, nextSession: Session | null) => {
-      if (!isMounted) return;
-      syncSessionState(nextSession);
-      setIsLoading(false);
-    });
+    } = supabase.auth.onAuthStateChange(
+      (_event: AuthChangeEvent, nextSession: Session | null) => {
+        if (!isMounted) return;
+        syncSessionState(nextSession);
+        setIsLoading(false);
+      },
+    );
 
     return () => {
       isMounted = false;

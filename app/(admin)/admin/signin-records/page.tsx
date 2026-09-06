@@ -9,7 +9,9 @@ import { Database } from "@/app/types/supabase";
 type SignInRecord = Database["public"]["Tables"]["sign_in_records"]["Row"];
 
 export default function SignInRecordsPage() {
-  const [selectedTab, setSelectedTab] = useState<"stats" | "history" | "recent">("stats");
+  const [selectedTab, setSelectedTab] = useState<
+    "stats" | "history" | "recent"
+  >("stats");
   const [dateRange, setDateRange] = useState({
     startDate: "",
     endDate: "",
@@ -36,7 +38,14 @@ export default function SignInRecordsPage() {
   };
 
   const exportToCSV = () => {
-    const headers = ["Email", "Status", "Date", "IP Address", "Device", "Failure Reason"];
+    const headers = [
+      "Email",
+      "Status",
+      "Date",
+      "IP Address",
+      "Device",
+      "Failure Reason",
+    ];
     const csvContent = [
       headers.join(","),
       ...recentRecords.map((record) =>
@@ -49,7 +58,7 @@ export default function SignInRecordsPage() {
             ? `${(record.device_info as any)?.browser || "Unknown"} (${(record.device_info as any)?.os || "Unknown"})`
             : "N/A",
           record.failure_reason || "",
-        ].join(",")
+        ].join(","),
       ),
     ].join("\n");
 
@@ -67,7 +76,9 @@ export default function SignInRecordsPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900">Sign-in Records</h1>
-          <p className="mt-2 text-gray-600">Monitor and analyze user authentication activities</p>
+          <p className="mt-2 text-gray-600">
+            Monitor and analyze user authentication activities
+          </p>
         </div>
 
         <div className="mb-6">
@@ -108,21 +119,32 @@ export default function SignInRecordsPage() {
         <div className="mb-6 bg-white p-4 rounded-lg shadow">
           <div className="flex items-center space-x-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700">Start Date</label>
+              <label className="block text-sm font-medium text-gray-700">
+                Start Date
+              </label>
               <input
                 className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                 type="date"
                 value={dateRange.startDate}
-                onChange={(e) => setDateRange((prev) => ({ ...prev, startDate: e.target.value }))}
+                onChange={(e) =>
+                  setDateRange((prev) => ({
+                    ...prev,
+                    startDate: e.target.value,
+                  }))
+                }
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">End Date</label>
+              <label className="block text-sm font-medium text-gray-700">
+                End Date
+              </label>
               <input
                 className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
                 type="date"
                 value={dateRange.endDate}
-                onChange={(e) => setDateRange((prev) => ({ ...prev, endDate: e.target.value }))}
+                onChange={(e) =>
+                  setDateRange((prev) => ({ ...prev, endDate: e.target.value }))
+                }
               />
             </div>
             <div className="flex items-end">
@@ -230,8 +252,14 @@ export default function SignInRecordsPage() {
                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                               {record.device_info ? (
                                 <div className="text-xs">
-                                  <div>{(record.device_info as any)?.browser || "Unknown"}</div>
-                                  <div>{(record.device_info as any)?.os || "Unknown"}</div>
+                                  <div>
+                                    {(record.device_info as any)?.browser ||
+                                      "Unknown"}
+                                  </div>
+                                  <div>
+                                    {(record.device_info as any)?.os ||
+                                      "Unknown"}
+                                  </div>
                                 </div>
                               ) : (
                                 "N/A"
@@ -246,7 +274,9 @@ export default function SignInRecordsPage() {
                     </table>
 
                     {recentRecords.length === 0 && (
-                      <div className="text-center py-8 text-gray-500">No sign-in records found</div>
+                      <div className="text-center py-8 text-gray-500">
+                        No sign-in records found
+                      </div>
                     )}
                   </div>
                 )}

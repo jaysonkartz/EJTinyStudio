@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { Product, ProductImageRow } from "@/app/types/product";
 
 function normalizeProductImages(
-  product: Product & { product_images?: ProductImageRow[] }
+  product: Product & { product_images?: ProductImageRow[] },
 ): Product {
   return {
     ...product,
@@ -43,5 +43,7 @@ export async function fetchPublicProductsForHome(): Promise<Product[] | null> {
     return null;
   }
 
-  return ((productsData as Product[]) || []).map((p) => normalizeProductImages(p));
+  return ((productsData as Product[]) || []).map((p) =>
+    normalizeProductImages(p),
+  );
 }

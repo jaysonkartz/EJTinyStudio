@@ -33,18 +33,27 @@ export default function BottomNav() {
     onClick?: () => void;
   }> = [
     { key: "products", href: "/", label: t("products"), Icon: Home },
-    { key: "cart", href: "/cart", label: t("cart"), Icon: ShoppingCart, badge: cartCount },
-    { key: "orders", href: "/order-history", label: t("orders"), Icon: Package },
+    {
+      key: "cart",
+      href: "/cart",
+      label: t("cart"),
+      Icon: ShoppingCart,
+      badge: cartCount,
+    },
+    {
+      key: "orders",
+      href: "/order-history",
+      label: t("orders"),
+      Icon: Package,
+    },
     { key: "me", label: t("profile"), Icon: User, onClick: openAccountMenu },
   ];
 
   const shouldHide = HIDE_ON_PREFIXES.some(
-    (p) => pathname === p || pathname.startsWith(p + "/")
+    (p) => pathname === p || pathname.startsWith(p + "/"),
   );
 
   if (shouldHide) return null;
-
-  
 
   return (
     <nav className="fixed bottom-0 left-1/2 z-50 h-16 w-full max-w-md -translate-x-1/2 rounded-t-2xl border-t bg-white/95 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-white/80 md:hidden">
@@ -66,7 +75,9 @@ export default function BottomNav() {
             const content = (
               <>
                 <span className="relative">
-                  <Icon className={active ? "h-5 w-5 text-blue-600" : "h-5 w-5"} />
+                  <Icon
+                    className={active ? "h-5 w-5 text-blue-600" : "h-5 w-5"}
+                  />
                   {key === "cart" && badge && badge > 0 ? (
                     <span className="absolute -right-3 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] text-white">
                       {badge > 99 ? "99+" : badge}
@@ -81,7 +92,12 @@ export default function BottomNav() {
 
             if (onClick) {
               return (
-                <button key={key} className={className} type="button" onClick={onClick}>
+                <button
+                  key={key}
+                  className={className}
+                  type="button"
+                  onClick={onClick}
+                >
                   {content}
                 </button>
               );

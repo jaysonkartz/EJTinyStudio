@@ -4,12 +4,14 @@ import { LOGOUT_TIMEOUT_MS, STORAGE_KEYS } from "../constants/app-constants";
 const AUTH_STORAGE_PREFIXES = ["sb-", "supabase.auth", "customerToken"];
 
 const hasAuthPrefix = (key: string): boolean =>
-  AUTH_STORAGE_PREFIXES.some((prefix) => key === prefix || key.startsWith(prefix));
+  AUTH_STORAGE_PREFIXES.some(
+    (prefix) => key === prefix || key.startsWith(prefix),
+  );
 
 const withTimeout = async <T>(
   promise: Promise<T>,
   timeoutMs: number,
-  label: string
+  label: string,
 ): Promise<T> => {
   let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
 
@@ -56,7 +58,7 @@ export const performLogout = async (): Promise<void> => {
     await withTimeout(
       supabase.auth.signOut({ scope: "local" }),
       LOGOUT_TIMEOUT_MS,
-      "local signOut"
+      "local signOut",
     );
   } catch (error) {
     signOutErrors.push(error);
@@ -66,7 +68,7 @@ export const performLogout = async (): Promise<void> => {
     await withTimeout(
       supabase.auth.signOut({ scope: "global" }),
       LOGOUT_TIMEOUT_MS,
-      "global signOut"
+      "global signOut",
     );
   } catch (error) {
     signOutErrors.push(error);
@@ -80,7 +82,7 @@ export const performLogout = async (): Promise<void> => {
         cache: "no-store",
       }),
       LOGOUT_TIMEOUT_MS,
-      "server logout"
+      "server logout",
     );
   } catch (error) {
     signOutErrors.push(error);
@@ -95,7 +97,9 @@ export const performLogout = async (): Promise<void> => {
   }
 };
 
-export const performLogoutWithReload = async (redirectTo: string = "/"): Promise<void> => {
+export const performLogoutWithReload = async (
+  redirectTo: string = "/",
+): Promise<void> => {
   await performLogout();
   window.location.replace(redirectTo);
 };

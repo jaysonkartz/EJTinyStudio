@@ -63,7 +63,7 @@ export default function LoginPage() {
         await logSignInSuccess(
           data.user.id,
           data.user.email || email.trim(),
-          data.session.access_token
+          data.session.access_token,
         );
 
         const intendedCategory = localStorage.getItem("intendedCategory");
@@ -100,7 +100,9 @@ export default function LoginPage() {
       >
         <div className="flex items-center justify-between px-5 py-4 border-b">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">Welcome Back</h2>
+            <h2 className="text-lg font-semibold text-gray-900">
+              Welcome Back
+            </h2>
             <p className="text-sm text-gray-500">Please sign in to continue</p>
           </div>
 

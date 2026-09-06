@@ -21,7 +21,9 @@ export type PricingCategorySectionProps = {
   savingProductIds: Set<number>;
   setSavingProductIds: React.Dispatch<React.SetStateAction<Set<number>>>;
   offerPrices: { [key: string]: number | null };
-  setOfferPrices: React.Dispatch<React.SetStateAction<{ [key: string]: number | null }>>;
+  setOfferPrices: React.Dispatch<
+    React.SetStateAction<{ [key: string]: number | null }>
+  >;
   insertPriceOffersWithFallback: (
     offers: Array<{
       customer_id: string;
@@ -29,7 +31,7 @@ export type PricingCategorySectionProps = {
       offered_price: number;
       previous_price: number;
       created_at?: string;
-    }>
+    }>,
   ) => Promise<void>;
 
   getReadableErrorMessage: (error: unknown, fallback: string) => string;
@@ -56,7 +58,9 @@ export type PricingCategorySectionProps = {
     React.SetStateAction<{ [key: string]: number | null }>
   >;
   isCustomerDropdownOpen: { [productId: number]: boolean };
-  setIsCustomerDropdownOpen: React.Dispatch<React.SetStateAction<{ [productId: number]: boolean }>>;
+  setIsCustomerDropdownOpen: React.Dispatch<
+    React.SetStateAction<{ [productId: number]: boolean }>
+  >;
 };
 
 function PricingCategorySectionInner(props: PricingCategorySectionProps) {
@@ -95,19 +99,20 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
   const [orderItemsByProductId, setOrderItemsByProductId] = useState<
     Record<number, ProductOrderItem[]>
   >({});
-  const [loadingOrderItemsProductId, setLoadingOrderItemsProductId] = useState<number | null>(
-    null
-  );
+  const [loadingOrderItemsProductId, setLoadingOrderItemsProductId] = useState<
+    number | null
+  >(null);
   const loadedOrderItemsRef = useRef<Set<number>>(new Set());
 
-  const getOrderItems = (productId: number) => orderItemsByProductId[productId] ?? [];
+  const getOrderItems = (productId: number) =>
+    orderItemsByProductId[productId] ?? [];
 
   const sortedProducts = useMemo(
-    () => [...category.products].sort((a, b) => a.Product.localeCompare(b.Product)),
-    [category.products]
+    () =>
+      [...category.products].sort((a, b) => a.Product.localeCompare(b.Product)),
+    [category.products],
   );
 
-  
   const openWhatsAppChat = ({
     phone,
     customerName,
@@ -123,12 +128,12 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
       toast.error(`No phone number for ${customerName}`);
       return false;
     }
-  
+
     const cleanPhone = String(phone).replace(/\D/g, "");
     const finalPhone = cleanPhone.startsWith("65")
       ? cleanPhone
       : `65${cleanPhone}`;
-  
+
     const message = `Hi ${customerName},
   
   Special price for you:
@@ -137,19 +142,24 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
   Offer Price: $${price.toFixed(2)}
   
   Reply to order. Thank you.`;
-  
+
     const whatsappUrl = `https://wa.me/${finalPhone}?text=${encodeURIComponent(message)}`;
-  
+
     window.open(whatsappUrl, "_blank");
-  
+
     return true;
   };
-  
+
   useEffect(() => {
     if (selectedProduct === null) return;
 
-    const belongsToCategory = category.products.some((product) => product.id === selectedProduct);
-    if (!belongsToCategory || loadedOrderItemsRef.current.has(selectedProduct)) {
+    const belongsToCategory = category.products.some(
+      (product) => product.id === selectedProduct,
+    );
+    if (
+      !belongsToCategory ||
+      loadedOrderItemsRef.current.has(selectedProduct)
+    ) {
       return;
     }
 
@@ -169,7 +179,7 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
               customer_phone,
               customer_id
             )
-          `
+          `,
           )
           .eq("product_id", selectedProduct);
 
@@ -185,8 +195,13 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
       } catch (err) {
         if (!cancelled) {
           loadedOrderItemsRef.current.add(selectedProduct);
-          toast.error(getReadableErrorMessage(err, "Failed to load previous customers"));
-          setOrderItemsByProductId((prev) => ({ ...prev, [selectedProduct]: [] }));
+          toast.error(
+            getReadableErrorMessage(err, "Failed to load previous customers"),
+          );
+          setOrderItemsByProductId((prev) => ({
+            ...prev,
+            [selectedProduct]: [],
+          }));
         }
       } finally {
         if (!cancelled) {
@@ -205,14 +220,14 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
-  
+
       if (!target.closest(".customer-dropdown-container")) {
         setIsCustomerDropdownOpen({});
       }
     };
-  
+
     document.addEventListener("mousedown", handleClickOutside);
-  
+
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
@@ -225,15 +240,23 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
         onClick={() => setIsExpanded((v) => !v)}
       >
         <div className="min-w-0 flex-1 truncate">
-          <span className="text-base font-bold sm:text-lg">{isEnglish ? category.name : category.chineseName || category.name}</span>
-          {isEnglish && category.chineseName && <span className="ml-2 text-gray-500">{category.chineseName}</span>}
+          <span className="text-base font-bold sm:text-lg">
+            {isEnglish ? category.name : category.chineseName || category.name}
+          </span>
+          {isEnglish && category.chineseName && (
+            <span className="ml-2 text-gray-500">{category.chineseName}</span>
+          )}
         </div>
         <span
           className={`shrink-0 whitespace-nowrap rounded px-2 py-1 text-xs font-semibold ${
-            category.products.length > 0 ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
+            category.products.length > 0
+              ? "bg-green-100 text-green-700"
+              : "bg-red-100 text-red-700"
           }`}
         >
-          {category.products.length > 0 ? t("offers.products", { count: category.products.length }) : t("offers.noProducts")}
+          {category.products.length > 0
+            ? t("offers.products", { count: category.products.length })
+            : t("offers.noProducts")}
         </span>
       </div>
       {isExpanded && (
@@ -262,14 +285,22 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                           <button
                             className="text-blue-600 hover:text-blue-800 text-left"
                             onClick={() =>
-                              setSelectedProduct(selectedProduct === product.id ? null : product.id)
+                              setSelectedProduct(
+                                selectedProduct === product.id
+                                  ? null
+                                  : product.id,
+                              )
                             }
                           >
                             <div className="flex flex-col">
                               <div className="flex items-center">
-                                <span>{selectedProduct === product.id ? "▼" : "▶"}</span>
+                                <span>
+                                  {selectedProduct === product.id ? "▼" : "▶"}
+                                </span>
                                 <span className="ml-1 font-medium">
-                                  {isEnglish ? product.Product : product.Product_CH || product.Product}
+                                  {isEnglish
+                                    ? product.Product
+                                    : product.Product_CH || product.Product}
                                 </span>
                               </div>
                               {(product["Item Code"] ||
@@ -283,7 +314,8 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                         <span className="mr-1">📦</span>
                                         {isEnglish
                                           ? product.Variation
-                                          : product.Variation_CH || product.Variation}
+                                          : product.Variation_CH ||
+                                            product.Variation}
                                       </span>
                                     )}
                                     {(() => {
@@ -292,7 +324,9 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                         : undefined;
                                       const countryName = isEnglish
                                         ? product.countryName || country?.name
-                                        : country?.chineseName || product.countryName || country?.name;
+                                        : country?.chineseName ||
+                                          product.countryName ||
+                                          country?.name;
 
                                       if (countryName) {
                                         return (
@@ -332,14 +366,19 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                 className="border rounded px-2 py-1 w-20"
                                 type="number"
                                 value={editingPrice ?? product.price}
-                                onChange={(e) => setEditingPrice(Number(e.target.value))}
+                                onChange={(e) =>
+                                  setEditingPrice(Number(e.target.value))
+                                }
                               />
                               <button
                                 className="text-green-600 font-bold"
                                 disabled={savingProductIds.has(product.id)}
                                 title="Save"
                                 onClick={async () => {
-                                  if (editingPrice === null || isNaN(editingPrice)) {
+                                  if (
+                                    editingPrice === null ||
+                                    isNaN(editingPrice)
+                                  ) {
                                     toast.error("Please enter a valid price.");
                                     return;
                                   }
@@ -350,15 +389,17 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                   });
 
                                   try {
-                                    const { data: orderItems, error: orderItemsError } =
-                                      await supabase
-                                        .from("order_items")
-                                        .select("order_id, orders(customer_id)")
-                                        .eq("product_id", product.id);
+                                    const {
+                                      data: orderItems,
+                                      error: orderItemsError,
+                                    } = await supabase
+                                      .from("order_items")
+                                      .select("order_id, orders(customer_id)")
+                                      .eq("product_id", product.id);
 
                                     if (orderItemsError) {
                                       toast.error(
-                                        `Failed to fetch order items: ${orderItemsError.message}`
+                                        `Failed to fetch order items: ${orderItemsError.message}`,
                                       );
                                       return;
                                     }
@@ -373,61 +414,68 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                               | undefined;
                                             if (!orders) return null;
                                             if (Array.isArray(orders)) {
-                                              return orders[0]?.customer_id ?? null;
+                                              return (
+                                                orders[0]?.customer_id ?? null
+                                              );
                                             }
                                             return orders.customer_id ?? null;
                                           })
-                                          .filter((cid: any) => !!cid)
+                                          .filter((cid: any) => !!cid),
                                       ),
                                     ];
 
-                                    const { error: globalHistoryError } = await supabase
-                                      .from("product_price_history")
-                                      .insert([
-                                        {
-                                          product_id: product.id,
-                                          previous_price: product.price,
-                                          original_price: editingPrice,
-                                          last_price_update: new Date().toISOString(),
-                                          customer_id: null,
-                                        },
-                                      ]);
+                                    const { error: globalHistoryError } =
+                                      await supabase
+                                        .from("product_price_history")
+                                        .insert([
+                                          {
+                                            product_id: product.id,
+                                            previous_price: product.price,
+                                            original_price: editingPrice,
+                                            last_price_update:
+                                              new Date().toISOString(),
+                                            customer_id: null,
+                                          },
+                                        ]);
 
                                     if (globalHistoryError) {
                                       toast.error(
-                                        `Failed to insert global price history: ${globalHistoryError.message}`
+                                        `Failed to insert global price history: ${globalHistoryError.message}`,
                                       );
                                     }
 
                                     if (uniqueCustomerIds.length > 0) {
                                       for (const customerId of uniqueCustomerIds) {
-                                        const { error: insertError } = await supabase
-                                          .from("product_price_history")
-                                          .insert([
-                                            {
-                                              product_id: product.id,
-                                              previous_price: product.price,
-                                              original_price: editingPrice,
-                                              last_price_update: new Date().toISOString(),
-                                              customer_id: customerId,
-                                            },
-                                          ]);
+                                        const { error: insertError } =
+                                          await supabase
+                                            .from("product_price_history")
+                                            .insert([
+                                              {
+                                                product_id: product.id,
+                                                previous_price: product.price,
+                                                original_price: editingPrice,
+                                                last_price_update:
+                                                  new Date().toISOString(),
+                                                customer_id: customerId,
+                                              },
+                                            ]);
                                         if (insertError) {
                                           toast.error(
-                                            `Failed to insert customer price history: ${insertError.message}`
+                                            `Failed to insert customer price history: ${insertError.message}`,
                                           );
                                         }
                                       }
                                     }
 
-                                    const { error: updateError } = await supabase
-                                      .from("products")
-                                      .update({ price: editingPrice })
-                                      .eq("id", product.id);
+                                    const { error: updateError } =
+                                      await supabase
+                                        .from("products")
+                                        .update({ price: editingPrice })
+                                        .eq("id", product.id);
 
                                     if (updateError) {
                                       toast.error(
-                                        `Failed to update product price: ${updateError.message}`
+                                        `Failed to update product price: ${updateError.message}`,
                                       );
                                       return;
                                     }
@@ -475,40 +523,55 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                               >
                                 {t("offers.edit")}
                               </button>
-                              
                             </>
                           )}
                         </div>
                       </td>
                       <td className="px-4 py-2">
-                      {(() => {
-  if (product.priceHistory && product.priceHistory.length > 0) {
-    return (
-      <div className="flex flex-col space-y-1">
-        {[...(product.priceHistory || [])]
-          .sort((a, b) => {
-            const dateA = new Date(a.last_price_update || 0).getTime();
-            const dateB = new Date(b.last_price_update || 0).getTime();
-            return dateB - dateA; // latest → oldest
-          })
-          .map((ph, idx) => (
-            <span key={idx} className="text-xs text-gray-500">
-              ${ph.previous_price?.toFixed(2)}{" "}
-              <span className="text-gray-400">
-                (
-                {ph.last_price_update
-                  ? new Date(ph.last_price_update).toLocaleDateString()
-                  : "No date"}
-                )
-              </span>
-            </span>
-          ))}
-      </div>
-    );
-  } else {
-    return <span className="text-xs text-gray-400">{t("offers.noHistory")}</span>;
-  }
-})()}
+                        {(() => {
+                          if (
+                            product.priceHistory &&
+                            product.priceHistory.length > 0
+                          ) {
+                            return (
+                              <div className="flex flex-col space-y-1">
+                                {[...(product.priceHistory || [])]
+                                  .sort((a, b) => {
+                                    const dateA = new Date(
+                                      a.last_price_update || 0,
+                                    ).getTime();
+                                    const dateB = new Date(
+                                      b.last_price_update || 0,
+                                    ).getTime();
+                                    return dateB - dateA; // latest → oldest
+                                  })
+                                  .map((ph, idx) => (
+                                    <span
+                                      key={idx}
+                                      className="text-xs text-gray-500"
+                                    >
+                                      ${ph.previous_price?.toFixed(2)}{" "}
+                                      <span className="text-gray-400">
+                                        (
+                                        {ph.last_price_update
+                                          ? new Date(
+                                              ph.last_price_update,
+                                            ).toLocaleDateString()
+                                          : "No date"}
+                                        )
+                                      </span>
+                                    </span>
+                                  ))}
+                              </div>
+                            );
+                          } else {
+                            return (
+                              <span className="text-xs text-gray-400">
+                                {t("offers.noHistory")}
+                              </span>
+                            );
+                          }
+                        })()}
                       </td>
                     </tr>
                     {selectedProduct === product.id && (
@@ -542,26 +605,34 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                       .replace(/\s+/g, " ")
                                       .toLowerCase();
                                   const uniqueCustomerCount = new Set(
-                                    (getOrderItems(product.id)).flatMap((oiRaw) => {
-                                      const oi = oiRaw as {
-                                        orders?: {
-                                          customer_name: string;
-                                          customer_phone: string;
-                                          customer_id?: string;
-                                        }[];
-                                      };
-                                      const orders = Array.isArray(oi.orders)
-                                        ? oi.orders
-                                        : oi.orders
-                                          ? [oi.orders]
-                                          : [];
-                                      return orders.map((order) => {
-                                        const phoneKey = normalizePhone(order.customer_phone);
-                                        const nameKey = normalizeName(order.customer_name);
-                                        const idKey = String(order.customer_id || "").trim();
-                                        return phoneKey || nameKey || idKey;
-                                      });
-                                    })
+                                    getOrderItems(product.id).flatMap(
+                                      (oiRaw) => {
+                                        const oi = oiRaw as {
+                                          orders?: {
+                                            customer_name: string;
+                                            customer_phone: string;
+                                            customer_id?: string;
+                                          }[];
+                                        };
+                                        const orders = Array.isArray(oi.orders)
+                                          ? oi.orders
+                                          : oi.orders
+                                            ? [oi.orders]
+                                            : [];
+                                        return orders.map((order) => {
+                                          const phoneKey = normalizePhone(
+                                            order.customer_phone,
+                                          );
+                                          const nameKey = normalizeName(
+                                            order.customer_name,
+                                          );
+                                          const idKey = String(
+                                            order.customer_id || "",
+                                          ).trim();
+                                          return phoneKey || nameKey || idKey;
+                                        });
+                                      },
+                                    ),
                                   ).size;
 
                                   return uniqueCustomerCount > 0 ? (
@@ -573,15 +644,17 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                 })()}
                               </div>
                               {Object.keys(offerPrices).some((key) =>
-                                key.startsWith(`${product.id}-`)
+                                key.startsWith(`${product.id}-`),
                               ) && (
                                 <button
                                   className="px-3 py-1.5 text-xs font-medium text-red-600 bg-white border border-red-300 rounded-lg hover:bg-red-50 hover:border-red-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1 transition-all"
                                   title="Clear all offer prices for this product"
                                   type="button"
                                   onClick={() => {
-                                    const keysToClear = Object.keys(offerPrices).filter((key) =>
-                                      key.startsWith(`${product.id}-`)
+                                    const keysToClear = Object.keys(
+                                      offerPrices,
+                                    ).filter((key) =>
+                                      key.startsWith(`${product.id}-`),
                                     );
                                     const newOfferPrices = { ...offerPrices };
                                     keysToClear.forEach((key) => {
@@ -633,12 +706,14 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                       title="Select all customers"
                                       type="button"
                                       onClick={() => {
-                                        setSelectedCustomersForOffer((prev) => ({
-                                          ...prev,
-                                          [product.id]: allCustomers.map((customer) =>
-                                            String(customer.id)
-                                          ),
-                                        }));
+                                        setSelectedCustomersForOffer(
+                                          (prev) => ({
+                                            ...prev,
+                                            [product.id]: allCustomers.map(
+                                              (customer) => String(customer.id),
+                                            ),
+                                          }),
+                                        );
                                       }}
                                     >
                                       <svg
@@ -661,7 +736,8 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                 {allCustomers.length > 0 && (
                                   <span className="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-700 rounded-full">
                                     {allCustomers.length} customer
-                                    {allCustomers.length !== 1 ? "s" : ""} available
+                                    {allCustomers.length !== 1 ? "s" : ""}{" "}
+                                    available
                                   </span>
                                 )}
                               </div>
@@ -699,8 +775,9 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                         <span className="pl-6 truncate text-gray-700">
                                           {isLoadingCustomers
                                             ? "⏳ Loading customers..."
-                                            : (selectedCustomersForOffer[product.id]?.length || 0) >
-                                                0
+                                            : (selectedCustomersForOffer[
+                                                  product.id
+                                                ]?.length || 0) > 0
                                               ? `${selectedCustomersForOffer[product.id].length} customer${selectedCustomersForOffer[product.id].length !== 1 ? "s" : ""} selected`
                                               : allCustomers.length === 0
                                                 ? "⚠️ No customers found - Click refresh"
@@ -722,211 +799,285 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                       </svg>
                                     </button>
 
-                                    {isCustomerDropdownOpen[product.id] && !isLoadingCustomers && (
-                                      <div className="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg">
-                                        {allCustomers.length === 0 ? (
-                                          <div className="px-4 py-3 text-sm text-gray-500 text-center">
-                                            No customers found
-                                          </div>
-                                        ) : (
-                                          <div className="py-1">
-                                            <div className="px-3 pb-2 border-b border-gray-200">
-                                              <input
-                                                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                                placeholder="Search by name, phone, or email"
-                                                type="text"
-                                                value={customerOfferSearchQuery[product.id] || ""}
-                                                onChange={(e) => {
-                                                  const query = e.target.value;
-                                                  setCustomerOfferSearchQuery((prev) => ({
-                                                    ...prev,
-                                                    [product.id]: query,
-                                                  }));
-                                                }}
-                                              />
+                                    {isCustomerDropdownOpen[product.id] &&
+                                      !isLoadingCustomers && (
+                                        <div className="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg">
+                                          {allCustomers.length === 0 ? (
+                                            <div className="px-4 py-3 text-sm text-gray-500 text-center">
+                                              No customers found
                                             </div>
-                                            <div className="max-h-72 overflow-y-auto overflow-x-hidden">
-                                              {(() => {
-                                                const selectedIds = new Set(
-                                                  selectedCustomersForOffer[product.id] || []
-                                                );
-                                                const searchTerm = String(
-                                                  customerOfferSearchQuery[product.id] || ""
-                                                )
-                                                  .trim()
-                                                  .toLowerCase();
-                                                const filteredCustomers =
-                                                  searchTerm.length === 0
-                                                    ? allCustomers
-                                                    : allCustomers.filter((customer) => {
-                                                        const haystack = [
-                                                          customer.name,
-                                                          customer.phone,
-                                                          customer.email,
-                                                        ]
-                                                          .filter(Boolean)
-                                                          .join(" ")
-                                                          .toLowerCase();
-                                                        return haystack.includes(searchTerm);
-                                                      });
-                                                const allSelected =
-                                                  allCustomers.length > 0 &&
-                                                  selectedIds.size === allCustomers.length;
-                                                return (
-                                                  <>
-                                                    <button
-                                                      className="w-full px-4 py-2.5 text-left hover:bg-purple-50 transition-colors border-b border-gray-200 bg-purple-50"
-                                                      type="button"
-                                                      onClick={() => {
-                                                        setSelectedCustomersForOffer((prev) => ({
-                                                          ...prev,
-                                                          [product.id]: allSelected
-                                                            ? []
-                                                            : allCustomers.map((customer) =>
-                                                                String(customer.id)
-                                                              ),
-                                                        }));
-                                                      }}
-                                                    >
-                                                      <div className="flex items-center space-x-3">
-                                                        <div className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center bg-purple-500">
-                                                          <svg
-                                                            className="w-4 h-4 text-white"
-                                                            fill="none"
-                                                            stroke="currentColor"
-                                                            viewBox="0 0 24 24"
-                                                          >
-                                                            <path
-                                                              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                                                              strokeLinecap="round"
-                                                              strokeLinejoin="round"
-                                                              strokeWidth={2}
-                                                            />
-                                                          </svg>
-                                                        </div>
-                                                        <div className="flex-1 min-w-0">
-                                                          <div className="font-semibold text-purple-700">
-                                                            {allSelected
-                                                              ? "Clear Selection"
-                                                              : "Select All Customers"}
-                                                          </div>
-                                                          <div className="text-xs text-purple-600 mt-0.5">
-                                                            {allSelected
-                                                              ? "No customers selected"
-                                                              : "Send to all"}{" "}
-                                                            {allCustomers.length} customer
-                                                            {allCustomers.length !== 1 ? "s" : ""}
-                                                          </div>
-                                                        </div>
-                                                      </div>
-                                                    </button>
-                                                    {filteredCustomers.length === 0 && (
-                                                      <div className="px-4 py-3 text-sm text-gray-500 text-center">
-                                                        No matching customers
-                                                      </div>
-                                                    )}
-                                                    {filteredCustomers.map((customer) => {
-                                                      const isSelected = selectedIds.has(
-                                                        String(customer.id)
-                                                      );
-                                                      return (
-                                                        <button
-                                                          key={String(customer.id)}
-                                                          className={`w-full px-4 py-3 text-left hover:bg-blue-50 transition-colors ${
-                                                            isSelected
-                                                              ? "bg-blue-100 border-l-4 border-blue-500"
-                                                              : ""
-                                                          }`}
-                                                          type="button"
-                                                          onClick={() => {
-                                                            setSelectedCustomersForOffer((prev) => {
-                                                              const existing = new Set(
-                                                                prev[product.id] || []
-                                                              );
-                                                              const id = String(customer.id);
-                                                              if (existing.has(id)) {
-                                                                existing.delete(id);
-                                                              } else {
-                                                                existing.add(id);
-                                                              }
-                                                              return {
-                                                                ...prev,
-                                                                [product.id]: Array.from(existing),
-                                                              };
-                                                            });
-                                                          }}
-                                                        >
-                                                          <div className="flex items-center space-x-3">
-                                                            <div
-                                                              className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
-                                                                isSelected
-                                                                  ? "bg-blue-500"
-                                                                  : "bg-gray-200"
-                                                              }`}
+                                          ) : (
+                                            <div className="py-1">
+                                              <div className="px-3 pb-2 border-b border-gray-200">
+                                                <input
+                                                  className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                  placeholder="Search by name, phone, or email"
+                                                  type="text"
+                                                  value={
+                                                    customerOfferSearchQuery[
+                                                      product.id
+                                                    ] || ""
+                                                  }
+                                                  onChange={(e) => {
+                                                    const query =
+                                                      e.target.value;
+                                                    setCustomerOfferSearchQuery(
+                                                      (prev) => ({
+                                                        ...prev,
+                                                        [product.id]: query,
+                                                      }),
+                                                    );
+                                                  }}
+                                                />
+                                              </div>
+                                              <div className="max-h-72 overflow-y-auto overflow-x-hidden">
+                                                {(() => {
+                                                  const selectedIds = new Set(
+                                                    selectedCustomersForOffer[
+                                                      product.id
+                                                    ] || [],
+                                                  );
+                                                  const searchTerm = String(
+                                                    customerOfferSearchQuery[
+                                                      product.id
+                                                    ] || "",
+                                                  )
+                                                    .trim()
+                                                    .toLowerCase();
+                                                  const filteredCustomers =
+                                                    searchTerm.length === 0
+                                                      ? allCustomers
+                                                      : allCustomers.filter(
+                                                          (customer) => {
+                                                            const haystack = [
+                                                              customer.name,
+                                                              customer.phone,
+                                                              customer.email,
+                                                            ]
+                                                              .filter(Boolean)
+                                                              .join(" ")
+                                                              .toLowerCase();
+                                                            return haystack.includes(
+                                                              searchTerm,
+                                                            );
+                                                          },
+                                                        );
+                                                  const allSelected =
+                                                    allCustomers.length > 0 &&
+                                                    selectedIds.size ===
+                                                      allCustomers.length;
+                                                  return (
+                                                    <>
+                                                      <button
+                                                        className="w-full px-4 py-2.5 text-left hover:bg-purple-50 transition-colors border-b border-gray-200 bg-purple-50"
+                                                        type="button"
+                                                        onClick={() => {
+                                                          setSelectedCustomersForOffer(
+                                                            (prev) => ({
+                                                              ...prev,
+                                                              [product.id]:
+                                                                allSelected
+                                                                  ? []
+                                                                  : allCustomers.map(
+                                                                      (
+                                                                        customer,
+                                                                      ) =>
+                                                                        String(
+                                                                          customer.id,
+                                                                        ),
+                                                                    ),
+                                                            }),
+                                                          );
+                                                        }}
+                                                      >
+                                                        <div className="flex items-center space-x-3">
+                                                          <div className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center bg-purple-500">
+                                                            <svg
+                                                              className="w-4 h-4 text-white"
+                                                              fill="none"
+                                                              stroke="currentColor"
+                                                              viewBox="0 0 24 24"
                                                             >
-                                                              <span
-                                                                className={`text-xs font-semibold ${
-                                                                  isSelected
-                                                                    ? "text-white"
-                                                                    : "text-gray-600"
-                                                                }`}
-                                                              >
-                                                                {(customer.name || "U")
-                                                                  .charAt(0)
-                                                                  .toUpperCase()}
-                                                              </span>
-                                                            </div>
-                                                            <div className="flex-1 min-w-0">
-                                                              <div
-                                                                className={`font-medium truncate ${
-                                                                  isSelected
-                                                                    ? "text-blue-700"
-                                                                    : "text-gray-900"
-                                                                }`}
-                                                              >
-                                                                {customer.name ||
-                                                                  "Unnamed Customer"}
-                                                              </div>
-                                                              <div className="text-xs text-gray-500 truncate mt-0.5">
-                                                                {customer.phone && (
-                                                                  <span>{customer.phone}</span>
-                                                                )}
-                                                                {customer.phone &&
-                                                                  customer.email && (
-                                                                    <span className="mx-1">•</span>
-                                                                  )}
-                                                                {customer.email && (
-                                                                  <span>{customer.email}</span>
-                                                                )}
-                                                              </div>
-                                                            </div>
-                                                            {isSelected && (
-                                                              <svg
-                                                                className="w-5 h-5 text-blue-500 flex-shrink-0"
-                                                                fill="none"
-                                                                stroke="currentColor"
-                                                                viewBox="0 0 24 24"
-                                                              >
-                                                                <path
-                                                                  d="M5 13l4 4L19 7"
-                                                                  strokeLinecap="round"
-                                                                  strokeLinejoin="round"
-                                                                  strokeWidth={2}
-                                                                />
-                                                              </svg>
-                                                            )}
+                                                              <path
+                                                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                                                                strokeLinecap="round"
+                                                                strokeLinejoin="round"
+                                                                strokeWidth={2}
+                                                              />
+                                                            </svg>
                                                           </div>
-                                                        </button>
-                                                      );
-                                                    })}
-                                                  </>
-                                                );
-                                              })()}
+                                                          <div className="flex-1 min-w-0">
+                                                            <div className="font-semibold text-purple-700">
+                                                              {allSelected
+                                                                ? "Clear Selection"
+                                                                : "Select All Customers"}
+                                                            </div>
+                                                            <div className="text-xs text-purple-600 mt-0.5">
+                                                              {allSelected
+                                                                ? "No customers selected"
+                                                                : "Send to all"}{" "}
+                                                              {
+                                                                allCustomers.length
+                                                              }{" "}
+                                                              customer
+                                                              {allCustomers.length !==
+                                                              1
+                                                                ? "s"
+                                                                : ""}
+                                                            </div>
+                                                          </div>
+                                                        </div>
+                                                      </button>
+                                                      {filteredCustomers.length ===
+                                                        0 && (
+                                                        <div className="px-4 py-3 text-sm text-gray-500 text-center">
+                                                          No matching customers
+                                                        </div>
+                                                      )}
+                                                      {filteredCustomers.map(
+                                                        (customer) => {
+                                                          const isSelected =
+                                                            selectedIds.has(
+                                                              String(
+                                                                customer.id,
+                                                              ),
+                                                            );
+                                                          return (
+                                                            <button
+                                                              key={String(
+                                                                customer.id,
+                                                              )}
+                                                              className={`w-full px-4 py-3 text-left hover:bg-blue-50 transition-colors ${
+                                                                isSelected
+                                                                  ? "bg-blue-100 border-l-4 border-blue-500"
+                                                                  : ""
+                                                              }`}
+                                                              type="button"
+                                                              onClick={() => {
+                                                                setSelectedCustomersForOffer(
+                                                                  (prev) => {
+                                                                    const existing =
+                                                                      new Set(
+                                                                        prev[
+                                                                          product
+                                                                            .id
+                                                                        ] || [],
+                                                                      );
+                                                                    const id =
+                                                                      String(
+                                                                        customer.id,
+                                                                      );
+                                                                    if (
+                                                                      existing.has(
+                                                                        id,
+                                                                      )
+                                                                    ) {
+                                                                      existing.delete(
+                                                                        id,
+                                                                      );
+                                                                    } else {
+                                                                      existing.add(
+                                                                        id,
+                                                                      );
+                                                                    }
+                                                                    return {
+                                                                      ...prev,
+                                                                      [product.id]:
+                                                                        Array.from(
+                                                                          existing,
+                                                                        ),
+                                                                    };
+                                                                  },
+                                                                );
+                                                              }}
+                                                            >
+                                                              <div className="flex items-center space-x-3">
+                                                                <div
+                                                                  className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
+                                                                    isSelected
+                                                                      ? "bg-blue-500"
+                                                                      : "bg-gray-200"
+                                                                  }`}
+                                                                >
+                                                                  <span
+                                                                    className={`text-xs font-semibold ${
+                                                                      isSelected
+                                                                        ? "text-white"
+                                                                        : "text-gray-600"
+                                                                    }`}
+                                                                  >
+                                                                    {(
+                                                                      customer.name ||
+                                                                      "U"
+                                                                    )
+                                                                      .charAt(0)
+                                                                      .toUpperCase()}
+                                                                  </span>
+                                                                </div>
+                                                                <div className="flex-1 min-w-0">
+                                                                  <div
+                                                                    className={`font-medium truncate ${
+                                                                      isSelected
+                                                                        ? "text-blue-700"
+                                                                        : "text-gray-900"
+                                                                    }`}
+                                                                  >
+                                                                    {customer.name ||
+                                                                      "Unnamed Customer"}
+                                                                  </div>
+                                                                  <div className="text-xs text-gray-500 truncate mt-0.5">
+                                                                    {customer.phone && (
+                                                                      <span>
+                                                                        {
+                                                                          customer.phone
+                                                                        }
+                                                                      </span>
+                                                                    )}
+                                                                    {customer.phone &&
+                                                                      customer.email && (
+                                                                        <span className="mx-1">
+                                                                          •
+                                                                        </span>
+                                                                      )}
+                                                                    {customer.email && (
+                                                                      <span>
+                                                                        {
+                                                                          customer.email
+                                                                        }
+                                                                      </span>
+                                                                    )}
+                                                                  </div>
+                                                                </div>
+                                                                {isSelected && (
+                                                                  <svg
+                                                                    className="w-5 h-5 text-blue-500 flex-shrink-0"
+                                                                    fill="none"
+                                                                    stroke="currentColor"
+                                                                    viewBox="0 0 24 24"
+                                                                  >
+                                                                    <path
+                                                                      d="M5 13l4 4L19 7"
+                                                                      strokeLinecap="round"
+                                                                      strokeLinejoin="round"
+                                                                      strokeWidth={
+                                                                        2
+                                                                      }
+                                                                    />
+                                                                  </svg>
+                                                                )}
+                                                              </div>
+                                                            </button>
+                                                          );
+                                                        },
+                                                      )}
+                                                    </>
+                                                  );
+                                                })()}
+                                              </div>
                                             </div>
-                                          </div>
-                                        )}
-                                      </div>
-                                    )}
+                                          )}
+                                        </div>
+                                      )}
                                   </div>
                                   {!isLoadingCustomers && (
                                     <button
@@ -951,57 +1102,67 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                   )}
                                 </div>
 
-                                {(selectedCustomersForOffer[product.id]?.length || 0) > 0 && (
+                                {(selectedCustomersForOffer[product.id]
+                                  ?.length || 0) > 0 && (
                                   <div className="flex flex-wrap items-center gap-2">
-                                    {(selectedCustomersForOffer[product.id] || []).map(
-                                      (customerId) => {
-                                        const cid = String(customerId);
-                                        const c = allCustomers.find((x) => String(x.id) === cid);
-                                        const primary = c?.name?.trim() || "Unnamed customer";
-                                        const secondary = c?.phone || c?.email || "";
-                                        const chipLabel = secondary
-                                          ? `${primary} · ${secondary}`
-                                          : primary;
-                                        return (
-                                          <span
-                                            key={cid}
-                                            className="inline-flex max-w-full items-center gap-1 rounded-full border border-blue-200 bg-blue-50 py-0.5 pl-2.5 pr-0.5 text-xs text-blue-800"
-                                            title={chipLabel}
-                                          >
-                                            <span className="max-w-[14rem] truncate">
-                                              {chipLabel}
-                                            </span>
-                                            <button
-                                              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-blue-600 hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-400"
-                                              title={`Remove ${primary}`}
-                                              type="button"
-                                              onClick={() => {
-                                                setSelectedCustomersForOffer((prev) => ({
-                                                  ...prev,
-                                                  [product.id]: (prev[product.id] || []).filter(
-                                                    (id) => String(id) !== cid
-                                                  ),
-                                                }));
-                                              }}
-                                            >
-                                              <svg
-                                                className="h-3.5 w-3.5"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                viewBox="0 0 24 24"
-                                              >
-                                                <path
-                                                  d="M6 18L18 6M6 6l12 12"
-                                                  strokeLinecap="round"
-                                                  strokeLinejoin="round"
-                                                  strokeWidth={2}
-                                                />
-                                              </svg>
-                                            </button>
+                                    {(
+                                      selectedCustomersForOffer[product.id] ||
+                                      []
+                                    ).map((customerId) => {
+                                      const cid = String(customerId);
+                                      const c = allCustomers.find(
+                                        (x) => String(x.id) === cid,
+                                      );
+                                      const primary =
+                                        c?.name?.trim() || "Unnamed customer";
+                                      const secondary =
+                                        c?.phone || c?.email || "";
+                                      const chipLabel = secondary
+                                        ? `${primary} · ${secondary}`
+                                        : primary;
+                                      return (
+                                        <span
+                                          key={cid}
+                                          className="inline-flex max-w-full items-center gap-1 rounded-full border border-blue-200 bg-blue-50 py-0.5 pl-2.5 pr-0.5 text-xs text-blue-800"
+                                          title={chipLabel}
+                                        >
+                                          <span className="max-w-[14rem] truncate">
+                                            {chipLabel}
                                           </span>
-                                        );
-                                      }
-                                    )}
+                                          <button
+                                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-blue-600 hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                                            title={`Remove ${primary}`}
+                                            type="button"
+                                            onClick={() => {
+                                              setSelectedCustomersForOffer(
+                                                (prev) => ({
+                                                  ...prev,
+                                                  [product.id]: (
+                                                    prev[product.id] || []
+                                                  ).filter(
+                                                    (id) => String(id) !== cid,
+                                                  ),
+                                                }),
+                                              );
+                                            }}
+                                          >
+                                            <svg
+                                              className="h-3.5 w-3.5"
+                                              fill="none"
+                                              stroke="currentColor"
+                                              viewBox="0 0 24 24"
+                                            >
+                                              <path
+                                                d="M6 18L18 6M6 6l12 12"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                strokeWidth={2}
+                                              />
+                                            </svg>
+                                          </button>
+                                        </span>
+                                      );
+                                    })}
                                   </div>
                                 )}
 
@@ -1009,7 +1170,9 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                   <div className="flex-1 flex items-center gap-2">
                                     <div className="relative flex-1">
                                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                        <span className="text-gray-500 text-sm font-medium">$</span>
+                                        <span className="text-gray-500 text-sm font-medium">
+                                          $
+                                        </span>
                                       </div>
                                       <input
                                         className="w-full pl-7 pr-4 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all"
@@ -1030,18 +1193,22 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                             value === null ||
                                             value === undefined
                                           ) {
-                                            setCustomPriceForSelectedCustomer((prev) => {
-                                              const newState = { ...prev };
-                                              delete newState[key];
-                                              return newState;
-                                            });
+                                            setCustomPriceForSelectedCustomer(
+                                              (prev) => {
+                                                const newState = { ...prev };
+                                                delete newState[key];
+                                                return newState;
+                                              },
+                                            );
                                           } else {
                                             const numValue = Number(value);
                                             if (!isNaN(numValue)) {
-                                              setCustomPriceForSelectedCustomer((prev) => ({
-                                                ...prev,
-                                                [key]: numValue,
-                                              }));
+                                              setCustomPriceForSelectedCustomer(
+                                                (prev) => ({
+                                                  ...prev,
+                                                  [key]: numValue,
+                                                }),
+                                              );
                                             }
                                           }
                                         }}
@@ -1054,86 +1221,112 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                       <button
                                         className="px-4 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-green-500 to-green-600 rounded-lg hover:from-green-600 hover:to-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all shadow-md hover:shadow-lg flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
                                         disabled={
-                                          (selectedCustomersForOffer[product.id]?.length || 0) === 0
+                                          (selectedCustomersForOffer[product.id]
+                                            ?.length || 0) === 0
                                         }
                                         onClick={async () => {
                                           const selectedCustomerIds = (
-                                            selectedCustomersForOffer[product.id] || []
+                                            selectedCustomersForOffer[
+                                              product.id
+                                            ] || []
                                           )
                                             .map((id) => String(id).trim())
                                             .filter(Boolean);
-                                          if (selectedCustomerIds.length === 0) {
-                                            toast.error("Please select at least one customer");
+                                          if (
+                                            selectedCustomerIds.length === 0
+                                          ) {
+                                            toast.error(
+                                              "Please select at least one customer",
+                                            );
                                             return;
                                           }
                                           const key = `custom-selected-${product.id}`;
-                                          const price = customPriceForSelectedCustomer[key];
+                                          const price =
+                                            customPriceForSelectedCustomer[key];
                                           if (!price || price <= 0) {
-                                            toast.error("Please enter a valid price");
+                                            toast.error(
+                                              "Please enter a valid price",
+                                            );
                                             return;
                                           }
 
                                           try {
-                                            const offers = selectedCustomerIds.map((customerId) => ({
-                                              customer_id: customerId,
-                                              product_id: product.id,
-                                              offered_price: price,
-                                              previous_price: product.price,
-                                              created_at: new Date().toISOString(),
-                                            }));
-                                            
-                                            await insertPriceOffersWithFallback(offers);
+                                            const offers =
+                                              selectedCustomerIds.map(
+                                                (customerId) => ({
+                                                  customer_id: customerId,
+                                                  product_id: product.id,
+                                                  offered_price: price,
+                                                  previous_price: product.price,
+                                                  created_at:
+                                                    new Date().toISOString(),
+                                                }),
+                                              );
+
+                                            await insertPriceOffersWithFallback(
+                                              offers,
+                                            );
 
                                             let openedCount = 0;
                                             let failedCount = 0;
-                                            
+
                                             for (const customerId of selectedCustomerIds) {
-                                              const customer = allCustomers.find((c) => String(c.id) === customerId);
-                                            
+                                              const customer =
+                                                allCustomers.find(
+                                                  (c) =>
+                                                    String(c.id) === customerId,
+                                                );
+
                                               if (!customer?.phone) {
                                                 failedCount++;
                                                 continue;
                                               }
-                                            
+
                                               const opened = openWhatsAppChat({
                                                 phone: customer.phone,
-                                                customerName: customer.name || "Customer",
+                                                customerName:
+                                                  customer.name || "Customer",
                                                 productName: product.Product,
                                                 price,
                                               });
-                                            
+
                                               if (opened) openedCount++;
                                               else failedCount++;
                                             }
-                                            
+
                                             await fetchCategories();
-                                            
-                                            setSelectedCustomersForOffer((prev) => ({
-                                              ...prev,
-                                              [product.id]: [],
-                                            }));
-                                            
-                                            setCustomPriceForSelectedCustomer((prev) => {
-                                              const newState = { ...prev };
-                                              delete newState[key];
-                                              return newState;
-                                            });
-                                            
+
+                                            setSelectedCustomersForOffer(
+                                              (prev) => ({
+                                                ...prev,
+                                                [product.id]: [],
+                                              }),
+                                            );
+
+                                            setCustomPriceForSelectedCustomer(
+                                              (prev) => {
+                                                const newState = { ...prev };
+                                                delete newState[key];
+                                                return newState;
+                                              },
+                                            );
+
                                             toast.success(
-                                              `Offer saved. WhatsApp opened for ${openedCount} customer(s). Failed: ${failedCount}.`
+                                              `Offer saved. WhatsApp opened for ${openedCount} customer(s). Failed: ${failedCount}.`,
                                             );
                                           } catch (err) {
                                             console.error(
                                               "Failed to insert multi custom price offers",
                                               {
                                                 error: err,
-                                                selectedCustomerCount: selectedCustomerIds.length,
+                                                selectedCustomerCount:
+                                                  selectedCustomerIds.length,
                                                 productId: product.id,
                                                 price,
-                                              }
+                                              },
                                             );
                                             toast.error(
-                                              `Failed to send offers: ${getReadableErrorMessage(err, "Unexpected error (check browser console for details)")}`
+                                              `Failed to send offers: ${getReadableErrorMessage(err, "Unexpected error (check browser console for details)")}`,
                                             );
                                           }
                                         }}
@@ -1158,15 +1351,19 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                         title="Clear selection"
                                         onClick={() => {
                                           const key = `custom-selected-${product.id}`;
-                                          setCustomPriceForSelectedCustomer((prev) => {
-                                            const newState = { ...prev };
-                                            delete newState[key];
-                                            return newState;
-                                          });
-                                          setSelectedCustomersForOffer((prev) => ({
-                                            ...prev,
-                                            [product.id]: [],
-                                          }));
+                                          setCustomPriceForSelectedCustomer(
+                                            (prev) => {
+                                              const newState = { ...prev };
+                                              delete newState[key];
+                                              return newState;
+                                            },
+                                          );
+                                          setSelectedCustomersForOffer(
+                                            (prev) => ({
+                                              ...prev,
+                                              [product.id]: [],
+                                            }),
+                                          );
                                         }}
                                       >
                                         <svg
@@ -1194,7 +1391,9 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                 created_at?: string;
                               }) => {
                                 const ts = new Date(
-                                  entry.last_price_update || entry.created_at || 0
+                                  entry.last_price_update ||
+                                    entry.created_at ||
+                                    0,
                                 ).getTime();
                                 return Number.isFinite(ts) ? ts : 0;
                               };
@@ -1216,23 +1415,28 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                               }, null);
 
                               const getCurrentPriceForMatchingIds = (
-                                matchingCustomerIds: Set<string>
+                                matchingCustomerIds: Set<string>,
                               ) => {
                                 const eligibleCustomerPriceEntries = (
                                   product.customerPriceHistory || []
                                 )
                                   .filter((entry) =>
-                                    matchingCustomerIds.has(String(entry.customer_id).trim())
+                                    matchingCustomerIds.has(
+                                      String(entry.customer_id).trim(),
+                                    ),
                                   )
                                   .filter((entry) => {
-                                    const entryTime = getHistoryTimestamp(entry);
+                                    const entryTime =
+                                      getHistoryTimestamp(entry);
                                     if (!Number.isFinite(entryTime)) {
                                       return false;
                                     }
                                     if (latestGlobalPriceUpdateTime === null) {
                                       return true;
                                     }
-                                    return entryTime > latestGlobalPriceUpdateTime;
+                                    return (
+                                      entryTime > latestGlobalPriceUpdateTime
+                                    );
                                   });
 
                                 const latestEligibleCustomerSpecificPrice =
@@ -1242,9 +1446,13 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                     created_at?: string;
                                   } | null>((latest, entry) => {
                                     if (!latest) return entry;
-                                    const latestTime = getHistoryTimestamp(latest);
-                                    const entryTime = getHistoryTimestamp(entry);
-                                    return entryTime > latestTime ? entry : latest;
+                                    const latestTime =
+                                      getHistoryTimestamp(latest);
+                                    const entryTime =
+                                      getHistoryTimestamp(entry);
+                                    return entryTime > latestTime
+                                      ? entry
+                                      : latest;
                                   }, null);
 
                                 return latestEligibleCustomerSpecificPrice
@@ -1265,7 +1473,7 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                 }
                               >();
 
-                              (getOrderItems(product.id)).forEach((oiRaw) => {
+                              getOrderItems(product.id).forEach((oiRaw) => {
                                 const oi = oiRaw as {
                                   order_id: number;
                                   price?: number;
@@ -1283,42 +1491,73 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                     : [];
 
                                 orders.forEach((order) => {
-                                  const phoneKey = normalizePhone(order.customer_phone);
-                                  const nameKey = normalizeName(order.customer_name);
-                                  const idKey = String(order.customer_id || "").trim();
-                                  const customerKey = phoneKey || nameKey || idKey;
+                                  const phoneKey = normalizePhone(
+                                    order.customer_phone,
+                                  );
+                                  const nameKey = normalizeName(
+                                    order.customer_name,
+                                  );
+                                  const idKey = String(
+                                    order.customer_id || "",
+                                  ).trim();
+                                  const customerKey =
+                                    phoneKey || nameKey || idKey;
                                   if (!customerKey) return;
 
-                                  const existing = previousCustomersMap.get(customerKey);
-                                  if (!existing || (oi.order_id ?? 0) > (existing.order_id ?? 0)) {
-                                    const customerId = String(order.customer_id || "").trim();
-                                    const matchingCustomerIds = new Set<string>();
+                                  const existing =
+                                    previousCustomersMap.get(customerKey);
+                                  if (
+                                    !existing ||
+                                    (oi.order_id ?? 0) >
+                                      (existing.order_id ?? 0)
+                                  ) {
+                                    const customerId = String(
+                                      order.customer_id || "",
+                                    ).trim();
+                                    const matchingCustomerIds =
+                                      new Set<string>();
                                     if (customerId) {
                                       matchingCustomerIds.add(customerId);
                                     }
 
-                                    const orderPhone = normalizePhone(order.customer_phone);
-                                    const orderName = normalizeName(order.customer_name);
+                                    const orderPhone = normalizePhone(
+                                      order.customer_phone,
+                                    );
+                                    const orderName = normalizeName(
+                                      order.customer_name,
+                                    );
 
-                                    (allCustomers || []).forEach((customerRow) => {
-                                      const rowId = String(customerRow.id || "").trim();
-                                      if (!rowId) return;
+                                    (allCustomers || []).forEach(
+                                      (customerRow) => {
+                                        const rowId = String(
+                                          customerRow.id || "",
+                                        ).trim();
+                                        if (!rowId) return;
 
-                                      const rowPhone = normalizePhone(
-                                        customerRow.phone || undefined
-                                      );
-                                      const rowName = normalizeName(customerRow.name || "");
+                                        const rowPhone = normalizePhone(
+                                          customerRow.phone || undefined,
+                                        );
+                                        const rowName = normalizeName(
+                                          customerRow.name || "",
+                                        );
 
-                                      if (
-                                        (orderPhone && rowPhone && orderPhone === rowPhone) ||
-                                        (orderName && rowName && orderName === rowName)
-                                      ) {
-                                        matchingCustomerIds.add(rowId);
-                                      }
-                                    });
+                                        if (
+                                          (orderPhone &&
+                                            rowPhone &&
+                                            orderPhone === rowPhone) ||
+                                          (orderName &&
+                                            rowName &&
+                                            orderName === rowName)
+                                        ) {
+                                          matchingCustomerIds.add(rowId);
+                                        }
+                                      },
+                                    );
 
                                     const currentPriceForCustomer =
-                                      getCurrentPriceForMatchingIds(matchingCustomerIds);
+                                      getCurrentPriceForMatchingIds(
+                                        matchingCustomerIds,
+                                      );
 
                                     previousCustomersMap.set(customerKey, {
                                       customer_name: order.customer_name,
@@ -1327,7 +1566,8 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                       dedupe_key: customerKey,
                                       order_id: oi.order_id,
                                       last_purchased_price: oi.price,
-                                      current_price_for_customer: currentPriceForCustomer,
+                                      current_price_for_customer:
+                                        currentPriceForCustomer,
                                     });
                                   }
                                 });
@@ -1335,21 +1575,37 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
 
                               const coveredCustomerIds = new Set<string>();
                               previousCustomersMap.forEach((row) => {
-                                const oid = String(row.customer_id || "").trim();
+                                const oid = String(
+                                  row.customer_id || "",
+                                ).trim();
                                 if (oid) {
                                   coveredCustomerIds.add(oid);
                                   return;
                                 }
-                                const orderPhone = normalizePhone(row.customer_phone);
-                                const orderName = normalizeName(row.customer_name);
+                                const orderPhone = normalizePhone(
+                                  row.customer_phone,
+                                );
+                                const orderName = normalizeName(
+                                  row.customer_name,
+                                );
                                 (allCustomers || []).forEach((customerRow) => {
-                                  const rowId = String(customerRow.id || "").trim();
+                                  const rowId = String(
+                                    customerRow.id || "",
+                                  ).trim();
                                   if (!rowId) return;
-                                  const rowPhone = normalizePhone(customerRow.phone || undefined);
-                                  const rowName = normalizeName(customerRow.name || "");
+                                  const rowPhone = normalizePhone(
+                                    customerRow.phone || undefined,
+                                  );
+                                  const rowName = normalizeName(
+                                    customerRow.name || "",
+                                  );
                                   if (
-                                    (orderPhone && rowPhone && orderPhone === rowPhone) ||
-                                    (orderName && rowName && orderName === rowName)
+                                    (orderPhone &&
+                                      rowPhone &&
+                                      orderPhone === rowPhone) ||
+                                    (orderName &&
+                                      rowName &&
+                                      orderName === rowName)
                                   ) {
                                     coveredCustomerIds.add(rowId);
                                   }
@@ -1359,8 +1615,10 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                               const historyCustomerIds = [
                                 ...new Set(
                                   (product.customerPriceHistory || [])
-                                    .map((entry) => String(entry.customer_id ?? "").trim())
-                                    .filter(Boolean)
+                                    .map((entry) =>
+                                      String(entry.customer_id ?? "").trim(),
+                                    )
+                                    .filter(Boolean),
                                 ),
                               ];
 
@@ -1368,7 +1626,7 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                 if (coveredCustomerIds.has(custId)) return;
 
                                 const profile = (allCustomers || []).find(
-                                  (c) => String(c.id).trim() === custId
+                                  (c) => String(c.id).trim() === custId,
                                 );
                                 const customer_name =
                                   profile?.name?.trim() ||
@@ -1378,13 +1636,17 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
 
                                 const phoneKey = normalizePhone(customer_phone);
                                 const nameKey = normalizeName(customer_name);
-                                let mapKey = phoneKey || nameKey || `id:${custId}`;
+                                let mapKey =
+                                  phoneKey || nameKey || `id:${custId}`;
 
                                 if (previousCustomersMap.has(mapKey)) {
-                                  const existing = previousCustomersMap.get(mapKey);
+                                  const existing =
+                                    previousCustomersMap.get(mapKey);
                                   if (
                                     existing &&
-                                    String(existing.customer_id || "").trim() === custId
+                                    String(
+                                      existing.customer_id || "",
+                                    ).trim() === custId
                                   ) {
                                     return;
                                   }
@@ -1400,100 +1662,139 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                   dedupe_key: mapKey,
                                   order_id: 0,
                                   last_purchased_price: undefined,
-                                  current_price_for_customer: getCurrentPriceForMatchingIds(
-                                    new Set([custId])
-                                  ),
+                                  current_price_for_customer:
+                                    getCurrentPriceForMatchingIds(
+                                      new Set([custId]),
+                                    ),
                                 });
                               });
 
-                              const enrichPreviousCustomerFromDirectory = (row: {
-                                customer_name: string;
-                                customer_phone: string;
-                                customer_id?: string;
-                                dedupe_key: string;
-                                order_id: number;
-                                last_purchased_price?: number;
-                                current_price_for_customer: number;
-                              }) => {
-                                const id = String(row.customer_id || "").trim();
-                                const orderPhone = normalizePhone(row.customer_phone);
-                                const orderName = normalizeName(row.customer_name);
+                              const enrichPreviousCustomerFromDirectory =
+                                (row: {
+                                  customer_name: string;
+                                  customer_phone: string;
+                                  customer_id?: string;
+                                  dedupe_key: string;
+                                  order_id: number;
+                                  last_purchased_price?: number;
+                                  current_price_for_customer: number;
+                                }) => {
+                                  const id = String(
+                                    row.customer_id || "",
+                                  ).trim();
+                                  const orderPhone = normalizePhone(
+                                    row.customer_phone,
+                                  );
+                                  const orderName = normalizeName(
+                                    row.customer_name,
+                                  );
 
-                                const byId = id
-                                  ? (allCustomers || []).find((c) => String(c.id).trim() === id)
-                                  : undefined;
-                                const byOrderPhone = orderPhone
-                                  ? (allCustomers || []).find(
-                                      (c) => normalizePhone(c.phone || undefined) === orderPhone
-                                    )
-                                  : undefined;
-
-                                const nameMatches = orderName
-                                  ? (allCustomers || []).filter(
-                                      (c) => normalizeName(c.name || "") === orderName
-                                    )
-                                  : [];
-
-                                let profile: (typeof allCustomers)[number] | undefined;
-
-                                if (nameMatches.length === 1) {
-                                  profile = nameMatches[0];
-                                } else if (nameMatches.length > 1) {
-                                  const linkedToOrder = id
-                                    ? nameMatches.find((c) => String(c.id).trim() === id)
+                                  const byId = id
+                                    ? (allCustomers || []).find(
+                                        (c) => String(c.id).trim() === id,
+                                      )
                                     : undefined;
-                                  const withUser = nameMatches.filter((c) => c.user_id);
-                                  const phoneMatchesOrder = orderPhone
-                                    ? nameMatches.find(
-                                        (c) => normalizePhone(c.phone || undefined) === orderPhone
+                                  const byOrderPhone = orderPhone
+                                    ? (allCustomers || []).find(
+                                        (c) =>
+                                          normalizePhone(
+                                            c.phone || undefined,
+                                          ) === orderPhone,
                                       )
                                     : undefined;
 
-                                  if (withUser.length === 1) {
-                                    profile = withUser[0];
-                                  } else if (withUser.length > 1) {
-                                    profile =
-                                      (id
-                                        ? withUser.find((c) => String(c.id).trim() === id)
-                                        : undefined) ||
-                                      phoneMatchesOrder ||
-                                      withUser[0];
+                                  const nameMatches = orderName
+                                    ? (allCustomers || []).filter(
+                                        (c) =>
+                                          normalizeName(c.name || "") ===
+                                          orderName,
+                                      )
+                                    : [];
+
+                                  let profile:
+                                    (typeof allCustomers)[number] | undefined;
+
+                                  if (nameMatches.length === 1) {
+                                    profile = nameMatches[0];
+                                  } else if (nameMatches.length > 1) {
+                                    const linkedToOrder = id
+                                      ? nameMatches.find(
+                                          (c) => String(c.id).trim() === id,
+                                        )
+                                      : undefined;
+                                    const withUser = nameMatches.filter(
+                                      (c) => c.user_id,
+                                    );
+                                    const phoneMatchesOrder = orderPhone
+                                      ? nameMatches.find(
+                                          (c) =>
+                                            normalizePhone(
+                                              c.phone || undefined,
+                                            ) === orderPhone,
+                                        )
+                                      : undefined;
+
+                                    if (withUser.length === 1) {
+                                      profile = withUser[0];
+                                    } else if (withUser.length > 1) {
+                                      profile =
+                                        (id
+                                          ? withUser.find(
+                                              (c) => String(c.id).trim() === id,
+                                            )
+                                          : undefined) ||
+                                        phoneMatchesOrder ||
+                                        withUser[0];
+                                    } else {
+                                      profile =
+                                        linkedToOrder ||
+                                        phoneMatchesOrder ||
+                                        nameMatches[0];
+                                    }
                                   } else {
-                                    profile = linkedToOrder || phoneMatchesOrder || nameMatches[0];
+                                    profile = byId || byOrderPhone;
                                   }
-                                } else {
-                                  profile = byId || byOrderPhone;
-                                }
 
-                                if (!profile) return row;
+                                  if (!profile) return row;
 
-                                const dirPhone = profile.phone ? String(profile.phone).trim() : "";
-                                const dirName = profile.name ? profile.name.trim() : "";
+                                  const dirPhone = profile.phone
+                                    ? String(profile.phone).trim()
+                                    : "";
+                                  const dirName = profile.name
+                                    ? profile.name.trim()
+                                    : "";
 
-                                const pricingIds = new Set<string>();
-                                if (nameMatches.length > 1) {
-                                  nameMatches.forEach((c) => pricingIds.add(String(c.id).trim()));
-                                } else {
-                                  if (id) pricingIds.add(id);
-                                  pricingIds.add(String(profile.id).trim());
-                                }
-                                pricingIds.delete("");
+                                  const pricingIds = new Set<string>();
+                                  if (nameMatches.length > 1) {
+                                    nameMatches.forEach((c) =>
+                                      pricingIds.add(String(c.id).trim()),
+                                    );
+                                  } else {
+                                    if (id) pricingIds.add(id);
+                                    pricingIds.add(String(profile.id).trim());
+                                  }
+                                  pricingIds.delete("");
 
-                                const current_price_for_customer =
-                                  pricingIds.size > 0
-                                    ? getCurrentPriceForMatchingIds(pricingIds)
-                                    : row.current_price_for_customer;
+                                  const current_price_for_customer =
+                                    pricingIds.size > 0
+                                      ? getCurrentPriceForMatchingIds(
+                                          pricingIds,
+                                        )
+                                      : row.current_price_for_customer;
 
-                                return {
-                                  ...row,
-                                  customer_id: String(profile.id).trim(),
-                                  customer_name: dirName || row.customer_name,
-                                  customer_phone: dirPhone || row.customer_phone,
-                                  current_price_for_customer,
+                                  return {
+                                    ...row,
+                                    customer_id: String(profile.id).trim(),
+                                    customer_name: dirName || row.customer_name,
+                                    customer_phone:
+                                      dirPhone || row.customer_phone,
+                                    current_price_for_customer,
+                                  };
                                 };
-                              };
 
-                              const previousCustomers = Array.from(previousCustomersMap.values())
+                              const previousCustomers = Array.from(
+                                previousCustomersMap.values(),
+                              )
                                 .map(enrichPreviousCustomerFromDirectory)
                                 .sort((a, b) => b.order_id - a.order_id);
 
@@ -1538,8 +1839,14 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                                 Last purchased
                                               </div>
                                               <div className="text-sm leading-5 font-medium text-gray-700">
-                                                {customer.last_purchased_price != undefined ? (
-                                                  <>${customer.last_purchased_price.toFixed(2)}</>
+                                                {customer.last_purchased_price !=
+                                                undefined ? (
+                                                  <>
+                                                    $
+                                                    {customer.last_purchased_price.toFixed(
+                                                      2,
+                                                    )}
+                                                  </>
                                                 ) : (
                                                   <span className="text-gray-400 font-normal">
                                                     No orders yet
@@ -1555,7 +1862,10 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                                 Current
                                               </div>
                                               <div className="text-sm leading-5 font-medium text-blue-700">
-                                                ${customer.current_price_for_customer.toFixed(2)}
+                                                $
+                                                {customer.current_price_for_customer.toFixed(
+                                                  2,
+                                                )}
                                               </div>
                                             </div>
                                             <div className="rounded-md bg-purple-50 px-2.5 py-1.5">
@@ -1671,31 +1981,41 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                         disabled={!offerPrices[offerKey]}
                                         onClick={async () => {
                                           const key = offerKey;
-                                          const currentOfferPrice = offerPrices[key];
+                                          const currentOfferPrice =
+                                            offerPrices[key];
                                           if (!currentOfferPrice) {
-                                            toast.error("Please enter an offer price");
+                                            toast.error(
+                                              "Please enter an offer price",
+                                            );
                                             return;
                                           }
                                           const resolvedCustomerId = (() => {
                                             const directId = String(
-                                              customer.customer_id || ""
+                                              customer.customer_id || "",
                                             ).trim();
                                             if (directId) return directId;
 
-                                            const customerPhone = normalizePhone(
-                                              customer.customer_phone
-                                            );
+                                            const customerPhone =
+                                              normalizePhone(
+                                                customer.customer_phone,
+                                              );
                                             const customerName = normalizeName(
-                                              customer.customer_name
+                                              customer.customer_name,
                                             );
 
-                                            const match = (allCustomers || []).find((row) => {
-                                              const rowId = String(row.id || "").trim();
+                                            const match = (
+                                              allCustomers || []
+                                            ).find((row) => {
+                                              const rowId = String(
+                                                row.id || "",
+                                              ).trim();
                                               if (!rowId) return false;
                                               const rowPhone = normalizePhone(
-                                                row.phone || undefined
+                                                row.phone || undefined,
                                               );
-                                              const rowName = normalizeName(row.name || "");
+                                              const rowName = normalizeName(
+                                                row.name || "",
+                                              );
                                               return (
                                                 (customerPhone &&
                                                   rowPhone &&
@@ -1706,24 +2026,27 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                               );
                                             });
 
-                                            return match ? String(match.id).trim() : "";
+                                            return match
+                                              ? String(match.id).trim()
+                                              : "";
                                           })();
 
                                           if (!resolvedCustomerId) {
                                             toast.error(
-                                              "Customer ID not found. Please refresh customer list and try again."
+                                              "Customer ID not found. Please refresh customer list and try again.",
                                             );
                                             return;
                                           }
                                           try {
-
-                                             openWhatsAppChat({
+                                            openWhatsAppChat({
                                               phone: customer.customer_phone,
-                                              customerName: customer.customer_name || "Customer",
+                                              customerName:
+                                                customer.customer_name ||
+                                                "Customer",
                                               productName: product.Product,
                                               price: currentOfferPrice,
                                             });
-                                            
+
                                             await fetchCategories();
                                             setOfferPrices((prev) => {
                                               const newState = { ...prev };
@@ -1732,20 +2055,21 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                                             });
 
                                             toast.success(
-                                              `Offer sent successfully to ${customer.customer_name} for $${currentOfferPrice.toFixed(2)}`
+                                              `Offer sent successfully to ${customer.customer_name} for $${currentOfferPrice.toFixed(2)}`,
                                             );
                                           } catch (err) {
                                             console.error(
                                               "Failed to insert historical customer custom price offer",
                                               {
                                                 error: err,
-                                                customerId: customer.customer_id,
+                                                customerId:
+                                                  customer.customer_id,
                                                 productId: product.id,
                                                 price: currentOfferPrice,
-                                              }
+                                              },
                                             );
                                             toast.error(
-                                              `Failed to send offer: ${getReadableErrorMessage(err, "Unexpected error (check browser console for details)")}`
+                                              `Failed to send offer: ${getReadableErrorMessage(err, "Unexpected error (check browser console for details)")}`,
                                             );
                                           }
                                         }}
@@ -1780,28 +2104,29 @@ function PricingCategorySectionInner(props: PricingCategorySectionProps) {
                             )}
                             {loadingOrderItemsProductId !== product.id &&
                               getOrderItems(product.id).length === 0 && (
-                              <div className="text-center py-8 px-4 bg-gray-50 rounded-lg border border-gray-200">
-                                <svg
-                                  className="w-12 h-12 text-gray-400 mx-auto mb-3"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  viewBox="0 0 24 24"
-                                >
-                                  <path
-                                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                  />
-                                </svg>
-                                <p className="text-sm text-gray-500 font-medium">
-                                  No previous customers found
-                                </p>
-                                <p className="text-xs text-gray-400 mt-1">
-                                  Use the selector above to send offers to any customer
-                                </p>
-                              </div>
-                            )}
+                                <div className="text-center py-8 px-4 bg-gray-50 rounded-lg border border-gray-200">
+                                  <svg
+                                    className="w-12 h-12 text-gray-400 mx-auto mb-3"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                  >
+                                    <path
+                                      d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                    />
+                                  </svg>
+                                  <p className="text-sm text-gray-500 font-medium">
+                                    No previous customers found
+                                  </p>
+                                  <p className="text-xs text-gray-400 mt-1">
+                                    Use the selector above to send offers to any
+                                    customer
+                                  </p>
+                                </div>
+                              )}
                           </div>
                         </td>
                       </tr>
