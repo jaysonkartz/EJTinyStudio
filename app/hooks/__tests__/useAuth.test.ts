@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, waitFor, act } from "@testing-library/react";
 import { useAuth } from "../useAuth";
 import { supabase } from "@/app/lib/supabaseClient";
+import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
 
 vi.mock("@/app/lib/supabaseClient", () => ({
   supabase: {
@@ -89,14 +90,17 @@ describe("useAuth", () => {
 
   it("should update user on auth state change", async () => {
     const mockUser = { id: "user-456", email: "new@example.com" };
-    let authStateChangeCallback: any;
+    let authStateChangeCallback:
+      ((event: AuthChangeEvent, session: Session | null) => void) | undefined;
 
-    (supabase.auth.onAuthStateChange as any).mockImplementation((callback) => {
-      authStateChangeCallback = callback;
-      return {
-        data: { subscription: { unsubscribe: vi.fn() } },
-      };
-    });
+    (supabase.auth.onAuthStateChange as any).mockImplementation(
+      (callback: (event: AuthChangeEvent, session: Session | null) => void) => {
+        authStateChangeCallback = callback;
+        return {
+          data: { subscription: { unsubscribe: vi.fn() } },
+        };
+      },
+    );
 
     (supabase.auth.getSession as any).mockResolvedValue({
       data: { session: null },
@@ -109,7 +113,9 @@ describe("useAuth", () => {
     });
 
     act(() => {
-      authStateChangeCallback("SIGNED_IN", { user: mockUser });
+      authStateChangeCallback!("SIGNED_IN", {
+        user: mockUser,
+      } as unknown as Session);
     });
 
     await waitFor(() => {

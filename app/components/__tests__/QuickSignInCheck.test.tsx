@@ -16,7 +16,7 @@ describe("QuickSignInCheck", () => {
 
   it("should show loading state initially", () => {
     (SignInLogger.getRecentSignIns as any).mockImplementation(
-      () => new Promise(() => {}) // Never resolves
+      () => new Promise(() => {}), // Never resolves
     );
 
     render(<QuickSignInCheck />);
@@ -109,7 +109,9 @@ describe("QuickSignInCheck", () => {
   });
 
   it("should display error message and retry button on error", async () => {
-    (SignInLogger.getRecentSignIns as any).mockRejectedValue(new Error("Database error"));
+    (SignInLogger.getRecentSignIns as any).mockRejectedValue(
+      new Error("Database error"),
+    );
 
     render(<QuickSignInCheck />);
 

@@ -34,7 +34,9 @@ const isAbortError = (error: unknown): boolean => {
   if (!error) return false;
   const maybeError = error as { name?: string; message?: string };
   const message = String(maybeError.message || "");
-  return maybeError.name === "AbortError" || message.includes("signal is aborted");
+  return (
+    maybeError.name === "AbortError" || message.includes("signal is aborted")
+  );
 };
 
 export function AccountMenuProvider({ children }: { children: ReactNode }) {
@@ -109,12 +111,14 @@ export function AccountMenuProvider({ children }: { children: ReactNode }) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event: AuthChangeEvent, nextSession: Session | null) => {
-      setSession(nextSession);
-      setUser(nextSession?.user ?? null);
-      loadUserRole(nextSession?.user?.id);
-      loadCustomerName(nextSession?.user?.email);
-    });
+    } = supabase.auth.onAuthStateChange(
+      (_event: AuthChangeEvent, nextSession: Session | null) => {
+        setSession(nextSession);
+        setUser(nextSession?.user ?? null);
+        loadUserRole(nextSession?.user?.id);
+        loadCustomerName(nextSession?.user?.email);
+      },
+    );
 
     return () => subscription.unsubscribe();
   }, [loadCustomerName, loadUserRole, refreshSession]);
@@ -175,7 +179,7 @@ export function AccountMenuProvider({ children }: { children: ReactNode }) {
       closeAccountMenu,
       openLoginModal,
       refreshSession,
-    ]
+    ],
   );
 
   return (

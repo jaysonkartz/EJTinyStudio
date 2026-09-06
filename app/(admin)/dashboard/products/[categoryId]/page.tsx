@@ -15,7 +15,11 @@ interface Product {
   category: number;
 }
 
-export default function ProductsPage({ params }: { params: { categoryId: string } }) {
+export default function ProductsPage({
+  params,
+}: {
+  params: { categoryId: string };
+}) {
   const router = useRouter();
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -82,7 +86,9 @@ export default function ProductsPage({ params }: { params: { categoryId: string 
 
               <h3 className="font-semibold">{product.title}</h3>
               <p className="text-gray-600">S${product.price}</p>
-              <p className="text-sm text-gray-500">Max Quantity: {product.maxQuantity}</p>
+              <p className="text-sm text-gray-500">
+                Max Quantity: {product.maxQuantity}
+              </p>
             </div>
           );
         })}

@@ -12,17 +12,11 @@ import type { OrderReviewData } from "@/app/types/common";
 import { useLanguage } from "@/app/context/LanguageContext";
 
 export default function GlobalOrderPanel() {
-  const {
-    session,
-  } = useSession();
+  const { session } = useSession();
 
-  const {
-    countryMap,
-  } = useCountries();
+  const { countryMap } = useCountries();
 
-  const {
-    sendWhatsAppNotification,
-  } = useWhatsApp();
+  const { sendWhatsAppNotification } = useWhatsApp();
 
   const {
     isOrderPanelOpen,
@@ -51,14 +45,12 @@ export default function GlobalOrderPanel() {
   }, [setIsOrderPanelOpen]);
 
   const handleSubmitOrder = useCallback(
-    async (
-      reviewData?: OrderReviewData
-    ) => {
+    async (reviewData?: OrderReviewData) => {
       const success = await submitOrder(
         session,
         isEnglish,
         sendWhatsAppNotification,
-        reviewData
+        reviewData,
       );
 
       if (success) {
@@ -71,7 +63,7 @@ export default function GlobalOrderPanel() {
       sendWhatsAppNotification,
       submitOrder,
       setIsOrderPanelOpen,
-    ]
+    ],
   );
 
   return (
@@ -86,21 +78,11 @@ export default function GlobalOrderPanel() {
       selectedProducts={selectedProducts}
       session={session}
       onClose={handleClose}
-      onCustomerAddressChange={
-        setCustomerAddress
-      }
-      onCustomerNameChange={
-        setCustomerName
-      }
-      onCustomerPhoneChange={
-        setCustomerPhone
-      }
-      onSubmitOrder={
-        handleSubmitOrder
-      }
-      onUpdateQuantity={
-        updateQuantity
-      }
+      onCustomerAddressChange={setCustomerAddress}
+      onCustomerNameChange={setCustomerName}
+      onCustomerPhoneChange={setCustomerPhone}
+      onSubmitOrder={handleSubmitOrder}
+      onUpdateQuantity={updateQuantity}
     />
   );
 }

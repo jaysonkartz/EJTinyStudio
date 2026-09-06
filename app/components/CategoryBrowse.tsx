@@ -72,7 +72,9 @@ export function CategoryBrowse({
                 </div>
                 <span
                   className={`line-clamp-2 text-center text-[10px] leading-tight sm:text-xs ${
-                    active ? "font-semibold text-blue-700" : "font-normal text-gray-900"
+                    active
+                      ? "font-semibold text-blue-700"
+                      : "font-normal text-gray-900"
                   }`}
                 >
                   {label}

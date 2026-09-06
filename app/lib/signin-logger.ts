@@ -78,7 +78,7 @@ export class SignInLogger {
 
   static async getUserSignInHistory(
     userId: string,
-    limit: number = 10
+    limit: number = 10,
   ): Promise<Database["public"]["Tables"]["sign_in_records"]["Row"][]> {
     try {
       const { data, error } = await supabase
@@ -97,7 +97,7 @@ export class SignInLogger {
   }
 
   static async getRecentSignIns(
-    limit: number = 50
+    limit: number = 50,
   ): Promise<Database["public"]["Tables"]["sign_in_records"]["Row"][]> {
     try {
       const { data, error } = await supabase
@@ -116,7 +116,7 @@ export class SignInLogger {
 
   static async getSignInStats(
     startDate?: string,
-    endDate?: string
+    endDate?: string,
   ): Promise<{
     totalSignIns: number;
     successfulSignIns: number;

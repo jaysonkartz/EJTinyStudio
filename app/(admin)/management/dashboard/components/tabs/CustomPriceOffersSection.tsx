@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { supabase } from "@/app/lib/supabaseClient";
 import type { Category } from "../../types";
@@ -20,7 +20,7 @@ export type CustomPriceOffersSectionProps = {
       offered_price: number;
       previous_price: number;
       created_at?: string;
-    }>
+    }>,
   ) => Promise<void>;
   getReadableErrorMessage: (error: unknown, fallback: string) => string;
 };
@@ -38,7 +38,9 @@ export function CustomPriceOffersSection({
   const [selectedProduct, setSelectedProduct] = useState<number | null>(null);
   const [editingProductId, setEditingProductId] = useState<number | null>(null);
   const [editingPrice, setEditingPrice] = useState<number | null>(null);
-  const [offerPrices, setOfferPrices] = useState<{ [key: string]: number | null }>({});
+  const [offerPrices, setOfferPrices] = useState<{
+    [key: string]: number | null;
+  }>({});
   const [allCustomers, setAllCustomers] = useState<
     Array<{
       id: string | number;
@@ -55,14 +57,18 @@ export function CustomPriceOffersSection({
   const [customerOfferSearchQuery, setCustomerOfferSearchQuery] = useState<{
     [productId: number]: string;
   }>({});
-  const [customPriceForSelectedCustomer, setCustomPriceForSelectedCustomer] = useState<{
-    [key: string]: number | null;
-  }>({});
+  const [customPriceForSelectedCustomer, setCustomPriceForSelectedCustomer] =
+    useState<{
+      [key: string]: number | null;
+    }>({});
   const [isCustomerDropdownOpen, setIsCustomerDropdownOpen] = useState<{
     [productId: number]: boolean;
   }>({});
-  const [savingProductIds, setSavingProductIds] = useState<Set<number>>(new Set());
-  const [hasAttemptedCustomerLoad, setHasAttemptedCustomerLoad] = useState(false);
+  const [savingProductIds, setSavingProductIds] = useState<Set<number>>(
+    new Set(),
+  );
+  const [hasAttemptedCustomerLoad, setHasAttemptedCustomerLoad] =
+    useState(false);
 
   const fetchAllCustomers = useCallback(async () => {
     setIsLoadingCustomers(true);
@@ -74,7 +80,7 @@ export function CustomPriceOffersSection({
 
       if (fetchError) {
         toast.error(
-          `Failed to load customers: ${fetchError.message}${fetchError.details ? ` (${fetchError.details})` : ""}`
+          `Failed to load customers: ${fetchError.message}${fetchError.details ? ` (${fetchError.details})` : ""}`,
         );
         setIsLoadingCustomers(false);
         return;
@@ -84,7 +90,7 @@ export function CustomPriceOffersSection({
         const formattedCustomers = data
           .filter(
             (customer: { id?: string | number | null }) =>
-              customer && customer.id !== null && customer.id !== undefined
+              customer && customer.id !== null && customer.id !== undefined,
           )
           .map(
             (customer: {
@@ -95,15 +101,23 @@ export function CustomPriceOffersSection({
               user_id?: string | null;
             }) => ({
               id: String(customer.id),
-              name: customer.name?.trim() || customer.email?.split("@")[0] || "Unnamed Customer",
+              name:
+                customer.name?.trim() ||
+                customer.email?.split("@")[0] ||
+                "Unnamed Customer",
               phone: customer.phone || null,
               email: customer.email || null,
               user_id: customer.user_id || null,
-            })
+            }),
           );
 
         const dedupedCustomers = Array.from(
-          new Map(formattedCustomers.map((customer) => [String(customer.id), customer])).values()
+          new Map(
+            formattedCustomers.map((customer) => [
+              String(customer.id),
+              customer,
+            ]),
+          ).values(),
         );
 
         setAllCustomers(dedupedCustomers);
@@ -126,7 +140,9 @@ export function CustomPriceOffersSection({
     // Eager-load once; if still empty, retry when user opens a product row.
     const shouldEagerLoad = !hasAttemptedCustomerLoad;
     const shouldRetryForOffers =
-      selectedProduct !== null && allCustomers.length === 0 && !isLoadingCustomers;
+      selectedProduct !== null &&
+      allCustomers.length === 0 &&
+      !isLoadingCustomers;
 
     if (isLoadingCustomers || (!shouldEagerLoad && !shouldRetryForOffers)) {
       return;
@@ -145,8 +161,14 @@ export function CustomPriceOffersSection({
   ]);
 
   return (
-    <section aria-labelledby="custom-price-offers-heading" className="min-w-0 max-w-full space-y-4 overflow-hidden">
-      <h2 className="text-xl font-bold text-gray-900 sm:text-2xl" id="custom-price-offers-heading">
+    <section
+      aria-labelledby="custom-price-offers-heading"
+      className="min-w-0 max-w-full space-y-4 overflow-hidden"
+    >
+      <h2
+        className="text-xl font-bold text-gray-900 sm:text-2xl"
+        id="custom-price-offers-heading"
+      >
         {t("title")}
       </h2>
 
@@ -189,7 +211,9 @@ export function CustomPriceOffersSection({
               selectedCustomersForOffer={selectedCustomersForOffer}
               selectedProduct={selectedProduct}
               setCustomerOfferSearchQuery={setCustomerOfferSearchQuery}
-              setCustomPriceForSelectedCustomer={setCustomPriceForSelectedCustomer}
+              setCustomPriceForSelectedCustomer={
+                setCustomPriceForSelectedCustomer
+              }
               setEditingPrice={setEditingPrice}
               setEditingProductId={setEditingProductId}
               setIsCustomerDropdownOpen={setIsCustomerDropdownOpen}

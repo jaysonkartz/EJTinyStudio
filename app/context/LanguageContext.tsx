@@ -1,6 +1,13 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 const LANGUAGE_STORAGE_KEY = "sandy_pos_language";
 
@@ -10,14 +17,18 @@ type LanguageContextValue = {
   toggleLanguage: () => void;
 };
 
-const LanguageContext = createContext<LanguageContextValue | undefined>(undefined);
+const LanguageContext = createContext<LanguageContextValue | undefined>(
+  undefined,
+);
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [isEnglish, setIsEnglishState] = useState(true);
 
   useEffect(() => {
     try {
-      setIsEnglishState(window.localStorage.getItem(LANGUAGE_STORAGE_KEY) !== "zh");
+      setIsEnglishState(
+        window.localStorage.getItem(LANGUAGE_STORAGE_KEY) !== "zh",
+      );
     } catch {
       setIsEnglishState(true);
     }
@@ -42,7 +53,10 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     setIsEnglishState(nextIsEnglish);
 
     try {
-      window.localStorage.setItem(LANGUAGE_STORAGE_KEY, nextIsEnglish ? "en" : "zh");
+      window.localStorage.setItem(
+        LANGUAGE_STORAGE_KEY,
+        nextIsEnglish ? "en" : "zh",
+      );
     } catch (error) {
       console.error("Failed to save language preference:", error);
     }
@@ -64,10 +78,14 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo(
     () => ({ isEnglish, setIsEnglish, toggleLanguage }),
-    [isEnglish, setIsEnglish, toggleLanguage]
+    [isEnglish, setIsEnglish, toggleLanguage],
   );
 
-  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
+  return (
+    <LanguageContext.Provider value={value}>
+      {children}
+    </LanguageContext.Provider>
+  );
 }
 
 export function useLanguage() {

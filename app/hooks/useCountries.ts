@@ -1,12 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase, isSupabaseConfigured } from "@/app/lib/supabaseClient";
 
-interface Country {
-  id: string;
-  name: string;
-  chineseName: string;
-}
-
 interface UseCountriesReturn {
   countryMap: { [key: string]: { name: string; chineseName: string } };
   loading: boolean;
@@ -42,7 +36,9 @@ export const useCountries = (): UseCountriesReturn => {
         chineseName?: string;
       }
 
-      const countryMapping: { [key: string]: { name: string; chineseName: string } } = {};
+      const countryMapping: {
+        [key: string]: { name: string; chineseName: string };
+      } = {};
       (data as CountryData[])?.forEach((country) => {
         countryMapping[String(country.id)] = {
           name: country.country,
@@ -70,7 +66,10 @@ export const useCountries = (): UseCountriesReturn => {
 
       const errorMessage = getErrorMessage(error);
 
-      if (errorMessage.includes("No API key found") || errorMessage.includes("API key")) {
+      if (
+        errorMessage.includes("No API key found") ||
+        errorMessage.includes("API key")
+      ) {
         const apiKeyError =
           "Missing Supabase API key. Please ensure NEXT_PUBLIC_SUPABASE_ANON_KEY is set in your environment variables.";
         setError(apiKeyError);

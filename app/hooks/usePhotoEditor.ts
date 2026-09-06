@@ -27,13 +27,14 @@ interface UsePhotoEditorReturn {
   handleImageUpdate: (
     productId: number,
     imageUrl: string,
-    setProducts: React.Dispatch<React.SetStateAction<Product[]>>
+    setProducts: React.Dispatch<React.SetStateAction<Product[]>>,
   ) => void;
 }
 
 export const usePhotoEditor = (): UsePhotoEditorReturn => {
   const [isPhotoEditorOpen, setIsPhotoEditorOpen] = useState(false);
-  const [selectedProductForPhoto, setSelectedProductForPhoto] = useState<Product | null>(null);
+  const [selectedProductForPhoto, setSelectedProductForPhoto] =
+    useState<Product | null>(null);
 
   const openPhotoEditor = useCallback((product: Product) => {
     setSelectedProductForPhoto(product);
@@ -49,13 +50,15 @@ export const usePhotoEditor = (): UsePhotoEditorReturn => {
     (
       productId: number,
       imageUrl: string,
-      setProducts: React.Dispatch<React.SetStateAction<Product[]>>
+      setProducts: React.Dispatch<React.SetStateAction<Product[]>>,
     ) => {
       setProducts((prevProducts) =>
-        prevProducts.map((p) => (p.id === productId ? { ...p, image_url: imageUrl } : p))
+        prevProducts.map((p) =>
+          p.id === productId ? { ...p, image_url: imageUrl } : p,
+        ),
       );
     },
-    []
+    [],
   );
 
   return {

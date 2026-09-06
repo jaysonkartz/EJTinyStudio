@@ -5,12 +5,9 @@ import ApprovalGate from "@/app/components/ApprovalGate";
 import GlobalOrderPanel from "@/app/components/GlobalOrderPanel";
 import CartProvider from "@/app/context/CartContext";
 
-const BottomNav = dynamic(
-  () => import("@/app/components/BottomNav"),
-  {
-    ssr: false,
-  }
-);
+const BottomNav = dynamic(() => import("@/app/components/BottomNav"), {
+  ssr: false,
+});
 
 export default function CustomerChrome({
   children,

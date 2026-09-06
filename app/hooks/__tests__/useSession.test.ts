@@ -86,7 +86,8 @@ describe("useSession", () => {
 
   it("updates state on auth state changes", async () => {
     const session = buildSession();
-    let authCallback: ((event: any, nextSession: Session | null) => void) | undefined;
+    let authCallback:
+      ((event: any, nextSession: Session | null) => void) | undefined;
 
     mockOnAuthStateChange.mockImplementation((cb: typeof authCallback) => {
       authCallback = cb;
@@ -101,20 +102,28 @@ describe("useSession", () => {
       authCallback?.("SIGNED_IN", session);
     });
 
-    await waitFor(() => expect(result.current.session?.user?.email).toBe("user@example.com"));
+    await waitFor(() =>
+      expect(result.current.session?.user?.email).toBe("user@example.com"),
+    );
     expect(result.current.userRole).toBe("ADMIN");
   });
 
   it("forceRefreshSession resyncs from Supabase", async () => {
-    const firstSession = buildSession({ user: { ...buildSession().user, id: "user-1" } as any });
-    const secondSession = buildSession({ user: { ...buildSession().user, id: "user-2" } as any });
+    const firstSession = buildSession({
+      user: { ...buildSession().user, id: "user-1" } as any,
+    });
+    const secondSession = buildSession({
+      user: { ...buildSession().user, id: "user-2" } as any,
+    });
 
     mockGetSession
       .mockResolvedValueOnce({ data: { session: firstSession } })
       .mockResolvedValueOnce({ data: { session: secondSession } });
 
     const { result } = renderHook(() => useSession());
-    await waitFor(() => expect(result.current.session?.user?.id).toBe("user-1"));
+    await waitFor(() =>
+      expect(result.current.session?.user?.id).toBe("user-1"),
+    );
 
     await act(async () => {
       await result.current.forceRefreshSession();
@@ -135,7 +144,9 @@ describe("useSession", () => {
       mockGetSession.mockResolvedValueOnce({ data: { session } });
 
       const { result } = renderHook(() => useSession());
-      await waitFor(() => expect(result.current.session?.user?.id).toBe("user-1"));
+      await waitFor(() =>
+        expect(result.current.session?.user?.id).toBe("user-1"),
+      );
 
       await act(async () => {
         await result.current.signOut();

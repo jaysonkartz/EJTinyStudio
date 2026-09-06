@@ -9,7 +9,7 @@ import {
   useMemo,
   ReactNode,
 } from "react";
-import type { CountryMap, Product, ProductGroup } from "@/app/types/product";
+import type { Product, ProductGroup } from "@/app/types/product";
 import { OrderReviewData } from "@/app/types/common";
 import ProductImage from "@/app/components/ProductImage";
 import { IMAGE_PLACEHOLDER } from "@/app/lib/image";
@@ -30,7 +30,7 @@ export type UseOrderReturn = {
   replaceCartItem: (
     cartKey: string,
     newProduct: Product,
-    quantity: number
+    quantity: number,
   ) => void;
   addToOrder: (product: Product) => void;
   replaceOrder: (data: {
@@ -52,7 +52,7 @@ export type UseOrderReturn = {
     session: any,
     isEnglish: boolean,
     sendWhatsAppNotification: any,
-    reviewData?: OrderReviewData
+    reviewData?: OrderReviewData,
   ) => Promise<boolean>;
   countryMap: Record<string, { name: string; chineseName: string }>;
 };
@@ -86,7 +86,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [customerPhone, setCustomerPhone] = useState<string>("");
   const [customerAddress, setCustomerAddress] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [countryMap, setCountryMap] = useState<Record<string, { name: string; chineseName: string }>>({});
+  const [countryMap] = useState<
+    Record<string, { name: string; chineseName: string }>
+  >({});
 
   // Load cart from localStorage on mount
   useEffect(() => {
@@ -114,7 +116,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           customerName,
           customerPhone,
           customerAddress,
-        })
+        }),
       );
     } catch (error) {
       console.error("Failed to save cart to localStorage:", error);
@@ -124,13 +126,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const addToOrder = useCallback((product: Product) => {
     setSelectedProducts((prev) => {
       const cartKey = getCartKey(product);
-      const existing = prev.find((item) => getCartKey(item.product) === cartKey);
+      const existing = prev.find(
+        (item) => getCartKey(item.product) === cartKey,
+      );
 
       if (existing) {
         return prev.map((item) =>
           getCartKey(item.product) === cartKey
             ? { ...item, quantity: item.quantity + 1 }
-            : item
+            : item,
         );
       }
 
@@ -147,7 +151,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return prev.map((item) =>
         getCartKey(item.product) === cartKey
           ? { ...item, quantity: newQuantity }
-          : item
+          : item,
       );
     });
   }, []);
@@ -167,7 +171,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           .concat([{ product: newProduct, quantity }]);
       });
     },
-    []
+    [],
   );
 
   const replaceOrder = useCallback(
@@ -182,30 +186,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setCustomerPhone(data.customerPhone);
       setCustomerAddress(data.customerAddress);
     },
-    []
+    [],
   );
 
   const submitOrder = useCallback(
     async (
-      session: any,
-      isEnglish: boolean,
-      sendWhatsAppNotification: any,
-      reviewData?: OrderReviewData
+      _session: any,
+      _isEnglish: boolean,
+      _sendWhatsAppNotification: any,
+      _reviewData?: OrderReviewData,
     ): Promise<boolean> => {
       setIsSubmitting(true);
       try {
         // Implementation would go here
         // This is a placeholder - the actual implementation would handle
         // creating the order in the database
-        console.log("Submitting order:", {
-          selectedProducts,
-          customerName,
-          customerPhone,
-          customerAddress,
-          reviewData,
-          session,
-          isEnglish,
-        });
         return true;
       } catch (error) {
         console.error("Order submission failed:", error);
@@ -214,7 +209,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         setIsSubmitting(false);
       }
     },
-    [selectedProducts, customerName, customerPhone, customerAddress]
+    [selectedProducts, customerName, customerPhone, customerAddress],
   );
 
   const cartCount = useMemo(() => {
@@ -325,7 +320,6 @@ interface ProductCardProps {
   };
   currentQuantityByProductId: Record<string, number>;
   countryMap: Record<string, { name: string; chineseName: string }>;
-  reorderedProductIds?: number[];
   isLoggingIn?: boolean;
   /** Eager-load above-the-fold hero image (LCP). */
   priority?: boolean;
@@ -334,12 +328,10 @@ interface ProductCardProps {
   onOptionChange: (
     title: string,
     type: "variation" | "countryId" | "weight",
-    value: string
+    value: string,
   ) => void;
   onAddToOrder: (product: Product) => void;
   onUpdateQuantity: (cartKey: string, newQuantity: number) => void;
-  onCustomerService: () => void;
-  onOpenPhotoEditor: (product: Product) => void;
   onOpenSignupModal: () => void;
 }
 
@@ -351,15 +343,12 @@ export const ProductCard = ({
   selectedOptions,
   currentQuantityByProductId,
   countryMap,
-  reorderedProductIds = [],
   isLoggingIn = false,
   priority = false,
   eager = false,
   onOptionChange,
   onAddToOrder,
   onUpdateQuantity,
-  onCustomerService,
-  onOpenPhotoEditor,
   onOpenSignupModal,
 }: ProductCardProps) => {
   const [selectedImage, setSelectedImage] = useState(0);
@@ -367,12 +356,10 @@ export const ProductCard = ({
   const normalizedRole = String(userRole || "").toLowerCase();
 
   const canViewPrice =
-    isSessionValid &&
-    (normalizedRole === "admin" || normalizedRole === "user");
+    isSessionValid && (normalizedRole === "admin" || normalizedRole === "user");
 
   const canOrder =
-    isSessionValid &&
-    (normalizedRole === "admin" || normalizedRole === "user");
+    isSessionValid && (normalizedRole === "admin" || normalizedRole === "user");
 
   const selected = selectedOptions[group.groupKey] || {};
 
@@ -412,38 +399,30 @@ export const ProductCard = ({
     ? currentProduct.Product
     : currentProduct.Product_CH || currentProduct.Product;
 
-  const productImages =
-    currentProduct.product_images?.length
-      ? currentProduct.product_images
-          .sort((a, b) => a.sort_order - b.sort_order)
-          .map((img) => img.image_url)
-          .filter(Boolean)
-      : currentProduct.image_url
+  const productImages = currentProduct.product_images?.length
+    ? currentProduct.product_images
+        .sort((a, b) => a.sort_order - b.sort_order)
+        .map((img) => img.image_url)
+        .filter(Boolean)
+    : currentProduct.image_url
       ? [currentProduct.image_url]
       : ["/product-placeholder.svg"];
 
   const allVariations = Array.from(
     new Set(
       group.products
-        .map((p) =>
-          isEnglish ? p.Variation : p.Variation_CH || p.Variation
-        )
-        .filter(Boolean)
-    )
+        .map((p) => (isEnglish ? p.Variation : p.Variation_CH || p.Variation))
+        .filter(Boolean),
+    ),
   );
 
   const allCountries = Array.from(
-    new Set(group.products.map((p) => p.Country).filter(Boolean))
+    new Set(group.products.map((p) => p.Country).filter(Boolean)),
   );
 
   const allWeights = Array.from(
-    new Set(group.products.map((p) => p.weight).filter(Boolean))
+    new Set(group.products.map((p) => p.weight).filter(Boolean)),
   );
-
-  console.log("ProductCard auth debug:", {
-    isSessionValid,
-    userRole,
-  });
 
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white">
@@ -496,11 +475,11 @@ export const ProductCard = ({
         {/* PRICE */}
         {canViewPrice ? (
           <div className="mt-3">
-<div className="mt-3 flex items-baseline gap-1">
-  <span className="text-2xl font-bold tracking-tight text-gray-900">
-    ${Number(currentProduct.price || 0).toFixed(2)}
-  </span>
-</div>
+            <div className="mt-3 flex items-baseline gap-1">
+              <span className="text-2xl font-bold tracking-tight text-gray-900">
+                ${Number(currentProduct.price || 0).toFixed(2)}
+              </span>
+            </div>
           </div>
         ) : (
           <div className="mt-3 text-sm font-medium text-gray-500">
@@ -605,8 +584,8 @@ export const ProductCard = ({
                   ? "Loading..."
                   : "处理中..."
                 : isEnglish
-                ? "Sign in to order"
-                : "登录后下单"}
+                  ? "Sign in to order"
+                  : "登录后下单"}
             </button>
           ) : quantity <= 0 ? (
             <button
@@ -620,9 +599,7 @@ export const ProductCard = ({
             <div className="flex items-center justify-between rounded-xl border border-gray-300 px-3 py-2">
               <button
                 type="button"
-                onClick={() =>
-                  onUpdateQuantity(cartKey, quantity - 1)
-                }
+                onClick={() => onUpdateQuantity(cartKey, quantity - 1)}
                 className="text-xl font-bold"
               >
                 -
@@ -632,9 +609,7 @@ export const ProductCard = ({
 
               <button
                 type="button"
-                onClick={() =>
-                  onUpdateQuantity(cartKey, quantity + 1)
-                }
+                onClick={() => onUpdateQuantity(cartKey, quantity + 1)}
                 className="text-xl font-bold"
               >
                 +

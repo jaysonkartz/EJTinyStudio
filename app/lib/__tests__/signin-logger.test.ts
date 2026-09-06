@@ -60,7 +60,8 @@ describe("SignInLogger", () => {
     });
 
     it("should detect Mobile device type", () => {
-      const userAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 14_6 like Mac OS X) Mobile/15E148";
+      const userAgent =
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 14_6 like Mac OS X) Mobile/15E148";
       const deviceInfo = SignInLogger.getDeviceInfo(userAgent);
       expect(deviceInfo.deviceType).toBe("Mobile");
     });
@@ -146,7 +147,9 @@ describe("SignInLogger", () => {
 
     it("should handle errors gracefully without throwing", async () => {
       const mockInsert = vi.fn().mockReturnValue({
-        select: vi.fn().mockReturnValue({ data: null, error: new Error("DB error") }),
+        select: vi
+          .fn()
+          .mockReturnValue({ data: null, error: new Error("DB error") }),
       });
       const mockFrom = vi.fn().mockReturnValue({ insert: mockInsert });
       (supabase.from as any).mockReturnValue(mockFrom());
@@ -164,11 +167,23 @@ describe("SignInLogger", () => {
   describe("getUserSignInHistory", () => {
     it("should fetch user sign-in history", async () => {
       const mockData = [
-        { id: 1, user_id: "user-123", email: "test@example.com", success: true },
-        { id: 2, user_id: "user-123", email: "test@example.com", success: false },
+        {
+          id: 1,
+          user_id: "user-123",
+          email: "test@example.com",
+          success: true,
+        },
+        {
+          id: 2,
+          user_id: "user-123",
+          email: "test@example.com",
+          success: false,
+        },
       ];
 
-      const mockLimit = vi.fn().mockResolvedValue({ data: mockData, error: null });
+      const mockLimit = vi
+        .fn()
+        .mockResolvedValue({ data: mockData, error: null });
       const mockOrderFn = vi.fn().mockReturnValue({ limit: mockLimit });
       const mockEqFn = vi.fn().mockReturnValue({ order: mockOrderFn });
       const mockSelectFn = vi.fn().mockReturnValue({ eq: mockEqFn });
@@ -180,13 +195,17 @@ describe("SignInLogger", () => {
       expect(supabase.from).toHaveBeenCalledWith("sign_in_records");
       expect(mockSelectFn).toHaveBeenCalledWith("*");
       expect(mockEqFn).toHaveBeenCalledWith("user_id", "user-123");
-      expect(mockOrderFn).toHaveBeenCalledWith("sign_in_at", { ascending: false });
+      expect(mockOrderFn).toHaveBeenCalledWith("sign_in_at", {
+        ascending: false,
+      });
       expect(mockLimit).toHaveBeenCalledWith(10);
       expect(result).toEqual(mockData);
     });
 
     it("should return empty array on error", async () => {
-      const mockLimit = vi.fn().mockResolvedValue({ data: null, error: new Error("DB error") });
+      const mockLimit = vi
+        .fn()
+        .mockResolvedValue({ data: null, error: new Error("DB error") });
       const mockOrderFn = vi.fn().mockReturnValue({ limit: mockLimit });
       const mockEqFn = vi.fn().mockReturnValue({ order: mockOrderFn });
       const mockSelectFn = vi.fn().mockReturnValue({ eq: mockEqFn });
@@ -205,16 +224,20 @@ describe("SignInLogger", () => {
         { id: 2, email: "test2@example.com", success: false },
       ];
 
-      const mockLimit = vi.fn().mockReturnValue({ data: mockData, error: null });
+      const mockLimit = vi
+        .fn()
+        .mockReturnValue({ data: mockData, error: null });
       const mockOrder = vi.fn().mockReturnValue({ limit: mockLimit });
       const mockSelect = vi.fn().mockReturnValue({ order: mockOrder });
       const mockFrom = vi.fn().mockReturnValue({ select: mockSelect });
       (supabase.from as any).mockReturnValue(mockFrom());
 
-      const result = await SignInLogger.getRecentSignIns(50);
+      await SignInLogger.getRecentSignIns(50);
 
       expect(mockSelect).toHaveBeenCalledWith("*");
-      expect(mockOrder).toHaveBeenCalledWith("sign_in_at", { ascending: false });
+      expect(mockOrder).toHaveBeenCalledWith("sign_in_at", {
+        ascending: false,
+      });
       expect(mockLimit).toHaveBeenCalledWith(50);
     });
   });
@@ -234,7 +257,10 @@ describe("SignInLogger", () => {
       const mockFrom = vi.fn().mockReturnValue({ select: mockSelect });
       (supabase.from as any).mockReturnValue(mockFrom());
 
-      const result = await SignInLogger.getSignInStats("2024-01-01", "2024-12-31");
+      const result = await SignInLogger.getSignInStats(
+        "2024-01-01",
+        "2024-12-31",
+      );
 
       expect(result.totalSignIns).toBe(4);
       expect(result.successfulSignIns).toBe(3);
@@ -243,7 +269,9 @@ describe("SignInLogger", () => {
     });
 
     it("should return zero stats on error", async () => {
-      const mockSelect = vi.fn().mockReturnValue({ data: null, error: new Error("DB error") });
+      const mockSelect = vi
+        .fn()
+        .mockReturnValue({ data: null, error: new Error("DB error") });
       const mockFrom = vi.fn().mockReturnValue({ select: mockSelect });
       (supabase.from as any).mockReturnValue(mockFrom());
 

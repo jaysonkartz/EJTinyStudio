@@ -15,7 +15,11 @@ const ALLOWLIST = new Set([
   "/403",
 ]);
 
-export default function ApprovalGate({ children }: { children: React.ReactNode }) {
+export default function ApprovalGate({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const router = useRouter();
   const pathname = usePathname();
 

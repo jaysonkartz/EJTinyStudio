@@ -7,7 +7,10 @@ export default async function DashboardPage() {
 
   const supabase = await createSupabaseServerClient();
 
-  const { data: categories, error } = await supabase.from("categories").select("*").order("name");
+  const { data: categories, error } = await supabase
+    .from("categories")
+    .select("*")
+    .order("name");
 
   if (error) {
     return <div>Error loading categories</div>;

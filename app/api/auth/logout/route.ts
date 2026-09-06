@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
           });
         },
       },
-    }
+    },
   );
 
   await supabase.auth.signOut({ scope: "global" });

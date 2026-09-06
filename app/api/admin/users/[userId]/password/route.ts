@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { createClient as createServerClient } from "@/app/utils/supabase/util";
 export async function PATCH(
   request: NextRequest,
-  context: { params: Promise<{ userId: string }> }
+  context: { params: Promise<{ userId: string }> },
 ) {
   try {
     const { userId } = await context.params;
@@ -12,7 +12,7 @@ export async function PATCH(
     if (typeof password !== "string" || password.length < 8) {
       return NextResponse.json(
         { error: "Password must contain at least 8 characters." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -27,7 +27,7 @@ export async function PATCH(
     if (authError || !currentUser) {
       return NextResponse.json(
         { error: "You must be logged in." },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -38,13 +38,10 @@ export async function PATCH(
       .eq("id", currentUser.id)
       .single();
 
-    if (
-      profileError ||
-      adminProfile?.role?.toUpperCase() !== "ADMIN"
-    ) {
+    if (profileError || adminProfile?.role?.toUpperCase() !== "ADMIN") {
       return NextResponse.json(
         { error: "Only administrators can reset passwords." },
-        { status: 403 }
+        { status: 403 },
       );
     }
 
@@ -56,7 +53,7 @@ export async function PATCH(
           autoRefreshToken: false,
           persistSession: false,
         },
-      }
+      },
     );
 
     const { error: updateError } =
@@ -65,25 +62,19 @@ export async function PATCH(
       });
 
     if (updateError) {
-      return NextResponse.json(
-        { error: updateError.message },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: updateError.message }, { status: 400 });
     }
 
     return NextResponse.json({
       success: true,
       message: "Password reset successfully.",
     });
-} catch (error) {
+  } catch (error) {
     console.error("Reset password error:", error);
-  
+
     const message =
       error instanceof Error ? error.message : "An unexpected error occurred.";
-  
-    return NextResponse.json(
-      { error: message },
-      { status: 500 }
-    );
+
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

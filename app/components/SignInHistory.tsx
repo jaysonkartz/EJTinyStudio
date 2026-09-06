@@ -12,7 +12,11 @@ interface SignInHistoryProps {
   showAll?: boolean;
 }
 
-export default function SignInHistory({ userId, limit = 10, showAll = false }: SignInHistoryProps) {
+export default function SignInHistory({
+  userId,
+  limit = 10,
+  showAll = false,
+}: SignInHistoryProps) {
   const [records, setRecords] = useState<SignInRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -72,7 +76,11 @@ export default function SignInHistory({ userId, limit = 10, showAll = false }: S
   }
 
   if (records.length === 0) {
-    return <div className="text-gray-500 text-center p-4">No sign-in records found</div>;
+    return (
+      <div className="text-gray-500 text-center p-4">
+        No sign-in records found
+      </div>
+    );
   }
 
   return (
@@ -117,7 +125,9 @@ export default function SignInHistory({ userId, limit = 10, showAll = false }: S
                   <td className="px-6 py-4 whitespace-nowrap">
                     {getStatusBadge(record.success)}
                     {record.failure_reason && (
-                      <div className="text-xs text-red-600 mt-1">{record.failure_reason}</div>
+                      <div className="text-xs text-red-600 mt-1">
+                        {record.failure_reason}
+                      </div>
                     )}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -129,9 +139,15 @@ export default function SignInHistory({ userId, limit = 10, showAll = false }: S
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {record.device_info ? (
                       <div className="text-xs">
-                        <div>{(record.device_info as any)?.browser || "Unknown"}</div>
-                        <div>{(record.device_info as any)?.os || "Unknown"}</div>
-                        <div>{(record.device_info as any)?.deviceType || "Unknown"}</div>
+                        <div>
+                          {(record.device_info as any)?.browser || "Unknown"}
+                        </div>
+                        <div>
+                          {(record.device_info as any)?.os || "Unknown"}
+                        </div>
+                        <div>
+                          {(record.device_info as any)?.deviceType || "Unknown"}
+                        </div>
                       </div>
                     ) : (
                       "N/A"

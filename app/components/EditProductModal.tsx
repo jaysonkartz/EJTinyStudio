@@ -44,7 +44,10 @@ interface EditProductModalProps {
   product: Product | null;
   onClose: () => void;
   onUpdate: (productId: number, updatedData: Partial<Product>) => Promise<void>;
-  onCreate?: (newProduct: Partial<Product>, imageFile?: File | null) => Promise<void>;
+  onCreate?: (
+    newProduct: Partial<Product>,
+    imageFile?: File | null,
+  ) => Promise<void>;
   onRefetchProducts: () => Promise<void>;
 }
 
@@ -79,11 +82,15 @@ export default function EditProductModal({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isPhotoEditorOpen, setIsPhotoEditorOpen] = useState(false);
-  const [currentImageUrl, setCurrentImageUrl] = useState(product?.image_url || "");
+  const [currentImageUrl, setCurrentImageUrl] = useState(
+    product?.image_url || "",
+  );
   const [newProductImage, setNewProductImage] = useState<File | null>(null);
   const [newProductImagePreview, setNewProductImagePreview] = useState("");
   const imageInputRef = useRef<HTMLInputElement>(null);
-  const [variants, setVariants] = useState<ProductVariant[]>(product?.variants || []);
+  const [variants, setVariants] = useState<ProductVariant[]>(
+    product?.variants || [],
+  );
   const [categoryOptions, setCategoryOptions] = useState<CategoryOption[]>([]);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
   const [categoriesError, setCategoriesError] = useState<string | null>(null);
@@ -113,7 +120,7 @@ export default function EditProductModal({
       } catch (err) {
         if (isMounted) {
           setCategoriesError(
-            err instanceof Error ? err.message : "Failed to load categories"
+            err instanceof Error ? err.message : "Failed to load categories",
           );
         }
       } finally {
@@ -143,7 +150,7 @@ export default function EditProductModal({
       setCountryOptions((data as CountryOption[]) || []);
     } catch (err) {
       setCountriesError(
-        err instanceof Error ? err.message : "Failed to load countries"
+        err instanceof Error ? err.message : "Failed to load countries",
       );
     } finally {
       setCountriesLoading(false);
@@ -180,15 +187,16 @@ export default function EditProductModal({
       if (existingCountry?.is_active) {
         savedCountry = existingCountry as CountryOption;
       } else if (existingCountry) {
-        const { data: reactivatedCountry, error: reactivateError } = await supabase
-          .from("countries")
-          .update({
-            chineseName: chineseName || existingCountry.chineseName || null,
-            is_active: true,
-          })
-          .eq("id", existingCountry.id)
-          .select("id, country, chineseName")
-          .single();
+        const { data: reactivatedCountry, error: reactivateError } =
+          await supabase
+            .from("countries")
+            .update({
+              chineseName: chineseName || existingCountry.chineseName || null,
+              is_active: true,
+            })
+            .eq("id", existingCountry.id)
+            .select("id, country, chineseName")
+            .single();
 
         if (reactivateError) throw reactivateError;
         savedCountry = reactivatedCountry as CountryOption;
@@ -218,7 +226,7 @@ export default function EditProductModal({
       setShowAddCountry(false);
     } catch (err) {
       setCountriesError(
-        err instanceof Error ? err.message : "Failed to add country"
+        err instanceof Error ? err.message : "Failed to add country",
       );
     } finally {
       setIsAddingCountry(false);
@@ -285,7 +293,8 @@ export default function EditProductModal({
 
     try {
       if (isCreateMode) {
-        if (!onCreate) throw new Error("Create product handler is not configured");
+        if (!onCreate)
+          throw new Error("Create product handler is not configured");
         await onCreate(editedProduct, newProductImage);
       } else {
         await onUpdate(product.id, editedProduct);
@@ -298,7 +307,7 @@ export default function EditProductModal({
           ? err.message
           : isCreateMode
             ? "Failed to create product"
-            : "Failed to update product"
+            : "Failed to update product",
       );
     } finally {
       setIsLoading(false);
@@ -338,14 +347,16 @@ export default function EditProductModal({
                   <ImageIcon className="h-5 w-5" />
                   Product Image
                 </h3>
-                {!isCreateMode && <button
-                  className="flex items-center gap-2 rounded-md bg-blue-500 px-3 py-2 text-white transition-colors hover:bg-blue-600"
-                  type="button"
-                  onClick={() => setIsPhotoEditorOpen(true)}
-                >
-                  <Camera className="h-4 w-4" />
-                  {currentImageUrl ? "Edit Photo" : "Add Photo"}
-                </button>}
+                {!isCreateMode && (
+                  <button
+                    className="flex items-center gap-2 rounded-md bg-blue-500 px-3 py-2 text-white transition-colors hover:bg-blue-600"
+                    type="button"
+                    onClick={() => setIsPhotoEditorOpen(true)}
+                  >
+                    <Camera className="h-4 w-4" />
+                    {currentImageUrl ? "Edit Photo" : "Add Photo"}
+                  </button>
+                )}
                 {isCreateMode && (
                   <button
                     className="flex items-center gap-2 rounded-md bg-blue-500 px-3 py-2 text-white transition-colors hover:bg-blue-600"
@@ -422,7 +433,12 @@ export default function EditProductModal({
                   id="edit-product-name"
                   type="text"
                   value={editedProduct.Product}
-                  onChange={(e) => setEditedProduct({ ...editedProduct, Product: e.target.value })}
+                  onChange={(e) =>
+                    setEditedProduct({
+                      ...editedProduct,
+                      Product: e.target.value,
+                    })
+                  }
                 />
               </div>
 
@@ -439,7 +455,10 @@ export default function EditProductModal({
                   type="text"
                   value={editedProduct.Product_CH || ""}
                   onChange={(e) =>
-                    setEditedProduct({ ...editedProduct, Product_CH: e.target.value })
+                    setEditedProduct({
+                      ...editedProduct,
+                      Product_CH: e.target.value,
+                    })
                   }
                 />
               </div>
@@ -458,7 +477,10 @@ export default function EditProductModal({
                   type="text"
                   value={editedProduct["Item Code"]}
                   onChange={(e) =>
-                    setEditedProduct({ ...editedProduct, "Item Code": e.target.value })
+                    setEditedProduct({
+                      ...editedProduct,
+                      "Item Code": e.target.value,
+                    })
                   }
                 />
               </div>
@@ -484,12 +506,15 @@ export default function EditProductModal({
                   }
                 >
                   <option value="">
-                    {categoriesLoading ? "Loading categories..." : "Select a category"}
+                    {categoriesLoading
+                      ? "Loading categories..."
+                      : "Select a category"}
                   </option>
 
                   {editedProduct.Category &&
                     !categoryOptions.some(
-                      (category) => String(category.id) === String(editedProduct.Category)
+                      (category) =>
+                        String(category.id) === String(editedProduct.Category),
                     ) && (
                       <option value={String(editedProduct.Category)}>
                         {editedProduct.Category} (current value)
@@ -497,7 +522,10 @@ export default function EditProductModal({
                     )}
 
                   {categoryOptions.map((category) => (
-                    <option key={String(category.id)} value={String(category.id)}>
+                    <option
+                      key={String(category.id)}
+                      value={String(category.id)}
+                    >
                       {category.name}
                       {category.name_ch ? ` / ${category.name_ch}` : ""}
                     </option>
@@ -527,13 +555,19 @@ export default function EditProductModal({
                   type="number"
                   value={editedProduct.price}
                   onChange={(e) =>
-                    setEditedProduct({ ...editedProduct, price: Number(e.target.value) })
+                    setEditedProduct({
+                      ...editedProduct,
+                      price: Number(e.target.value),
+                    })
                   }
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700" htmlFor="edit-uom">
+                <label
+                  className="mb-1 block text-sm font-medium text-gray-700"
+                  htmlFor="edit-uom"
+                >
                   Unit of Measure
                 </label>
                 <input
@@ -542,7 +576,9 @@ export default function EditProductModal({
                   id="edit-uom"
                   type="text"
                   value={editedProduct.UOM}
-                  onChange={(e) => setEditedProduct({ ...editedProduct, UOM: e.target.value })}
+                  onChange={(e) =>
+                    setEditedProduct({ ...editedProduct, UOM: e.target.value })
+                  }
                 />
               </div>
 
@@ -562,7 +598,7 @@ export default function EditProductModal({
                     value={String(editedProduct.Country ?? "")}
                     onChange={(e) => {
                       const selectedCountry = countryOptions.find(
-                        (country) => String(country.id) === e.target.value
+                        (country) => String(country.id) === e.target.value,
                       );
                       setEditedProduct((current) => ({
                         ...current,
@@ -572,11 +608,16 @@ export default function EditProductModal({
                     }}
                   >
                     <option value="">
-                      {countriesLoading ? "Loading origins..." : "Select an origin"}
+                      {countriesLoading
+                        ? "Loading origins..."
+                        : "Select an origin"}
                     </option>
 
                     {countryOptions.map((country) => (
-                      <option key={String(country.id)} value={String(country.id)}>
+                      <option
+                        key={String(country.id)}
+                        value={String(country.id)}
+                      >
                         {country.country}
                         {country.chineseName ? ` / ${country.chineseName}` : ""}
                       </option>
@@ -653,7 +694,10 @@ export default function EditProductModal({
                   type="text"
                   value={editedProduct.Variation || ""}
                   onChange={(e) =>
-                    setEditedProduct({ ...editedProduct, Variation: e.target.value })
+                    setEditedProduct({
+                      ...editedProduct,
+                      Variation: e.target.value,
+                    })
                   }
                 />
               </div>
@@ -670,7 +714,12 @@ export default function EditProductModal({
                   id="edit-weight"
                   type="text"
                   value={editedProduct.weight || ""}
-                  onChange={(e) => setEditedProduct({ ...editedProduct, weight: e.target.value })}
+                  onChange={(e) =>
+                    setEditedProduct({
+                      ...editedProduct,
+                      weight: e.target.value,
+                    })
+                  }
                 />
               </div>
 
@@ -688,20 +737,25 @@ export default function EditProductModal({
                   type="number"
                   value={editedProduct.stock_quantity || 0}
                   onChange={(e) =>
-                    setEditedProduct({ ...editedProduct, stock_quantity: Number(e.target.value) })
+                    setEditedProduct({
+                      ...editedProduct,
+                      stock_quantity: Number(e.target.value),
+                    })
                   }
                 />
               </div>
             </div>
 
-            {!isCreateMode && <div className="rounded-lg border p-4">
-              <VariantManager
-                productId={product.id}
-                variants={variants}
-                onRefetchProducts={onRefetchProducts}
-                onVariantsChange={setVariants}
-              />
-            </div>}
+            {!isCreateMode && (
+              <div className="rounded-lg border p-4">
+                <VariantManager
+                  productId={product.id}
+                  variants={variants}
+                  onRefetchProducts={onRefetchProducts}
+                  onVariantsChange={setVariants}
+                />
+              </div>
+            )}
 
             {error && (
               <div className="rounded-md border border-red-200 bg-red-50 p-3">
@@ -744,17 +798,19 @@ export default function EditProductModal({
         </motion.div>
       </div>
 
-      {!isCreateMode && product && <ProductPhotoEditor
-        currentImageUrl={currentImageUrl}
-        isOpen={isPhotoEditorOpen}
-        productId={product.id}
-        productName={product.Product}
-        onClose={() => {
-          setIsPhotoEditorOpen(false);
-        }}
-        onImageUpdate={handleImageUpdate}
-        onRefetchProducts={onRefetchProducts}
-      />}
+      {!isCreateMode && product && (
+        <ProductPhotoEditor
+          currentImageUrl={currentImageUrl}
+          isOpen={isPhotoEditorOpen}
+          productId={product.id}
+          productName={product.Product}
+          onClose={() => {
+            setIsPhotoEditorOpen(false);
+          }}
+          onImageUpdate={handleImageUpdate}
+          onRefetchProducts={onRefetchProducts}
+        />
+      )}
     </>
   );
 }

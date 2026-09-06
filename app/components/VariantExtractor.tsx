@@ -1,7 +1,10 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence as FramerAnimatePresence } from "framer-motion";
+import {
+  motion,
+  AnimatePresence as FramerAnimatePresence,
+} from "framer-motion";
 import { supabase } from "@/app/lib/supabaseClient";
 import ProductImage from "@/app/components/ProductImage";
 import { useCountries } from "@/app/hooks/useCountries";
@@ -36,7 +39,7 @@ interface VariantExtractorProps {
 }
 
 export default function VariantExtractor({
-  productId,
+  productId: _productId,
   productName,
   onVariantsChange,
 }: VariantExtractorProps) {
@@ -45,7 +48,9 @@ export default function VariantExtractor({
   const [variants, setVariants] = useState<ProductVariant[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [editingVariant, setEditingVariant] = useState<ProductVariant | null>(null);
+  const [editingVariant, setEditingVariant] = useState<ProductVariant | null>(
+    null,
+  );
   const [isAddingVariant, setIsAddingVariant] = useState(false);
   const {
     countryMap,
@@ -98,7 +103,7 @@ export default function VariantExtractor({
 
           if (error.code === "42501") {
             alert(
-              "Permission denied. Please contact your administrator to update database permissions."
+              "Permission denied. Please contact your administrator to update database permissions.",
             );
           } else {
             alert(`Failed to update variant: ${error.message}`);
@@ -113,21 +118,24 @@ export default function VariantExtractor({
         alert("Failed to update variant. Please try again.");
       }
     },
-    []
+    [],
   );
 
   const handleDeleteVariant = useCallback(async (variantId: number) => {
     if (!confirm("Are you sure you want to delete this variant?")) return;
 
     try {
-      const { error } = await supabase.from("products").delete().eq("id", variantId);
+      const { error } = await supabase
+        .from("products")
+        .delete()
+        .eq("id", variantId);
 
       if (error) {
         console.error("Supabase error:", error);
 
         if (error.code === "42501") {
           alert(
-            "Permission denied. Please contact your administrator to update database permissions."
+            "Permission denied. Please contact your administrator to update database permissions.",
           );
         } else {
           alert(`Failed to delete variant: ${error.message}`);
@@ -142,70 +150,77 @@ export default function VariantExtractor({
     }
   }, []);
 
-  const handleAddVariant = useCallback(async (variantData: Omit<ProductVariant, "id">) => {
-    try {
-      const {
-        data: { user },
-        error: authError,
-      } = await supabase.auth.getUser();
+  const handleAddVariant = useCallback(
+    async (variantData: Omit<ProductVariant, "id">) => {
+      try {
+        const {
+          data: { user },
+          error: authError,
+        } = await supabase.auth.getUser();
 
-      if (authError || !user) {
-        alert("You must be logged in to add variants. Please sign in and try again.");
-        return;
-      }
-
-      const insertData = {
-        Product: variantData.Product,
-        Product_CH: variantData.Product_CH || null,
-        Variation: variantData.Variation,
-        Variation_CH: variantData.Variation_CH || null,
-        price: variantData.price,
-        weight: variantData.weight || null,
-        stock_quantity: variantData.stock_quantity,
-        UOM: variantData.UOM,
-        Category: variantData.Category,
-        Country: variantData.Country,
-        "Item Code": variantData["Item Code"] || null,
-        image_url: variantData.image_url || null,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      };
-
-      console.warn("Inserting variant data:", insertData);
-
-      const { data, error } = await supabase
-        .from("products")
-        .insert([insertData])
-        .select()
-        .single();
-
-      if (error) {
-        console.error("Supabase error:", error);
-
-        if (error.code === "42501") {
+        if (authError || !user) {
           alert(
-            "Permission denied. Please contact your administrator to update database permissions for adding product variants."
+            "You must be logged in to add variants. Please sign in and try again.",
           );
-        } else if (error.code === "23502") {
-          alert(
-            "Database constraint error. The ID sequence may be broken. Please contact your administrator to fix the database sequence."
-          );
-        } else if (error.code === "23505") {
-          alert("Duplicate entry. A product with this variation already exists.");
-        } else {
-          alert(`Failed to add variant: ${error.message}`);
+          return;
         }
-        return;
-      }
 
-      console.warn("Successfully added variant:", data);
-      setVariants((prev) => [...prev, data]);
-      setIsAddingVariant(false);
-    } catch (err) {
-      console.error("Error adding variant:", err);
-      alert("Failed to add variant. Please try again.");
-    }
-  }, []);
+        const insertData = {
+          Product: variantData.Product,
+          Product_CH: variantData.Product_CH || null,
+          Variation: variantData.Variation,
+          Variation_CH: variantData.Variation_CH || null,
+          price: variantData.price,
+          weight: variantData.weight || null,
+          stock_quantity: variantData.stock_quantity,
+          UOM: variantData.UOM,
+          Category: variantData.Category,
+          Country: variantData.Country,
+          "Item Code": variantData["Item Code"] || null,
+          image_url: variantData.image_url || null,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        };
+
+        console.warn("Inserting variant data:", insertData);
+
+        const { data, error } = await supabase
+          .from("products")
+          .insert([insertData])
+          .select()
+          .single();
+
+        if (error) {
+          console.error("Supabase error:", error);
+
+          if (error.code === "42501") {
+            alert(
+              "Permission denied. Please contact your administrator to update database permissions for adding product variants.",
+            );
+          } else if (error.code === "23502") {
+            alert(
+              "Database constraint error. The ID sequence may be broken. Please contact your administrator to fix the database sequence.",
+            );
+          } else if (error.code === "23505") {
+            alert(
+              "Duplicate entry. A product with this variation already exists.",
+            );
+          } else {
+            alert(`Failed to add variant: ${error.message}`);
+          }
+          return;
+        }
+
+        console.warn("Successfully added variant:", data);
+        setVariants((prev) => [...prev, data]);
+        setIsAddingVariant(false);
+      } catch (err) {
+        console.error("Error adding variant:", err);
+        alert("Failed to add variant. Please try again.");
+      }
+    },
+    [],
+  );
 
   if (isLoading) {
     return (
@@ -232,7 +247,9 @@ export default function VariantExtractor({
   return (
     <div className="min-w-0 max-w-full space-y-4 overflow-hidden">
       <div className="flex flex-col gap-2 min-[360px]:flex-row min-[360px]:items-center min-[360px]:justify-between">
-        <h3 className="text-base font-semibold sm:text-lg">{t("listTitle", { count: variants.length })}</h3>
+        <h3 className="text-base font-semibold sm:text-lg">
+          {t("listTitle", { count: variants.length })}
+        </h3>
         <button
           className="flex w-full items-center justify-center gap-2 rounded-md bg-blue-500 px-3 py-2 text-white transition-colors hover:bg-blue-600 min-[360px]:w-auto"
           onClick={() => setIsAddingVariant(true)}
@@ -270,17 +287,38 @@ export default function VariantExtractor({
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <h4 className="break-words font-medium">{isEnglish ? variant.Variation : variant.Variation_CH || variant.Variation}</h4>
+                    <h4 className="break-words font-medium">
+                      {isEnglish
+                        ? variant.Variation
+                        : variant.Variation_CH || variant.Variation}
+                    </h4>
                     {variant.Variation_CH && (
-                      <p className="text-sm text-gray-600">{variant.Variation_CH}</p>
+                      <p className="text-sm text-gray-600">
+                        {variant.Variation_CH}
+                      </p>
                     )}
                     <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-600 sm:text-sm">
-                      <span>{t("price")}: ${variant.price.toFixed(2)}</span>
-                      <span>{t("stock")}: {variant.stock_quantity}</span>
-                      {variant.weight && <span>{t("weight")}: {variant.weight}</span>}
-                      <span>{t("uom")}: {variant.UOM}</span>
                       <span>
-                        {t("origin")}: {(isEnglish ? countryMap[String(variant.Country)]?.name : countryMap[String(variant.Country)]?.chineseName || countryMap[String(variant.Country)]?.name) || t("notSet")}
+                        {t("price")}: ${variant.price.toFixed(2)}
+                      </span>
+                      <span>
+                        {t("stock")}: {variant.stock_quantity}
+                      </span>
+                      {variant.weight && (
+                        <span>
+                          {t("weight")}: {variant.weight}
+                        </span>
+                      )}
+                      <span>
+                        {t("uom")}: {variant.UOM}
+                      </span>
+                      <span>
+                        {t("origin")}:{" "}
+                        {(isEnglish
+                          ? countryMap[String(variant.Country)]?.name
+                          : countryMap[String(variant.Country)]?.chineseName ||
+                            countryMap[String(variant.Country)]?.name) ||
+                          t("notSet")}
                       </span>
                     </div>
                   </div>
@@ -333,7 +371,9 @@ export default function VariantExtractor({
           countryMap={countryMap}
           variant={editingVariant}
           onClose={() => setEditingVariant(null)}
-          onSave={(updatedData) => handleUpdateVariant(editingVariant.id, updatedData)}
+          onSave={(updatedData) =>
+            handleUpdateVariant(editingVariant.id, updatedData)
+          }
         />
       )}
     </div>
@@ -387,7 +427,10 @@ function AddVariantModal({
       >
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold">{t("addTitle")}</h3>
-          <button className="text-gray-400 hover:text-gray-600 transition-colors" onClick={onClose}>
+          <button
+            className="text-gray-400 hover:text-gray-600 transition-colors"
+            onClick={onClose}
+          >
             <X className="w-6 h-6" />
           </button>
         </div>
@@ -401,7 +444,9 @@ function AddVariantModal({
               required
               className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               value={variantData.Variation}
-              onChange={(e) => setVariantData({ ...variantData, Variation: e.target.value })}
+              onChange={(e) =>
+                setVariantData({ ...variantData, Variation: e.target.value })
+              }
             />
           </div>
 
@@ -412,13 +457,17 @@ function AddVariantModal({
             <input
               className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               value={variantData.Variation_CH}
-              onChange={(e) => setVariantData({ ...variantData, Variation_CH: e.target.value })}
+              onChange={(e) =>
+                setVariantData({ ...variantData, Variation_CH: e.target.value })
+              }
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">{t("price")} *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                {t("price")} *
+              </label>
               <input
                 required
                 className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -426,7 +475,12 @@ function AddVariantModal({
                 step="0.01"
                 type="number"
                 value={variantData.price}
-                onChange={(e) => setVariantData({ ...variantData, price: Number(e.target.value) })}
+                onChange={(e) =>
+                  setVariantData({
+                    ...variantData,
+                    price: Number(e.target.value),
+                  })
+                }
               />
             </div>
 
@@ -441,7 +495,10 @@ function AddVariantModal({
                 type="number"
                 value={variantData.stock_quantity}
                 onChange={(e) =>
-                  setVariantData({ ...variantData, stock_quantity: Number(e.target.value) })
+                  setVariantData({
+                    ...variantData,
+                    stock_quantity: Number(e.target.value),
+                  })
                 }
               />
             </div>
@@ -449,21 +506,29 @@ function AddVariantModal({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">{t("weight")}</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                {t("weight")}
+              </label>
               <input
                 className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 value={variantData.weight}
-                onChange={(e) => setVariantData({ ...variantData, weight: e.target.value })}
+                onChange={(e) =>
+                  setVariantData({ ...variantData, weight: e.target.value })
+                }
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">{t("uom")} *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                {t("uom")} *
+              </label>
               <select
                 required
                 className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 value={variantData.UOM}
-                onChange={(e) => setVariantData({ ...variantData, UOM: e.target.value })}
+                onChange={(e) =>
+                  setVariantData({ ...variantData, UOM: e.target.value })
+                }
               >
                 <option value="kg">kg</option>
                 <option value="bag">bag</option>
@@ -507,11 +572,15 @@ function AddVariantModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">{t("itemCode")}</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              {t("itemCode")}
+            </label>
             <input
               className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               value={variantData["Item Code"]}
-              onChange={(e) => setVariantData({ ...variantData, "Item Code": e.target.value })}
+              onChange={(e) =>
+                setVariantData({ ...variantData, "Item Code": e.target.value })
+              }
             />
           </div>
 
@@ -581,7 +650,10 @@ function EditVariantModal({
       >
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold">{t("editTitle")}</h3>
-          <button className="text-gray-400 hover:text-gray-600 transition-colors" onClick={onClose}>
+          <button
+            className="text-gray-400 hover:text-gray-600 transition-colors"
+            onClick={onClose}
+          >
             <X className="w-6 h-6" />
           </button>
         </div>
@@ -595,7 +667,9 @@ function EditVariantModal({
               required
               className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               value={variantData.Variation}
-              onChange={(e) => setVariantData({ ...variantData, Variation: e.target.value })}
+              onChange={(e) =>
+                setVariantData({ ...variantData, Variation: e.target.value })
+              }
             />
           </div>
 
@@ -606,13 +680,17 @@ function EditVariantModal({
             <input
               className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               value={variantData.Variation_CH}
-              onChange={(e) => setVariantData({ ...variantData, Variation_CH: e.target.value })}
+              onChange={(e) =>
+                setVariantData({ ...variantData, Variation_CH: e.target.value })
+              }
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Price *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Price *
+              </label>
               <input
                 required
                 className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -620,7 +698,12 @@ function EditVariantModal({
                 step="0.01"
                 type="number"
                 value={variantData.price}
-                onChange={(e) => setVariantData({ ...variantData, price: Number(e.target.value) })}
+                onChange={(e) =>
+                  setVariantData({
+                    ...variantData,
+                    price: Number(e.target.value),
+                  })
+                }
               />
             </div>
 
@@ -635,7 +718,10 @@ function EditVariantModal({
                 type="number"
                 value={variantData.stock_quantity}
                 onChange={(e) =>
-                  setVariantData({ ...variantData, stock_quantity: Number(e.target.value) })
+                  setVariantData({
+                    ...variantData,
+                    stock_quantity: Number(e.target.value),
+                  })
                 }
               />
             </div>
@@ -643,21 +729,29 @@ function EditVariantModal({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Weight</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Weight
+              </label>
               <input
                 className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 value={variantData.weight}
-                onChange={(e) => setVariantData({ ...variantData, weight: e.target.value })}
+                onChange={(e) =>
+                  setVariantData({ ...variantData, weight: e.target.value })
+                }
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">UOM *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                UOM *
+              </label>
               <select
                 required
                 className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 value={variantData.UOM}
-                onChange={(e) => setVariantData({ ...variantData, UOM: e.target.value })}
+                onChange={(e) =>
+                  setVariantData({ ...variantData, UOM: e.target.value })
+                }
               >
                 <option value="kg">kg</option>
                 <option value="bag">bag</option>
@@ -701,11 +795,15 @@ function EditVariantModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Item Code</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Item Code
+            </label>
             <input
               className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               value={variantData["Item Code"]}
-              onChange={(e) => setVariantData({ ...variantData, "Item Code": e.target.value })}
+              onChange={(e) =>
+                setVariantData({ ...variantData, "Item Code": e.target.value })
+              }
             />
           </div>
 

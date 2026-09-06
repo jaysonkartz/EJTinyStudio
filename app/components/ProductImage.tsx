@@ -62,9 +62,7 @@ export default function ProductImage({
         src={delivery.src}
         width={useFill ? undefined : width}
         style={
-          useFill
-            ? { width: "100%", height: "100%", objectFit }
-            : undefined
+          useFill ? { width: "100%", height: "100%", objectFit } : undefined
         }
         onError={handleError}
       />

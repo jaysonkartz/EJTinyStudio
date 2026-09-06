@@ -36,10 +36,21 @@ export const CATEGORY_ID_IMAGE_MAP: { [key: string]: string } = {
 export const CATEGORY_TILE_BG_CLASS = "bg-[#d7ebe2]";
 
 /** Display order for the home category grid (2 rows × 4 columns). */
-export const CATEGORY_GRID_IDS = ["1", "2", "3", "4", "5", "6", "7", "8"] as const;
+export const CATEGORY_GRID_IDS = [
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6",
+  "7",
+  "8",
+] as const;
 
 /** Rank used to keep product sections in the same order as Shop by category tiles. */
-export function categoryGridRank(categoryId: string | number | null | undefined): number {
+export function categoryGridRank(
+  categoryId: string | number | null | undefined,
+): number {
   const id = String(categoryId ?? "");
   const index = (CATEGORY_GRID_IDS as readonly string[]).indexOf(id);
   return index === -1 ? CATEGORY_GRID_IDS.length : index;

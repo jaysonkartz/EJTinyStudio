@@ -103,9 +103,7 @@ function isTransformationSegment(segment: string) {
   );
 }
 
-export function extractCloudinaryPublicId(
-  url?: string | null
-): string | null {
+export function extractCloudinaryPublicId(url?: string | null): string | null {
   const trimmed = trimValue(url);
   if (!trimmed) return null;
 
@@ -165,7 +163,7 @@ function deliveryFromValue(value: string): ImageDeliverySrc {
 
 export function getImageDeliverySrc(
   src?: string | null,
-  publicId?: string | null
+  publicId?: string | null,
 ): ImageDeliverySrc {
   const trimmedSrc = trimValue(src);
   if (trimmedSrc) return deliveryFromValue(trimmedSrc);

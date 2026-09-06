@@ -26,7 +26,7 @@ ChartJS.register(
   ArcElement,
   Title,
   Tooltip,
-  Legend
+  Legend,
 );
 
 export type OverviewTabProps = {
@@ -87,7 +87,8 @@ export default function OverviewTab(props: OverviewTabProps) {
   } = props;
 
   const salesData = {
-    labels: salesChartData.labels.length > 0 ? salesChartData.labels : [t("noSales")],
+    labels:
+      salesChartData.labels.length > 0 ? salesChartData.labels : [t("noSales")],
     datasets: [
       {
         label: t("totalSales"),
@@ -128,9 +129,16 @@ export default function OverviewTab(props: OverviewTabProps) {
             change: "",
           },
         ].map((stat, index) => (
-          <div key={index} className="min-w-0 rounded-xl bg-white p-3 shadow-sm sm:p-4">
-            <h3 className="truncate text-xs text-gray-500 sm:text-sm">{stat.title}</h3>
-            <p className="mt-1 truncate text-xl font-bold sm:text-2xl">{stat.value}</p>
+          <div
+            key={index}
+            className="min-w-0 rounded-xl bg-white p-3 shadow-sm sm:p-4"
+          >
+            <h3 className="truncate text-xs text-gray-500 sm:text-sm">
+              {stat.title}
+            </h3>
+            <p className="mt-1 truncate text-xl font-bold sm:text-2xl">
+              {stat.value}
+            </p>
             {stat.change && (
               <span
                 className={`text-sm ${
@@ -150,7 +158,9 @@ export default function OverviewTab(props: OverviewTabProps) {
 
       <div className="grid grid-cols-1 gap-6">
         <div className="min-w-0 overflow-hidden rounded-xl bg-white p-3 shadow-sm sm:p-4">
-          <h3 className="mb-4 text-base font-semibold sm:text-lg">{t("salesOverview")}</h3>
+          <h3 className="mb-4 text-base font-semibold sm:text-lg">
+            {t("salesOverview")}
+          </h3>
           {isLoadingSalesChart ? (
             <div className="flex items-center justify-center h-64">
               <div className="text-gray-500">{t("loadingSales")}</div>
@@ -164,51 +174,53 @@ export default function OverviewTab(props: OverviewTabProps) {
               <Bar
                 data={salesData}
                 options={{
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                  legend: {
-                    display: true,
-                    position: "top" as const,
-                  },
-                  tooltip: {
-                    callbacks: {
-                      label: function (context: { parsed: { y: number | null } }) {
-                        const value = context.parsed.y;
-                        return `${t("sales")}: $${value !== null ? value.toFixed(2) : "0.00"}`;
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  plugins: {
+                    legend: {
+                      display: true,
+                      position: "top" as const,
+                    },
+                    tooltip: {
+                      callbacks: {
+                        label: function (context: {
+                          parsed: { y: number | null };
+                        }) {
+                          const value = context.parsed.y;
+                          return `${t("sales")}: $${value !== null ? value.toFixed(2) : "0.00"}`;
+                        },
                       },
                     },
                   },
-                },
-                scales: {
-                  y: {
-                    beginAtZero: true,
-                    ticks: {
-                      callback: function (value: number | string) {
-                        if (typeof value === "number") {
-                          return `$${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-                        }
-                        return value;
+                  scales: {
+                    y: {
+                      beginAtZero: true,
+                      ticks: {
+                        callback: function (value: number | string) {
+                          if (typeof value === "number") {
+                            return `$${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                          }
+                          return value;
+                        },
+                      },
+                      title: {
+                        display: true,
+                        text: t("salesAxis"),
                       },
                     },
-                    title: {
-                      display: true,
-                      text: t("salesAxis"),
+                    x: {
+                      ticks: {
+                        autoSkip: true,
+                        maxTicksLimit: 4,
+                        maxRotation: 0,
+                        minRotation: 0,
+                      },
+                      title: {
+                        display: true,
+                        text: t("month"),
+                      },
                     },
                   },
-                  x: {
-                    ticks: {
-                      autoSkip: true,
-                      maxTicksLimit: 4,
-                      maxRotation: 0,
-                      minRotation: 0,
-                    },
-                    title: {
-                      display: true,
-                      text: t("month"),
-                    },
-                  },
-                },
                 }}
               />
             </div>
@@ -219,7 +231,9 @@ export default function OverviewTab(props: OverviewTabProps) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="min-w-0 rounded-xl bg-white p-3 shadow-sm sm:p-4">
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h3 className="text-base font-semibold sm:text-lg">{t("topQty")}</h3>
+            <h3 className="text-base font-semibold sm:text-lg">
+              {t("topQty")}
+            </h3>
             <select
               className="w-full rounded-lg border-0 bg-blue-100 px-3 py-2 pr-8 text-sm font-medium text-blue-600 outline-none focus:ring-2 focus:ring-blue-500 sm:w-auto"
               value={selectedMonthQuantity}
@@ -256,7 +270,10 @@ export default function OverviewTab(props: OverviewTabProps) {
               <tbody className="bg-white divide-y divide-gray-200">
                 {isLoadingTopProducts ? (
                   <tr>
-                    <td className="px-4 py-8 text-center text-gray-500" colSpan={4}>
+                    <td
+                      className="px-4 py-8 text-center text-gray-500"
+                      colSpan={4}
+                    >
                       {t("loadingTop")}
                     </td>
                   </tr>
@@ -279,7 +296,10 @@ export default function OverviewTab(props: OverviewTabProps) {
                   ))
                 ) : (
                   <tr>
-                    <td className="px-4 py-8 text-center text-gray-500" colSpan={4}>
+                    <td
+                      className="px-4 py-8 text-center text-gray-500"
+                      colSpan={4}
+                    >
                       {t("noSalesMonth", { month: selectedMonthQuantity })}
                     </td>
                   </tr>
@@ -291,7 +311,9 @@ export default function OverviewTab(props: OverviewTabProps) {
 
         <div className="min-w-0 rounded-xl bg-white p-3 shadow-sm sm:p-4">
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h3 className="text-base font-semibold sm:text-lg">{t("topPrice")}</h3>
+            <h3 className="text-base font-semibold sm:text-lg">
+              {t("topPrice")}
+            </h3>
             <select
               className="w-full rounded-lg border-0 bg-blue-100 px-3 py-2 pr-8 text-sm font-medium text-blue-600 outline-none focus:ring-2 focus:ring-blue-500 sm:w-auto"
               value={selectedMonthPrice}
@@ -325,7 +347,10 @@ export default function OverviewTab(props: OverviewTabProps) {
               <tbody className="bg-white divide-y divide-gray-200">
                 {isLoadingTopProducts ? (
                   <tr>
-                    <td className="px-4 py-8 text-center text-gray-500" colSpan={3}>
+                    <td
+                      className="px-4 py-8 text-center text-gray-500"
+                      colSpan={3}
+                    >
                       {t("loadingTop")}
                     </td>
                   </tr>
@@ -345,7 +370,10 @@ export default function OverviewTab(props: OverviewTabProps) {
                   ))
                 ) : (
                   <tr>
-                    <td className="px-4 py-8 text-center text-gray-500" colSpan={3}>
+                    <td
+                      className="px-4 py-8 text-center text-gray-500"
+                      colSpan={3}
+                    >
                       {t("noSalesMonth", { month: selectedMonthPrice })}
                     </td>
                   </tr>
@@ -362,10 +390,15 @@ export default function OverviewTab(props: OverviewTabProps) {
         </div>
         <div className="space-y-3 sm:hidden">
           {isLoadingRecentOrders ? (
-            <div className="py-8 text-center text-sm text-gray-500">{t("loadingRecent")}</div>
+            <div className="py-8 text-center text-sm text-gray-500">
+              {t("loadingRecent")}
+            </div>
           ) : recentOrders.length > 0 ? (
             recentOrders.map((order) => (
-              <article key={order.id} className="min-w-0 rounded-lg border border-gray-200 p-3">
+              <article
+                key={order.id}
+                className="min-w-0 rounded-lg border border-gray-200 p-3"
+              >
                 <div className="flex min-w-0 items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
@@ -384,25 +417,33 @@ export default function OverviewTab(props: OverviewTabProps) {
                             : "bg-gray-100 text-gray-800"
                     }`}
                   >
-                    {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+                    {order.status.charAt(0).toUpperCase() +
+                      order.status.slice(1)}
                   </span>
                 </div>
                 <div className="mt-3 grid min-w-0 grid-cols-2 gap-3 border-t border-gray-100 pt-3 text-sm">
                   <div className="min-w-0">
                     <p className="text-xs text-gray-500">{t("date")}</p>
-                    <p className="truncate">{new Date(order.created_at).toLocaleDateString("en-GB")}</p>
+                    <p className="truncate">
+                      {new Date(order.created_at).toLocaleDateString("en-GB")}
+                    </p>
                   </div>
                   <div className="min-w-0 text-right">
                     <p className="text-xs text-gray-500">{t("description")}</p>
                     <p className="truncate font-medium">
-                      {order.customer_name} · ${order.total_amount ? order.total_amount.toFixed(2) : "0.00"}
+                      {order.customer_name} · $
+                      {order.total_amount
+                        ? order.total_amount.toFixed(2)
+                        : "0.00"}
                     </p>
                   </div>
                 </div>
               </article>
             ))
           ) : (
-            <div className="py-8 text-center text-sm text-gray-500">{t("noRecent")}</div>
+            <div className="py-8 text-center text-sm text-gray-500">
+              {t("noRecent")}
+            </div>
           )}
         </div>
 
@@ -427,22 +468,27 @@ export default function OverviewTab(props: OverviewTabProps) {
             <tbody className="bg-white divide-y divide-gray-200">
               {isLoadingRecentOrders ? (
                 <tr>
-                  <td className="px-6 py-8 text-center text-gray-500" colSpan={4}>
+                  <td
+                    className="px-6 py-8 text-center text-gray-500"
+                    colSpan={4}
+                  >
                     {t("loadingRecent")}
                   </td>
                 </tr>
               ) : recentOrders.length > 0 ? (
-                recentOrders.map((order, index) => (
+                recentOrders.map((order) => (
                   <tr key={order.id}>
                     <td className="px-4 py-4 font-medium text-blue-600">
                       {order.id}
                     </td>
                     <td className="px-4 py-4">
-                     {new Date(order.created_at).toLocaleDateString("en-GB")}
+                      {new Date(order.created_at).toLocaleDateString("en-GB")}
                     </td>
                     <td className="truncate px-4 py-4">
                       {order.customer_name} - $
-                      {order.total_amount ? order.total_amount.toFixed(2) : "0.00"}
+                      {order.total_amount
+                        ? order.total_amount.toFixed(2)
+                        : "0.00"}
                     </td>
                     <td className="px-4 py-4">
                       <span
@@ -456,14 +502,18 @@ export default function OverviewTab(props: OverviewTabProps) {
                                 : "bg-gray-100 text-gray-800"
                         }`}
                       >
-                        {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+                        {order.status.charAt(0).toUpperCase() +
+                          order.status.slice(1)}
                       </span>
                     </td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td className="px-6 py-8 text-center text-gray-500" colSpan={4}>
+                  <td
+                    className="px-6 py-8 text-center text-gray-500"
+                    colSpan={4}
+                  >
                     {t("noRecent")}
                   </td>
                 </tr>

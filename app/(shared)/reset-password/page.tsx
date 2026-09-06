@@ -27,16 +27,24 @@ export default function ResetPasswordPage() {
 
     const isAbortError = (err: any) =>
       err?.name === "AbortError" ||
-      (typeof err?.message === "string" && err.message.toLowerCase().includes("signal is aborted"));
+      (typeof err?.message === "string" &&
+        err.message.toLowerCase().includes("signal is aborted"));
 
     const getErrorParams = (url: URL) => {
-      const hashParams = new URLSearchParams(url.hash.startsWith("#") ? url.hash.slice(1) : "");
+      const hashParams = new URLSearchParams(
+        url.hash.startsWith("#") ? url.hash.slice(1) : "",
+      );
 
       return {
         error: url.searchParams.get("error") || hashParams.get("error") || null,
         error_description:
-          url.searchParams.get("error_description") || hashParams.get("error_description") || null,
-        error_code: url.searchParams.get("error_code") || hashParams.get("error_code") || null,
+          url.searchParams.get("error_description") ||
+          hashParams.get("error_description") ||
+          null,
+        error_code:
+          url.searchParams.get("error_code") ||
+          hashParams.get("error_code") ||
+          null,
         code: url.searchParams.get("code") || null,
         access_token: hashParams.get("access_token"),
         refresh_token: hashParams.get("refresh_token"),
@@ -52,25 +60,32 @@ export default function ResetPasswordPage() {
           .replace(/\+/g, " ")
           .trim();
 
-        setError(message || "Invalid or expired reset link. Please request a new password reset.");
+        setError(
+          message ||
+            "Invalid or expired reset link. Please request a new password reset.",
+        );
         return;
       }
 
       if (params.code) {
-        const { error } = await supabase.auth.exchangeCodeForSession(params.code);
-      
+        const { error } = await supabase.auth.exchangeCodeForSession(
+          params.code,
+        );
+
         if (error) {
           console.warn("PKCE exchange skipped:", error.message);
         }
-      
+
         const {
           data: { session },
         } = await supabase.auth.getSession();
-      
+
         if (!session) {
-          setError("Invalid or expired reset link. Please request a new password reset.");
+          setError(
+            "Invalid or expired reset link. Please request a new password reset.",
+          );
         }
-      
+
         return;
       }
 
@@ -82,11 +97,17 @@ export default function ResetPasswordPage() {
         if (error) throw error;
 
         if (!data?.session) {
-          setError("Unable to validate reset link. Please request a new password reset.");
+          setError(
+            "Unable to validate reset link. Please request a new password reset.",
+          );
         }
 
         if (url.hash) {
-          window.history.replaceState(null, "", `${url.origin}${url.pathname}${url.search}`);
+          window.history.replaceState(
+            null,
+            "",
+            `${url.origin}${url.pathname}${url.search}`,
+          );
         }
         return;
       }
@@ -95,7 +116,9 @@ export default function ResetPasswordPage() {
       if (error) throw error;
 
       if (!data?.session) {
-        setError("Invalid or expired reset link. Please request a new password reset.");
+        setError(
+          "Invalid or expired reset link. Please request a new password reset.",
+        );
       }
     };
 
@@ -112,12 +135,16 @@ export default function ResetPasswordPage() {
             await checkSessionOnce();
           } catch (err2: any) {
             console.error("Reset link validation retry error:", err2);
-            setError("Unable to validate reset link. Please request a new password reset.");
+            setError(
+              "Unable to validate reset link. Please request a new password reset.",
+            );
           }
         } else {
           const msg = (err?.message || "").toLowerCase();
           if (msg.includes("invalid_grant") || msg.includes("expired")) {
-            setError("Invalid or expired reset link. Please request a new password reset.");
+            setError(
+              "Invalid or expired reset link. Please request a new password reset.",
+            );
           } else {
             setError("An error occurred while validating the reset link.");
           }
@@ -167,7 +194,7 @@ export default function ResetPasswordPage() {
           ? "Network was interrupted. Please try again."
           : err instanceof Error
             ? err.message
-            : "An error occurred while resetting your password"
+            : "An error occurred while resetting your password",
       );
     } finally {
       setIsLoading(false);
@@ -182,7 +209,11 @@ export default function ResetPasswordPage() {
       transition={{ duration: 0.5 }}
     >
       <div className="max-w-md w-full space-y-8">
-        <motion.div animate={{ y: 0 }} initial={{ y: -20 }} transition={{ duration: 0.5 }}>
+        <motion.div
+          animate={{ y: 0 }}
+          initial={{ y: -20 }}
+          transition={{ duration: 0.5 }}
+        >
           <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
             Set New Password
           </h2>
@@ -205,7 +236,9 @@ export default function ResetPasswordPage() {
             className="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg"
             initial={{ opacity: 0, y: -10 }}
           >
-            <p className="text-center">Password reset successfully! Redirecting to login...</p>
+            <p className="text-center">
+              Password reset successfully! Redirecting to login...
+            </p>
           </motion.div>
         ) : error && error.includes("Invalid or expired") ? (
           <motion.div
@@ -227,7 +260,10 @@ export default function ResetPasswordPage() {
           <form className="mt-8 space-y-6" onSubmit={handleResetPassword}>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2" htmlFor="password">
+                <label
+                  className="block text-sm font-medium text-gray-700 mb-2"
+                  htmlFor="password"
+                >
                   New Password
                 </label>
                 <div className="relative">
@@ -244,12 +280,18 @@ export default function ResetPasswordPage() {
                     onChange={(e) => setPassword(e.target.value)}
                   />
                   <button
-                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
                     className="absolute right-3 top-1/2 -translate-y-1/2 z-10 text-gray-600 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded p-1"
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                   >
-                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                    {showPassword ? (
+                      <EyeOff className="h-5 w-5" />
+                    ) : (
+                      <Eye className="h-5 w-5" />
+                    )}
                   </button>
                 </div>
               </div>
@@ -275,7 +317,9 @@ export default function ResetPasswordPage() {
                     onChange={(e) => setConfirmPassword(e.target.value)}
                   />
                   <button
-                    aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                    aria-label={
+                      showConfirmPassword ? "Hide password" : "Show password"
+                    }
                     className="absolute right-3 top-1/2 -translate-y-1/2 z-10 text-gray-600 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded p-1"
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
