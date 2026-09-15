@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
+import { useTranslations } from "next-intl";
 import { supabase } from "@/app/lib/supabaseClient";
 import { useSignInLogging } from "@/app/hooks/useSignInLogging";
 import { USER_ROLES } from "@/app/constants/app-constants";
@@ -20,6 +21,7 @@ export default function SignupModal({
   onLoginSuccess,
 }: SignupModalProps) {
   const router = useRouter();
+  const t = useTranslations("Auth");
   const { logSignInSuccess, logSignInFailure } = useSignInLogging();
 
   const [mounted, setMounted] = useState(false);
@@ -114,20 +116,20 @@ export default function SignupModal({
     const feedback: string[] = [];
 
     if (password.length >= 8) score += 1;
-    else feedback.push("At least 8 characters");
+    else feedback.push(t("passwordNeedMinLength"));
 
     if (password.length >= 12) score += 1;
     if (/[a-z]/.test(password)) score += 1;
-    else feedback.push("lowercase letter");
+    else feedback.push(t("passwordNeedLowercase"));
 
     if (/[A-Z]/.test(password)) score += 1;
-    else feedback.push("uppercase letter");
+    else feedback.push(t("passwordNeedUppercase"));
 
     if (/[0-9]/.test(password)) score += 1;
-    else feedback.push("number");
+    else feedback.push(t("passwordNeedNumber"));
 
     if (/[^a-zA-Z0-9]/.test(password)) score += 1;
-    else feedback.push("special character");
+    else feedback.push(t("passwordNeedSpecial"));
 
     let strength: "weak" | "medium" | "strong";
     if (score <= 2) strength = "weak";
@@ -138,13 +140,15 @@ export default function SignupModal({
       strength,
       score,
       feedback:
-        feedback.length > 0 ? `Add: ${feedback.slice(0, 2).join(", ")}` : "",
+        feedback.length > 0
+          ? t("passwordAdd", { items: feedback.slice(0, 2).join(", ") })
+          : "",
     };
   };
 
   const passwordStrength = useMemo(
     () => getPasswordStrength(formData.password),
-    [formData.password],
+    [formData.password, t],
   );
 
   const getCurrentLocation = async () => {
@@ -152,7 +156,7 @@ export default function SignupModal({
     setLocationError("");
 
     if (!navigator.geolocation) {
-      setLocationError("Geolocation is not supported by your browser");
+      setLocationError(t("errors.geolocationUnsupported"));
       setIsGettingLocation(false);
       return;
     }
@@ -179,25 +183,25 @@ export default function SignupModal({
             throw new Error("Could not determine address from location");
           }
         } catch {
-          setLocationError("Failed to get address. Please enter manually.");
+          setLocationError(t("errors.addressManualFallback"));
         } finally {
           setIsGettingLocation(false);
         }
       },
       (err) => {
-        let msg = "Failed to get your location. ";
+        let msg = t("errors.locationFailed");
         switch (err.code) {
           case err.PERMISSION_DENIED:
-            msg += "Please allow location access in your browser settings.";
+            msg += t("errors.locationPermissionDenied");
             break;
           case err.POSITION_UNAVAILABLE:
-            msg += "Location information is unavailable.";
+            msg += t("errors.locationUnavailable");
             break;
           case err.TIMEOUT:
-            msg += "Location request timed out.";
+            msg += t("errors.locationTimeout");
             break;
           default:
-            msg += "An unknown error occurred.";
+            msg += t("errors.locationUnknown");
             break;
         }
         setLocationError(msg);
@@ -299,12 +303,10 @@ export default function SignupModal({
         setLocationError("");
         setResolvedPostalCode(code);
       } else {
-        setPostalCodeError(`No address found for postal code ${code}`);
+        setPostalCodeError(t("errors.postalNotFound", { code }));
       }
     } catch {
-      setPostalCodeError(
-        "Failed to find address for this postal code. Please enter manually.",
-      );
+      setPostalCodeError(t("errors.postalLookupFailed"));
     } finally {
       setIsSearchingPostalCode(false);
     }
@@ -354,7 +356,7 @@ export default function SignupModal({
 
         if (customerError || !customerData) {
           await supabase.auth.signOut();
-          setError("Customer account not found. Please contact support.");
+          setError(t("errors.customerNotFound"));
           return;
         }
 
@@ -375,7 +377,7 @@ export default function SignupModal({
         onClose();
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid credentials");
+      setError(err instanceof Error ? err.message : t("errors.invalidCredentials"));
     } finally {
       setIsLoading(false);
     }
@@ -387,33 +389,33 @@ export default function SignupModal({
     setIsLoading(true);
 
     if (!formData.name?.trim())
-      return (setError("Full name is required"), setIsLoading(false));
+      return (setError(t("errors.fullNameRequired")), setIsLoading(false));
     if (!formData.phone?.trim())
-      return (setError("Mobile number is required"), setIsLoading(false));
+      return (setError(t("errors.mobileRequired")), setIsLoading(false));
     if (!formData.address?.trim())
-      return (setError("Address is required"), setIsLoading(false));
+      return (setError(t("errors.addressRequired")), setIsLoading(false));
     if (!formData.email?.trim())
-      return (setError("Email address is required"), setIsLoading(false));
+      return (setError(t("errors.emailRequired")), setIsLoading(false));
     if (!formData.password?.trim())
-      return (setError("Password is required"), setIsLoading(false));
+      return (setError(t("errors.passwordRequired")), setIsLoading(false));
     if (formData.password.length < 8)
       return (
-        setError("Password must be at least 8 characters long"),
+        setError(t("errors.passwordMinLength")),
         setIsLoading(false)
       );
     if (postalCode && postalCode.length !== 6)
       return (
-        setError("Postal code must be exactly 6 digits"),
+        setError(t("errors.postalCodeSixDigits")),
         setIsLoading(false)
       );
     if (isSearchingPostalCode)
       return (
-        setError("Wait for postal code validation to finish"),
+        setError(t("errors.waitPostalValidation")),
         setIsLoading(false)
       );
     if (postalCode && resolvedPostalCode !== postalCode)
       return (
-        setError(postalCodeError || "Enter a valid postal code to continue"),
+        setError(postalCodeError || t("errors.validPostalRequired")),
         setIsLoading(false)
       );
 
@@ -428,7 +430,7 @@ export default function SignupModal({
       if (customerCheckError && customerCheckError.code !== "PGRST116")
         throw customerCheckError;
       if (existingCustomer)
-        throw new Error("An account with this email already exists");
+        throw new Error(t("errors.emailExists"));
 
       const { data: authData, error: signUpError } = await supabase.auth.signUp(
         {
@@ -439,11 +441,11 @@ export default function SignupModal({
 
       if (signUpError) {
         if (signUpError.message.includes("already registered")) {
-          throw new Error("An account with this email already exists");
+          throw new Error(t("errors.emailExists"));
         }
         throw signUpError;
       }
-      if (!authData.user) throw new Error("Failed to create user account");
+      if (!authData.user) throw new Error(t("errors.createFailed"));
 
       const { error: userError } = await supabase.from("users").insert([
         {
@@ -492,9 +494,7 @@ export default function SignupModal({
       ]);
       if (customerError) throw customerError;
 
-      alert(
-        "Account created successfully! Please check your email to verify your account. Your login will be enabled after admin approval.",
-      );
+      alert(t("signupSuccess"));
 
       setFormData({
         email: "",
@@ -511,7 +511,7 @@ export default function SignupModal({
       setIsRegistering(false);
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "An error occurred");
+      setError(err instanceof Error ? err.message : t("errors.generic"));
     } finally {
       setIsLoading(false);
     }
@@ -533,11 +533,11 @@ export default function SignupModal({
       >
         <div className="flex items-center justify-between border-b px-5 py-4">
           <h1 className="text-lg font-bold">
-            {isRegistering ? "Register Account" : "Customer Login"}
+            {isRegistering ? t("registerAccount") : t("customerLogin")}
           </h1>
 
           <button
-            aria-label="Close"
+            aria-label={t("close")}
             className="rounded-md p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700"
             type="button"
             onClick={onClose}
@@ -564,12 +564,12 @@ export default function SignupModal({
                     className="mb-1 block text-sm font-medium text-gray-700"
                     htmlFor="company_name"
                   >
-                    Company Name
+                    {t("companyName")}
                   </label>
                   <input
                     className="w-full rounded-md border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     id="company_name"
-                    placeholder="Enter your company name"
+                    placeholder={t("companyNamePlaceholder")}
                     type="text"
                     value={formData.company_name}
                     onChange={(e) =>
@@ -586,13 +586,13 @@ export default function SignupModal({
                     className="mb-1 block text-sm font-medium text-gray-700"
                     htmlFor="name"
                   >
-                    Full Name
+                    {t("fullName")}
                   </label>
                   <input
                     required
                     className="w-full rounded-md border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     id="name"
-                    placeholder="Enter your full name"
+                    placeholder={t("fullNamePlaceholder")}
                     type="text"
                     value={formData.name}
                     onChange={(e) =>
@@ -606,13 +606,13 @@ export default function SignupModal({
                     className="mb-1 block text-sm font-medium text-gray-700"
                     htmlFor="phone"
                   >
-                    Mobile Number
+                    {t("mobileNumber")}
                   </label>
                   <input
                     required
                     className="w-full rounded-md border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     id="phone"
-                    placeholder="Enter your mobile number"
+                    placeholder={t("mobilePlaceholder")}
                     type="tel"
                     value={formData.phone}
                     onChange={(e) =>
@@ -629,27 +629,27 @@ export default function SignupModal({
                     className="mb-1 block text-sm font-medium text-gray-700"
                     htmlFor="postal_code"
                   >
-                    Postal Code
+                    {t("postalCode")}
                   </label>
                   <input
                     className="w-full rounded-md border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     id="postal_code"
                     maxLength={6}
-                    placeholder="Enter postal code (e.g., 640965)"
+                    placeholder={t("postalCodePlaceholder")}
                     type="text"
                     value={postalCode}
                     onChange={handlePostalCodeChange}
                   />
                   {isSearchingPostalCode && (
                     <p className="mt-1 text-xs text-blue-600">
-                      Searching address...
+                      {t("searchingAddress")}
                     </p>
                   )}
                   {postalCode &&
                     postalCode.length > 0 &&
                     postalCode.length !== 6 && (
                       <p className="mt-1 text-xs text-red-600">
-                        Postal code must be exactly 6 digits
+                        {t("postalCodeSixDigits")}
                       </p>
                     )}
                   {postalCodeError && (
@@ -663,8 +663,8 @@ export default function SignupModal({
                     !postalCodeError && (
                       <p className="mt-1 text-xs text-gray-500">
                         {resolvedPostalCode === postalCode
-                          ? "Address auto-filled from postal code"
-                          : "Address will be auto-filled when you enter 6 digits"}
+                          ? t("addressAutoFilled")
+                          : t("addressWillAutoFill")}
                       </p>
                     )}
                 </div>
@@ -674,12 +674,12 @@ export default function SignupModal({
                     className="mb-1 block text-sm font-medium text-gray-700"
                     htmlFor="unit_number"
                   >
-                    Unit Number (Optional)
+                    {t("unitNumberOptional")}
                   </label>
                   <input
                     className="w-full rounded-md border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     id="unit_number"
-                    placeholder="Enter unit number (e.g., 04-211)"
+                    placeholder={t("unitNumberPlaceholder")}
                     type="text"
                     value={unitNumber}
                     onChange={(e) => setUnitNumber(e.target.value)}
@@ -692,7 +692,7 @@ export default function SignupModal({
                       className="block text-sm font-medium text-gray-700"
                       htmlFor="address"
                     >
-                      Address
+                      {t("address")}
                     </label>
                     <button
                       className="rounded-md bg-green-600 px-3 py-1.5 text-xs text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-green-400"
@@ -700,7 +700,9 @@ export default function SignupModal({
                       type="button"
                       onClick={getCurrentLocation}
                     >
-                      {isGettingLocation ? "Getting..." : "Use My Location"}
+                      {isGettingLocation
+                        ? t("gettingLocation")
+                        : t("useMyLocation")}
                     </button>
                   </div>
 
@@ -708,7 +710,7 @@ export default function SignupModal({
                     required
                     className="w-full rounded-md border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     id="address"
-                    placeholder="Enter your address"
+                    placeholder={t("addressPlaceholder")}
                     rows={3}
                     value={(() => {
                       let displayAddress = formData.address;
@@ -753,13 +755,13 @@ export default function SignupModal({
                 className="mb-1 block text-sm font-medium text-gray-700"
                 htmlFor="email"
               >
-                Email Address
+                {t("emailAddress")}
               </label>
               <input
                 required
                 className="w-full rounded-md border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 id="email"
-                placeholder="Enter your email"
+                placeholder={t("emailPlaceholder")}
                 type="email"
                 value={formData.email}
                 onChange={(e) =>
@@ -773,7 +775,7 @@ export default function SignupModal({
                 className="mb-1 block text-sm font-medium text-gray-700"
                 htmlFor="password"
               >
-                Password
+                {t("password")}
               </label>
               <div className="relative">
                 <input
@@ -786,8 +788,8 @@ export default function SignupModal({
                   minLength={isRegistering ? 8 : undefined}
                   placeholder={
                     isRegistering
-                      ? "Enter your password (min 8 chars)"
-                      : "Enter your password"
+                      ? t("passwordPlaceholderMinShort")
+                      : t("passwordPlaceholder")
                   }
                   type={showPassword ? "text" : "password"}
                   value={formData.password}
@@ -799,7 +801,7 @@ export default function SignupModal({
                   }
                 />
                 <button
-                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-label={showPassword ? t("hidePassword") : t("showPassword")}
                   className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-2 text-gray-600 hover:text-gray-900"
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
@@ -829,11 +831,14 @@ export default function SignupModal({
                     />
                   </div>
                   <div className="text-xs text-gray-600">
-                    Password Strength:{" "}
-                    <span className="font-semibold">
-                      {passwordStrength.strength.charAt(0).toUpperCase() +
-                        passwordStrength.strength.slice(1)}
-                    </span>
+                    {t("passwordStrength", {
+                      strength:
+                        passwordStrength.strength === "weak"
+                          ? t("strengthWeak")
+                          : passwordStrength.strength === "medium"
+                            ? t("strengthMedium")
+                            : t("strengthStrong"),
+                    })}
                   </div>
                   {passwordStrength.feedback && (
                     <p className="mt-1 text-xs text-gray-500">
@@ -862,8 +867,7 @@ export default function SignupModal({
                   className="text-sm text-gray-700"
                   htmlFor="whatsapp_notifications"
                 >
-                  I want to receive WhatsApp notifications about my orders and
-                  updates
+                  {t("whatsappOptIn")}
                 </label>
               </div>
             )}
@@ -874,10 +878,10 @@ export default function SignupModal({
               type="submit"
             >
               {isLoading
-                ? "Processing..."
+                ? t("processing")
                 : isRegistering
-                  ? "Sign Up"
-                  : "Sign In"}
+                  ? t("signUp")
+                  : t("signInAlt")}
             </button>
 
             <div className="text-center text-sm text-gray-600">
@@ -891,9 +895,7 @@ export default function SignupModal({
                   setFormData((prev) => ({ ...prev, password: "" }));
                 }}
               >
-                {isRegistering
-                  ? "Already have an account? Sign in"
-                  : "New customer? Register here"}
+                {isRegistering ? t("alreadyHaveAccount") : t("newCustomer")}
               </button>
             </div>
           </form>
