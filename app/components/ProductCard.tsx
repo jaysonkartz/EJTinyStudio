@@ -126,6 +126,75 @@ export const ProductCard = ({
     imageGalleryRef.current?.scrollTo({ left: 0, behavior: "auto" });
   }, [currentProduct.id]);
 
+  // Page owns vertical scroll (touch-pan-y). Horizontal swipes are handled in JS.
+  useEffect(() => {
+    const gallery = imageGalleryRef.current;
+    if (!gallery || productImages.length <= 1) return;
+
+    let startX = 0;
+    let startY = 0;
+    let startScrollLeft = 0;
+    let axis: "x" | "y" | null = null;
+    let tracking = false;
+
+    const onTouchStart = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      if (!touch) return;
+      startX = touch.clientX;
+      startY = touch.clientY;
+      startScrollLeft = gallery.scrollLeft;
+      axis = null;
+      tracking = true;
+    };
+
+    const onTouchMove = (event: TouchEvent) => {
+      if (!tracking) return;
+      const touch = event.touches[0];
+      if (!touch) return;
+
+      const dx = touch.clientX - startX;
+      const dy = touch.clientY - startY;
+
+      if (!axis) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      }
+
+      if (axis === "x") {
+        event.preventDefault();
+        gallery.scrollLeft = startScrollLeft - dx;
+      }
+    };
+
+    const onTouchEnd = () => {
+      if (axis === "x") {
+        const width = gallery.clientWidth;
+        if (width > 0) {
+          const index = Math.round(gallery.scrollLeft / width);
+          const clamped = Math.max(
+            0,
+            Math.min(index, productImages.length - 1),
+          );
+          gallery.scrollTo({ left: clamped * width, behavior: "smooth" });
+        }
+      }
+      tracking = false;
+      axis = null;
+    };
+
+    gallery.addEventListener("touchstart", onTouchStart, { passive: true });
+    gallery.addEventListener("touchmove", onTouchMove, { passive: false });
+    gallery.addEventListener("touchend", onTouchEnd, { passive: true });
+    gallery.addEventListener("touchcancel", onTouchEnd, { passive: true });
+
+    return () => {
+      gallery.removeEventListener("touchstart", onTouchStart);
+      gallery.removeEventListener("touchmove", onTouchMove);
+      gallery.removeEventListener("touchend", onTouchEnd);
+      gallery.removeEventListener("touchcancel", onTouchEnd);
+    };
+  }, [productImages.length]);
+
   const allVariations = Array.from(
     new Set(
       group.products
@@ -149,7 +218,11 @@ export const ProductCard = ({
         <div className="relative aspect-square overflow-hidden bg-gray-100">
           <div
             ref={imageGalleryRef}
-            className="flex h-full w-full snap-x snap-mandatory touch-pan-x overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className={`flex h-full w-full scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+              productImages.length > 1
+                ? "snap-x snap-mandatory touch-pan-y overflow-x-auto overscroll-x-contain"
+                : "overflow-hidden"
+            }`}
             onScroll={(event) => {
               const gallery = event.currentTarget;
               if (gallery.clientWidth === 0) return;
