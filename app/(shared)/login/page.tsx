@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { supabase } from "@/app/lib/supabaseClient";
 import { motion } from "framer-motion";
 import { useSignInLogging } from "@/app/hooks/useSignInLogging";
@@ -9,6 +10,7 @@ import { X } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
+  const t = useTranslations("Auth");
   const { logSignInSuccess, logSignInFailure } = useSignInLogging();
 
   const [email, setEmail] = useState("");
@@ -51,7 +53,7 @@ export default function LoginPage() {
 
         if (customerError || !customerData) {
           await supabase.auth.signOut();
-          setError("Customer account not found. Please contact support.");
+          setError(t("errors.customerNotFound"));
           return;
         }
 
@@ -75,7 +77,7 @@ export default function LoginPage() {
         }
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "An error occurred");
+      setError(err instanceof Error ? err.message : t("errors.generic"));
     } finally {
       setIsLoading(false);
     }
@@ -101,13 +103,13 @@ export default function LoginPage() {
         <div className="flex items-center justify-between px-5 py-4 border-b">
           <div>
             <h2 className="text-lg font-semibold text-gray-900">
-              Welcome Back
+              {t("welcomeBack")}
             </h2>
-            <p className="text-sm text-gray-500">Please sign in to continue</p>
+            <p className="text-sm text-gray-500">{t("signInToContinue")}</p>
           </div>
 
           <button
-            aria-label="Close"
+            aria-label={t("close")}
             className="p-2 rounded-lg hover:bg-gray-100"
             type="button"
             onClick={() => router.back()}
@@ -120,14 +122,14 @@ export default function LoginPage() {
           <form className="space-y-4" onSubmit={handleLogin}>
             <div>
               <label className="sr-only" htmlFor="email-address">
-                Email address
+                {t("email")}
               </label>
               <input
                 required
                 className="w-full px-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 id="email-address"
                 name="email"
-                placeholder="Email address"
+                placeholder={t("email")}
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -136,14 +138,14 @@ export default function LoginPage() {
 
             <div>
               <label className="sr-only" htmlFor="password">
-                Password
+                {t("password")}
               </label>
               <input
                 required
                 className="w-full px-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 id="password"
                 name="password"
-                placeholder="Password"
+                placeholder={t("password")}
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -159,16 +161,6 @@ export default function LoginPage() {
                 {error}
               </motion.div>
             )}
-
-            {/* <div className="text-right">
-              <button
-                className="text-sm text-blue-600 hover:text-blue-500 transition-colors duration-200"
-                type="button"
-                onClick={() => router.push("/forgot-password")}
-              >
-                Forgot password?
-              </button>
-            </div> */}
 
             <motion.button
               className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:bg-blue-300 transition-all duration-200 ease-in-out"
@@ -199,21 +191,21 @@ export default function LoginPage() {
                       fill="currentColor"
                     ></path>
                   </svg>
-                  Signing in...
+                  {t("signingIn")}
                 </span>
               ) : (
-                "Sign in"
+                t("signIn")
               )}
             </motion.button>
           </form>
 
           <div className="mt-5 text-center text-sm text-gray-600">
-            Don&apos;t have an account?{" "}
+            {t("noAccount")}{" "}
             <button
               className="font-medium text-blue-600 hover:text-blue-500"
               onClick={() => router.push("/signup")}
             >
-              Sign up here
+              {t("signUpHere")}
             </button>
           </div>
         </div>

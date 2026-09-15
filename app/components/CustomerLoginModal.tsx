@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "@/app/lib/navigation";
 import { createPortal } from "react-dom";
+import { useTranslations } from "next-intl";
 import { supabase } from "@/app/lib/supabaseClient";
 import { useSignInLogging } from "@/app/hooks/useSignInLogging";
 import { USER_ROLES } from "@/app/constants/app-constants";
@@ -20,6 +21,7 @@ export default function CustomerLoginModal({
   onLoginSuccess,
 }: CustomerLoginModalProps) {
   const router = useRouter();
+  const t = useTranslations("Auth");
   const { logSignInSuccess, logSignInFailure } = useSignInLogging();
   const [mounted, setMounted] = useState(false);
   const [portalEl, setPortalEl] = useState<HTMLElement | null>(null);
@@ -103,21 +105,21 @@ export default function CustomerLoginModal({
     const feedback: string[] = [];
 
     if (password.length >= 8) score += 1;
-    else feedback.push("At least 8 characters");
+    else feedback.push(t("passwordNeedMinLength"));
 
     if (password.length >= 12) score += 1;
 
     if (/[a-z]/.test(password)) score += 1;
-    else feedback.push("lowercase letter");
+    else feedback.push(t("passwordNeedLowercase"));
 
     if (/[A-Z]/.test(password)) score += 1;
-    else feedback.push("uppercase letter");
+    else feedback.push(t("passwordNeedUppercase"));
 
     if (/[0-9]/.test(password)) score += 1;
-    else feedback.push("number");
+    else feedback.push(t("passwordNeedNumber"));
 
     if (/[^a-zA-Z0-9]/.test(password)) score += 1;
-    else feedback.push("special character");
+    else feedback.push(t("passwordNeedSpecial"));
 
     let strength: "weak" | "medium" | "strong";
     if (score <= 2) {
@@ -132,13 +134,15 @@ export default function CustomerLoginModal({
       strength,
       score,
       feedback:
-        feedback.length > 0 ? `Add: ${feedback.slice(0, 2).join(", ")}` : "",
+        feedback.length > 0
+          ? t("passwordAdd", { items: feedback.slice(0, 2).join(", ") })
+          : "",
     };
   };
 
   const passwordStrength = useMemo(
     () => getPasswordStrength(formData.password),
-    [formData.password],
+    [formData.password, t],
   );
 
   const getCurrentLocation = async () => {
@@ -146,7 +150,7 @@ export default function CustomerLoginModal({
     setLocationError("");
 
     if (!navigator.geolocation) {
-      setLocationError("Geolocation is not supported by your browser");
+      setLocationError(t("errors.geolocationUnsupported"));
       setIsGettingLocation(false);
       return;
     }
@@ -183,27 +187,26 @@ export default function CustomerLoginModal({
           }
         } catch (error) {
           console.error("Reverse geocoding error:", error);
-          setLocationError("Failed to get address. Please enter manually.");
+          setLocationError(t("errors.addressManualFallback"));
         } finally {
           setIsGettingLocation(false);
         }
       },
       (error) => {
         console.error("Geolocation error:", error);
-        let errorMessage = "Failed to get your location. ";
+        let errorMessage = t("errors.locationFailed");
         switch (error.code) {
           case error.PERMISSION_DENIED:
-            errorMessage +=
-              "Please allow location access in your browser settings.";
+            errorMessage += t("errors.locationPermissionDenied");
             break;
           case error.POSITION_UNAVAILABLE:
-            errorMessage += "Location information is unavailable.";
+            errorMessage += t("errors.locationUnavailable");
             break;
           case error.TIMEOUT:
-            errorMessage += "Location request timed out.";
+            errorMessage += t("errors.locationTimeout");
             break;
           default:
-            errorMessage += "An unknown error occurred.";
+            errorMessage += t("errors.locationUnknown");
             break;
         }
         setLocationError(errorMessage);
@@ -361,13 +364,11 @@ export default function CustomerLoginModal({
         setLocationError("");
         setResolvedPostalCode(code);
       } else {
-        setPostalCodeError(`No address found for postal code ${code}`);
+        setPostalCodeError(t("errors.postalNotFound", { code }));
       }
     } catch (error) {
       console.error("Postal code search error:", error);
-      setPostalCodeError(
-        "Failed to find address for this postal code. Please enter manually.",
-      );
+      setPostalCodeError(t("errors.postalLookupFailed"));
     } finally {
       setIsSearchingPostalCode(false);
     }
@@ -422,7 +423,7 @@ export default function CustomerLoginModal({
 
         if (customerError || !customerData) {
           await supabase.auth.signOut();
-          setError("Customer account not found. Please contact support.");
+          setError(t("errors.customerNotFound"));
           return;
         }
 
@@ -443,7 +444,7 @@ export default function CustomerLoginModal({
         onClose();
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid credentials");
+      setError(err instanceof Error ? err.message : t("errors.invalidCredentials"));
     } finally {
       setIsLoading(false);
     }
@@ -455,69 +456,69 @@ export default function CustomerLoginModal({
     setIsLoading(true);
 
     if (!formData.name || !formData.name.trim()) {
-      setError("Full name is required");
+      setError(t("errors.fullNameRequired"));
       setIsLoading(false);
       return;
     }
 
     if (!formData.phone || !formData.phone.trim()) {
-      setError("Mobile number is required");
+      setError(t("errors.mobileRequired"));
       setIsLoading(false);
       return;
     }
 
     if (!formData.address || !formData.address.trim()) {
-      setError("Address is required");
+      setError(t("errors.addressRequired"));
       setIsLoading(false);
       return;
     }
 
     if (!formData.email || !formData.email.trim()) {
-      setError("Email address is required");
+      setError(t("errors.emailRequired"));
       setIsLoading(false);
       return;
     }
 
     if (!formData.password || !formData.password.trim()) {
-      setError("Password is required");
+      setError(t("errors.passwordRequired"));
       setIsLoading(false);
       return;
     }
 
     if (formData.password.length < 8) {
-      setError("Password must be at least 8 characters long");
+      setError(t("errors.passwordMinLength"));
       setIsLoading(false);
       return;
     }
 
     if (postalCode && postalCode.length > 0 && postalCode.length !== 6) {
-      setError("Postal code must be exactly 6 digits");
+      setError(t("errors.postalCodeSixDigits"));
       setIsLoading(false);
       return;
     }
 
     if (isSearchingPostalCode) {
-      setError("Wait for postal code validation to finish");
+      setError(t("errors.waitPostalValidation"));
       setIsLoading(false);
       return;
     }
 
     if (postalCode && resolvedPostalCode !== postalCode) {
-      setError(postalCodeError || "Enter a valid postal code to continue");
+      setError(postalCodeError || t("errors.validPostalRequired"));
       setIsLoading(false);
       return;
     }
 
     try {
-      if (!formData.name.trim()) throw new Error("Full name is required");
-      if (!formData.phone.trim()) throw new Error("Mobile number is required");
-      if (!formData.address.trim()) throw new Error("Address is required");
-      if (!formData.email.trim()) throw new Error("Email address is required");
-      if (!formData.password.trim()) throw new Error("Password is required");
+      if (!formData.name.trim()) throw new Error(t("errors.fullNameRequired"));
+      if (!formData.phone.trim()) throw new Error(t("errors.mobileRequired"));
+      if (!formData.address.trim()) throw new Error(t("errors.addressRequired"));
+      if (!formData.email.trim()) throw new Error(t("errors.emailRequired"));
+      if (!formData.password.trim()) throw new Error(t("errors.passwordRequired"));
       if (formData.password.length < 8)
-        throw new Error("Password must be at least 8 characters long");
+        throw new Error(t("errors.passwordMinLength"));
       if (postalCode && postalCode.length !== 6)
-        throw new Error("Postal code must be exactly 6 digits");
+        throw new Error(t("errors.postalCodeSixDigits"));
 
       const { data: existingCustomer, error: customerCheckError } =
         await supabase
@@ -531,7 +532,7 @@ export default function CustomerLoginModal({
       }
 
       if (existingCustomer) {
-        throw new Error("An account with this email already exists");
+        throw new Error(t("errors.emailExists"));
       }
 
       const { data: authData, error: signUpError } = await supabase.auth.signUp(
@@ -543,13 +544,13 @@ export default function CustomerLoginModal({
 
       if (signUpError) {
         if (signUpError.message.includes("already registered")) {
-          throw new Error("An account with this email already exists");
+          throw new Error(t("errors.emailExists"));
         }
         throw signUpError;
       }
 
       if (!authData.user) {
-        throw new Error("Failed to create user account");
+        throw new Error(t("errors.createFailed"));
       }
 
       const userData = {
@@ -609,13 +610,11 @@ export default function CustomerLoginModal({
 
       if (customerError) throw customerError;
 
-      alert(
-        "Account created successfully! Please check your email to verify your account. Your login will be enabled after admin approval.",
-      );
+      alert(t("signupSuccess"));
       onClose();
     } catch (error) {
       console.error("Error:", error);
-      setError(error instanceof Error ? error.message : "An error occurred");
+      setError(error instanceof Error ? error.message : t("errors.generic"));
     } finally {
       setIsLoading(false);
     }
@@ -648,7 +647,7 @@ export default function CustomerLoginModal({
 
           <div className="p-8">
             <h1 className="text-2xl font-bold text-center mb-8">
-              {isRegistering ? "Register Account" : "Customer Login"}
+              {isRegistering ? t("registerAccount") : t("customerLogin")}
             </h1>
 
             <form
@@ -667,7 +666,7 @@ export default function CustomerLoginModal({
                     {/* NAME */}
                     <div>
                       <label className="mb-2 block text-sm font-medium text-gray-700">
-                        Full Name
+                        {t("fullName")}
                       </label>
 
                       <input
@@ -680,7 +679,7 @@ export default function CustomerLoginModal({
                             name: e.target.value,
                           }))
                         }
-                        placeholder="Enter your full name"
+                        placeholder={t("fullNamePlaceholder")}
                         className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-blue-500"
                       />
                     </div>
@@ -689,13 +688,13 @@ export default function CustomerLoginModal({
                         className="block text-sm font-medium text-gray-700 mb-2"
                         htmlFor="phone"
                       >
-                        Mobile Number
+                        {t("mobileNumber")}
                       </label>
                       <input
                         required
                         className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                         id="phone"
-                        placeholder="Enter your mobile number"
+                        placeholder={t("mobilePlaceholder")}
                         type="tel"
                         value={formData.phone}
                         onChange={(e) =>
@@ -712,13 +711,13 @@ export default function CustomerLoginModal({
                         className="block text-sm font-medium text-gray-700 mb-2"
                         htmlFor="postal_code"
                       >
-                        Postal Code
+                        {t("postalCode")}
                       </label>
                       <input
                         className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                         id="postal_code"
                         maxLength={6}
-                        placeholder="Enter postal code (e.g., 654321)"
+                        placeholder={t("postalCodePlaceholder")}
                         type="text"
                         value={postalCode}
                         onChange={handlePostalCodeChange}
@@ -745,14 +744,14 @@ export default function CustomerLoginModal({
                               fill="currentColor"
                             ></path>
                           </svg>
-                          Searching address...
+                          {t("searchingAddress")}
                         </p>
                       )}
                       {postalCode &&
                         postalCode.length > 0 &&
                         postalCode.length !== 6 && (
                           <p className="text-xs text-red-600 mt-1">
-                            Postal code must be exactly 6 digits
+                            {t("postalCodeSixDigits")}
                           </p>
                         )}
                       {postalCodeError && (
@@ -766,8 +765,8 @@ export default function CustomerLoginModal({
                         !postalCodeError && (
                           <p className="text-xs text-gray-500 mt-1">
                             {resolvedPostalCode === postalCode
-                              ? "Address auto-filled from postal code"
-                              : "Address will be auto-filled when you enter 6 digits"}
+                              ? t("addressAutoFilled")
+                              : t("addressWillAutoFill")}
                           </p>
                         )}
                     </div>
@@ -778,12 +777,12 @@ export default function CustomerLoginModal({
                       className="block text-sm font-medium text-gray-700 mb-2"
                       htmlFor="unit_number"
                     >
-                      Unit Number (Optional)
+                      {t("unitNumberOptional")}
                     </label>
                     <input
                       className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                       id="unit_number"
-                      placeholder="Enter unit number (e.g., 01-123)"
+                      placeholder={t("unitNumberPlaceholder")}
                       type="text"
                       value={unitNumber}
                       onChange={(e) => setUnitNumber(e.target.value)}
@@ -797,7 +796,7 @@ export default function CustomerLoginModal({
                           className="block text-sm font-medium text-gray-700"
                           htmlFor="address"
                         >
-                          Address
+                          {t("address")}
                         </label>
                         <button
                           className="px-3 py-1.5 text-xs bg-green-600 text-white rounded-md hover:bg-green-700 disabled:bg-green-400"
@@ -805,7 +804,9 @@ export default function CustomerLoginModal({
                           type="button"
                           onClick={getCurrentLocation}
                         >
-                          {isGettingLocation ? "Getting..." : "Use My Location"}
+                          {isGettingLocation
+                            ? t("gettingLocation")
+                            : t("useMyLocation")}
                         </button>
                       </div>
                     </div>
@@ -814,7 +815,7 @@ export default function CustomerLoginModal({
                       required
                       className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                       id="address"
-                      placeholder="Enter your address"
+                      placeholder={t("addressPlaceholder")}
                       rows={3}
                       value={(() => {
                         // Combine address with unit number for display
@@ -865,13 +866,13 @@ export default function CustomerLoginModal({
                   className="block text-sm font-medium text-gray-700 mb-2"
                   htmlFor="email"
                 >
-                  Email Address
+                  {t("emailAddress")}
                 </label>
                 <input
                   required
                   className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   id="email"
-                  placeholder="Enter your email"
+                  placeholder={t("emailPlaceholder")}
                   type="email"
                   value={formData.email}
                   onChange={(e) =>
@@ -885,7 +886,7 @@ export default function CustomerLoginModal({
                   className="block text-sm font-medium text-gray-700 mb-2"
                   htmlFor="password"
                 >
-                  Password
+                  {t("password")}
                 </label>
                 <div className="relative">
                   <input
@@ -895,8 +896,8 @@ export default function CustomerLoginModal({
                     minLength={isRegistering ? 8 : undefined}
                     placeholder={
                       isRegistering
-                        ? "Enter your password (minimum 8 characters)"
-                        : "Enter your password"
+                        ? t("passwordPlaceholderMin")
+                        : t("passwordPlaceholder")
                     }
                     type={showPassword ? "text" : "password"}
                     value={formData.password}
@@ -909,7 +910,7 @@ export default function CustomerLoginModal({
                   />
                   <button
                     aria-label={
-                      showPassword ? "Hide password" : "Show password"
+                      showPassword ? t("hidePassword") : t("showPassword")
                     }
                     className="absolute right-3 top-1/2 -translate-y-1/2 z-10 text-gray-600 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded p-1"
                     type="button"
@@ -949,9 +950,14 @@ export default function CustomerLoginModal({
                               : "text-green-600"
                         }`}
                       >
-                        Password Strength:{" "}
-                        {passwordStrength.strength.charAt(0).toUpperCase() +
-                          passwordStrength.strength.slice(1)}
+                        {t("passwordStrength", {
+                          strength:
+                            passwordStrength.strength === "weak"
+                              ? t("strengthWeak")
+                              : passwordStrength.strength === "medium"
+                                ? t("strengthMedium")
+                                : t("strengthStrong"),
+                        })}
                       </span>
                     </div>
 
@@ -976,7 +982,7 @@ export default function CustomerLoginModal({
                       router.push("/forgot-password");
                     }}
                   >
-                    Forgot password?
+                    {t("forgotPassword")}
                   </button>
                 </div>
               )}
@@ -986,10 +992,10 @@ export default function CustomerLoginModal({
                 type="submit"
               >
                 {isLoading
-                  ? "Processing..."
+                  ? t("processing")
                   : isRegistering
-                    ? "Sign Up"
-                    : "Sign In"}
+                    ? t("signUp")
+                    : t("signInAlt")}
               </button>
 
               <div className="text-center text-sm text-gray-600">
@@ -998,9 +1004,7 @@ export default function CustomerLoginModal({
                   type="button"
                   onClick={() => setIsRegistering(!isRegistering)}
                 >
-                  {isRegistering
-                    ? "Already have an account? Sign in"
-                    : "New customer? Register here"}
+                  {isRegistering ? t("alreadyHaveAccount") : t("newCustomer")}
                 </button>
               </div>
             </form>
