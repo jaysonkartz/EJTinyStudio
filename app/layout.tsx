@@ -1,17 +1,12 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import "./globals.css";
+import type { Metadata } from "next";
 import Header from "@/app/components/Header";
 import { AccountMenuProvider } from "@/app/context/AccountMenuContext";
 import { LanguageProvider } from "@/app/context/LanguageContext";
 import IntlProvider from "@/app/context/IntlProvider";
 
-const inter = Inter({
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "Sandy POS",
+  title: "EJ POS",
   description: "Point of Sale System",
 };
 
@@ -22,7 +17,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={inter.className}>
+      <body className="font-sans">
         <LanguageProvider>
           <IntlProvider>
             <AccountMenuProvider>

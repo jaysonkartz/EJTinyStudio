@@ -93,7 +93,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   // Load cart from localStorage on mount
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem("sandy_pos_draft_order");
+      const saved = window.localStorage.getItem("ej_pos_draft_order");
       if (saved) {
         const data = JSON.parse(saved);
         setSelectedProducts(data.selectedProducts || []);
@@ -110,7 +110,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       window.localStorage.setItem(
-        "sandy_pos_draft_order",
+        "ej_pos_draft_order",
         JSON.stringify({
           selectedProducts,
           customerName,

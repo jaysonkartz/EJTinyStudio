@@ -215,7 +215,10 @@ export const ProductCard = ({
     <>
       <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white">
         {/* SWIPEABLE IMAGE GALLERY */}
-        <div className="relative aspect-square overflow-hidden bg-gray-100">
+        <div className="grid aspect-square w-full place-items-center bg-gray-100 text-sm text-gray-500">
+  {isEnglish ? "No Image" : "暂无图片"}
+</div>
+        {/* <div className="relative aspect-square overflow-hidden bg-gray-100">
           <div
             ref={imageGalleryRef}
             className={`flex h-full w-full scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
@@ -279,7 +282,7 @@ export const ProductCard = ({
               ))}
             </div>
           )}
-        </div>
+        </div> */}
 
         {/* CONTENT */}
         <div className="flex flex-1 flex-col p-3">
@@ -487,7 +490,7 @@ export const ProductCard = ({
             </div>
 
             <div className="space-y-5 p-5">
-              <div className="relative aspect-video overflow-hidden rounded-xl bg-gray-100">
+              {/* <div className="relative aspect-video overflow-hidden rounded-xl bg-gray-100">
                 <ProductImage
                   alt={displayName}
                   className="object-contain"
@@ -497,9 +500,12 @@ export const ProductCard = ({
                     productImages[0] ||
                     IMAGE_PLACEHOLDER
                   }
-                />
+                /> 
+                
+              </div>*/}
+              <div className="grid aspect-video w-full place-items-center rounded-xl bg-gray-100 text-sm text-gray-500">
+                {isEnglish ? "No Image" : "暂无图片"}
               </div>
-
               <div>
                 <h3 className="text-xl font-semibold text-gray-900">
                   {displayName}

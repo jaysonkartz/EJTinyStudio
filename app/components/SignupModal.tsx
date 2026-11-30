@@ -168,7 +168,7 @@ export default function SignupModal({
         try {
           const response = await fetch(
             `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&addressdetails=1`,
-            { headers: { "User-Agent": "SandyPOS/1.0" } },
+            { headers: { "User-Agent": "EJPOS/1.0" } },
           );
 
           if (!response.ok)
@@ -279,7 +279,7 @@ export default function SignupModal({
         `https://nominatim.openstreetmap.org/search?format=json&postalcode=${encodeURIComponent(
           code,
         )}&countrycodes=SG&addressdetails=1&limit=1`,
-        { headers: { "User-Agent": "SandyPOS/1.0" } },
+        { headers: { "User-Agent": "EJPOS/1.0" } },
       );
 
       if (!response.ok) throw new Error("Failed to search address");

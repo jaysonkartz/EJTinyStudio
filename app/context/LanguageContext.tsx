@@ -9,7 +9,7 @@ import React, {
   useState,
 } from "react";
 
-const LANGUAGE_STORAGE_KEY = "sandy_pos_language";
+const LANGUAGE_STORAGE_KEY = "ej_pos_language";
 
 type LanguageContextValue = {
   isEnglish: boolean;

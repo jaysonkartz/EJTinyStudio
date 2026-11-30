@@ -1,4 +1,4 @@
 export const metadata = {
-  title: "Sandy POS",
+  title: "EJ POS",
   description: "Point of Sale System",
 };

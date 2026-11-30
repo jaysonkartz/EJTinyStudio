@@ -106,7 +106,7 @@ export default function SignupPage() {
             `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&addressdetails=1`,
             {
               headers: {
-                "User-Agent": "SandyPOS/1.0", // Required by Nominatim
+                "User-Agent": "EJPOS/1.0", // Required by Nominatim
               },
             },
           );
@@ -245,7 +245,7 @@ export default function SignupPage() {
         `https://nominatim.openstreetmap.org/search?format=json&postalcode=${encodeURIComponent(code)}&countrycodes=SG&addressdetails=1&limit=1`,
         {
           headers: {
-            "User-Agent": "SandyPOS/1.0", // Required by Nominatim
+            "User-Agent": "EJPOS/1.0", // Required by Nominatim
           },
         },
       );

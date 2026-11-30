@@ -8,14 +8,14 @@ export default function CompanyLogo() {
       className="inline-flex w-full items-center justify-center"
       href="/"
     >
-      <Image
+      {/* <Image
         priority
         alt="HongGuan Logo"
         className="h-auto w-full max-w-[280px] cursor-pointer rounded-lg object-contain transition-opacity hover:opacity-90"
         height={140}
         src="/HongGuan_Icon.jpg"
         width={280}
-      />
+      /> */}
     </Link>
   );
 }

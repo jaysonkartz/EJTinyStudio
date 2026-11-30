@@ -1,14 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import {
   CATEGORY_GRID_IDS,
-  CATEGORY_ID_IMAGE_MAP,
   CATEGORY_ID_NAME_MAP,
   CATEGORY_ID_NAME_MAP_CH,
-  CATEGORY_TILE_BG_CLASS,
 } from "@/app/(admin)/const/category";
-import { IMAGE_PLACEHOLDER } from "@/app/lib/image";
 
 interface CategoryBrowseProps {
   isEnglish: boolean;
@@ -47,28 +43,22 @@ export function CategoryBrowse({
             const active =
               selectedCategory === categoryId ||
               selectedCategory.split(",").includes(categoryId);
-            const src = CATEGORY_ID_IMAGE_MAP[categoryId] || IMAGE_PLACEHOLDER;
 
             return (
               <button
                 key={categoryId}
                 aria-pressed={active}
-                className="group relative z-10 text-left"
+                className="text-left"
                 type="button"
                 onClick={() => onCategorySelect(categoryId)}
               >
                 <div
-                  className={`relative mb-1.5 aspect-square overflow-hidden rounded-md ${CATEGORY_TILE_BG_CLASS} ${
+                  aria-hidden="true"
+                  className={`mb-1.5 grid aspect-square w-full place-items-center rounded-md bg-gray-100 px-1 text-center text-xs text-gray-500 ${
                     active ? "ring-2 ring-blue-500 ring-offset-1" : ""
                   }`}
                 >
-                  <Image
-                    fill
-                    alt={label || "Category"}
-                    className="pointer-events-none object-contain p-1.5 drop-shadow-sm transition-transform duration-200 group-hover:scale-[1.03] sm:p-2"
-                    sizes="(max-width: 640px) 22vw, 120px"
-                    src={src}
-                  />
+                  {isEnglish ? "No Image" : "暂无图片"}
                 </div>
                 <span
                   className={`line-clamp-2 text-center text-[10px] leading-tight sm:text-xs ${

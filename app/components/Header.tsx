@@ -28,14 +28,14 @@ export default function Header() {
             className="flex h-full min-w-0 flex-1 items-center transition-opacity hover:opacity-90"
             href="/"
           >
-            <Image
+            {/* <Image
               priority
               alt="Hong Guan"
               className="h-12 w-auto max-w-[155px] object-contain sm:max-w-none md:h-20"
               height={100}
               src="/HongGuan_Icon.jpg"
               width={240}
-            />
+            /> */}
           </Link>
 
           <div className="flex shrink-0 items-center gap-2">
