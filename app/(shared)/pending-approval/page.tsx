@@ -34,7 +34,7 @@ export default function PendingApprovalPage() {
         return;
       }
 
-      setMessage("Still pending approval. Please check again later.");
+      setMessage("Your account is inactive. Contact support for help.");
     } finally {
       setChecking(false);
     }
@@ -53,11 +53,10 @@ export default function PendingApprovalPage() {
     <div className="min-h-[70vh] flex items-center justify-center">
       <div className="w-full max-w-lg bg-white border rounded-xl shadow-sm p-6">
         <h1 className="text-2xl font-semibold text-gray-900">
-          Account pending approval
+          Account inactive
         </h1>
         <p className="mt-2 text-gray-600">
-          Your account{email ? ` (${email})` : ""} has been created, but it
-          needs admin approval before you can access the system.
+          Your account{email ? ` (${email})` : ""} is currently inactive.
         </p>
 
         <div className="mt-6 flex flex-col gap-3">
@@ -67,7 +66,7 @@ export default function PendingApprovalPage() {
             type="button"
             onClick={refreshStatus}
           >
-            {checking ? "Checking..." : "Check approval status"}
+            {checking ? "Checking..." : "Check account status"}
           </button>
 
           <button

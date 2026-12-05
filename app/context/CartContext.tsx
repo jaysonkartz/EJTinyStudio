@@ -8,11 +8,13 @@ import {
   useEffect,
   useMemo,
   ReactNode,
+  useRef,
 } from "react";
 import type { Product, ProductGroup } from "@/app/types/product";
 import { OrderReviewData } from "@/app/types/common";
 import ProductImage from "@/app/components/ProductImage";
 import { IMAGE_PLACEHOLDER } from "@/app/lib/image";
+import { supabase } from "../lib/supabaseClient";
 
 // ============================================================================
 // TYPES
@@ -189,28 +191,79 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const submitOrder = useCallback(
-    async (
-      _session: any,
-      _isEnglish: boolean,
-      _sendWhatsAppNotification: any,
-      _reviewData?: OrderReviewData,
-    ): Promise<boolean> => {
-      setIsSubmitting(true);
-      try {
-        // Implementation would go here
-        // This is a placeholder - the actual implementation would handle
-        // creating the order in the database
-        return true;
-      } catch (error) {
-        console.error("Order submission failed:", error);
-        return false;
-      } finally {
-        setIsSubmitting(false);
-      }
-    },
-    [selectedProducts, customerName, customerPhone, customerAddress],
-  );
+  const checkoutInProgress = useRef(false);
+const checkoutRequest = useRef<{ id: string; payload: string } | null>(null);
+
+const submitOrder = useCallback(
+  async (
+    _session: unknown,
+    isEnglish: boolean,
+    _sendWhatsAppNotification: unknown,
+    reviewData?: OrderReviewData,
+  ): Promise<boolean> => {
+    if (checkoutInProgress.current) return false;
+
+    if (reviewData?.uploadedFiles.length) {
+      window.alert(
+        isEnglish
+          ? "Remove the attached files before confirming this order."
+          : "请先移除附件，再确认订单。",
+      );
+      return false;
+    }
+
+    const order = {
+      p_customer_name: customerName.trim(),
+      p_customer_phone: customerPhone.trim(),
+      p_customer_address: customerAddress.trim(),
+      p_remarks: reviewData?.remarks ?? "",
+      p_purchase_order: reviewData?.purchaseOrder ?? "",
+      p_items: selectedProducts.map(({ product, quantity }) => ({
+        product_id: product.id,
+        quantity,
+      })),
+    };
+
+    const payload = JSON.stringify(order);
+    if (checkoutRequest.current?.payload !== payload) {
+      checkoutRequest.current = { id: crypto.randomUUID(), payload };
+    }
+
+    checkoutInProgress.current = true;
+    setIsSubmitting(true);
+
+    try {
+      const { data: orderId, error } = await supabase.rpc("place_ej_order", {
+        ...order,
+        p_request_id: checkoutRequest.current.id,
+      });
+
+      if (error) throw new Error(error.message);
+      if (orderId == null) throw new Error("Supabase returned no order ID.");
+
+      clearOrder();
+      checkoutRequest.current = null;
+      window.alert(
+        isEnglish
+          ? `Order #${orderId} has been saved.`
+          : `订单 #${orderId} 已保存。`,
+      );
+      return true;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "";
+      window.alert(
+        isEnglish
+          ? `Could not confirm the order. ${message}`
+          : `无法确认订单。${message}`,
+      );
+      return false;
+    } finally {
+      checkoutInProgress.current = false;
+      setIsSubmitting(false);
+    }
+  },
+  [selectedProducts, customerName, customerPhone, customerAddress, clearOrder],
+);
 
   const cartCount = useMemo(() => {
     return selectedProducts.reduce((sum, item) => sum + item.quantity, 0);
@@ -484,8 +537,8 @@ export const ProductCard = ({
         ) : (
           <div className="mt-3 text-sm font-medium text-gray-500">
             {isEnglish
-              ? "Login / approval required to view price"
-              : "登录并通过审核后查看价格"}
+              ? "Sign in to view price"
+              : "登录后查看价格"}
           </div>
         )}
 

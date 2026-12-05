@@ -295,7 +295,7 @@ export const OrderReview = ({
             {isEnglish
               ? "Your order will be processed via WhatsApp. Please ensure that the WhatsApp receipt is sent to "
               : "您的订单将通过 WhatsApp 处理。请确保将收据发送至 "}
-            <span className="font-semibold">HongGuan Pte Ltd.</span>
+            <span className="font-semibold">ABC Pte Ltd.</span>
           </span>
         </div>
 

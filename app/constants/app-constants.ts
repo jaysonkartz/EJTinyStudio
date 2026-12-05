@@ -16,7 +16,7 @@ export const STORAGE_KEYS = {
   PENDING_ORDER: "pendingOrder_v1",
 } as const;
 
-export const WHATSAPP_PHONE_NUMBER = "6593254825";
+export const WHATSAPP_PHONE_NUMBER = "6587520417";
 export const WHATSAPP_DEFAULT_MESSAGE =
   "Hi, I would like to inquire about your products.";
 

@@ -28,7 +28,7 @@ describe("useWhatsApp", () => {
 
     expect(window.open).toHaveBeenCalledTimes(1);
     const callArgs = (window.open as any).mock.calls[0];
-    expect(callArgs[0]).toContain("wa.me/6593254825");
+    expect(callArgs[0]).toContain("wa.me/6587520417");
     expect(callArgs[0]).toContain("text=");
     expect(callArgs[1]).toBe("_blank");
 
@@ -82,7 +82,7 @@ describe("useWhatsApp", () => {
 
     expect(window.open).toHaveBeenCalledTimes(1);
     const callArgs = (window.open as any).mock.calls[0];
-    expect(callArgs[0]).toContain("wa.me/6593254825");
+    expect(callArgs[0]).toContain("wa.me/6587520417");
     expect(callArgs[0]).toContain("text=");
     expect(callArgs[1]).toBe("_blank");
 

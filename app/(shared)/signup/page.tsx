@@ -470,7 +470,7 @@ export default function SignupPage() {
         name: formData.name,
         email: formData.email,
         user_id: authData.user.id,
-        status: false,
+        status: true,
         created_at: new Date().toISOString(),
         address: finalAddress,
         phone: formData.phone,

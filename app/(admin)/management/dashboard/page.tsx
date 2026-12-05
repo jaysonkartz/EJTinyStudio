@@ -18,6 +18,7 @@ import type {
 } from "./types";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
+import { performLogoutWithReload } from "@/app/utils/logout";
 
 const OverviewTab = dynamic(() => import("./components/tabs/OverviewTab"));
 const PricingTab = dynamic(() => import("./components/tabs/PricingTab"));
@@ -31,6 +32,19 @@ const CustomersTab = dynamic(() => import("./components/tabs/CustomersTab"));
 
 export default function ManagementDashboard() {
   const t = useTranslations("Admin");
+  const headerT = useTranslations("Header");
+  const [isSigningOut, setIsSigningOut] = useState(false);
+
+  const handleSignOut = async () => {
+    setIsSigningOut(true);
+    try {
+      await performLogoutWithReload();
+    } catch (error) {
+      console.error("Management portal sign-out failed:", error);
+      toast.error("Could not sign out. Please try again.");
+      setIsSigningOut(false);
+    }
+  };
   const [activeSection, setActiveSection] = useState("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [users, setUsers] = useState<User[]>([]);
@@ -1306,26 +1320,6 @@ export default function ManagementDashboard() {
       ),
     },
     {
-      id: "pending-approvals",
-      title: t("sections.registration"),
-      description: "",
-      icon: (
-        <svg
-          className="w-6 h-6"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-          />
-        </svg>
-      ),
-    },
-    {
       id: "users",
       title: t("sections.admin"),
       description: "",
@@ -1352,7 +1346,7 @@ export default function ManagementDashboard() {
       try {
         setUpdatingStatus(orderId);
 
-        if (!["pending", "completed", "cancelled"].includes(newStatus)) {
+        if (!["pending", "processing", "completed", "cancelled"].includes(newStatus)) {
           throw new Error("Invalid status value");
         }
 
@@ -1444,8 +1438,6 @@ export default function ManagementDashboard() {
         );
       case "customers":
         return <CustomersTab />;
-      case "pending-approvals":
-        return <CustomersTab view="pending" />;
       case "users":
         return (
           <UsersTab
@@ -1489,12 +1481,22 @@ export default function ManagementDashboard() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-gray-50">
       <Toaster position="top-right" />
-      <div className="mx-auto max-w-7xl px-3 py-3 sm:px-4 sm:py-4">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-3 sm:px-4 sm:py-4">
         <button
+          type="button"
           className="inline-flex items-center rounded-lg bg-gray-200 px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-300 sm:px-4"
           onClick={() => router.push("/")}
         >
           ← {t("backHome")}
+        </button>
+        <button
+          type="button"
+          className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 disabled:opacity-60 sm:px-4"
+          onClick={handleSignOut}
+          disabled={isSigningOut}
+          aria-busy={isSigningOut}
+        >
+          {headerT("signOut")}
         </button>
       </div>
 

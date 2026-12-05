@@ -102,6 +102,7 @@ export default function HistoryTab(props: HistoryTabProps) {
                     }
                   >
                     <option value="pending">{t("pending")}</option>
+                    <option value="processing">{t("processing")}</option>
                     <option value="completed">{t("completed")}</option>
                     <option value="cancelled">{t("cancelled")}</option>
                   </select>
@@ -216,6 +217,7 @@ export default function HistoryTab(props: HistoryTabProps) {
                               }
                             >
                               <option value="pending">{t("pending")}</option>
+                              <option value="processing">{t("processing")}</option>
                               <option value="completed">
                                 {t("completed")}
                               </option>

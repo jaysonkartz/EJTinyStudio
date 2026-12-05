@@ -301,8 +301,8 @@ export const ProductCard = ({
           ) : (
             <div className="mt-1.5 text-sm font-medium text-gray-500">
               {isEnglish
-                ? "Login / approval required to view price"
-                : "登录并通过审核后查看价格"}
+                ? "Sign in to view price"
+                : "登录后查看价格"}
             </div>
           )}
 

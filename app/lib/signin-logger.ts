@@ -23,7 +23,7 @@ export class SignInLogger {
         email: data.email,
         success: data.success,
         failure_reason: data.failureReason || null,
-        session_id: data.sessionId || null,
+       session_id: null,
         ip_address: data.ipAddress || null,
         user_agent: data.userAgent || null,
         device_info: data.deviceInfo || null,
@@ -34,7 +34,9 @@ export class SignInLogger {
       const { error } = await supabase.from("sign_in_records").insert([record]);
 
       if (error) {
-        console.error("Failed to log sign-in record:", error);
+       console.error(
+  `Sign-in record insert failed [${error.code}]: ${error.message}`,
+);
       }
     } catch (error) {
       console.error("Error logging sign-in:", error);

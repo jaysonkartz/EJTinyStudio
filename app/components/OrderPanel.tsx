@@ -1250,12 +1250,7 @@ export const OrderPanel = memo<OrderPanelProps>(
                   selectedProducts={selectedProducts}
                   onBackToEdit={() => setCheckoutStep(0)}
                   onClose={() => setCheckoutStep(0)}
-                  onConfirmOrder={(data) => {
-                    setCheckoutStep(0);
-                    if (typeof onSubmitOrder === "function") {
-                      onSubmitOrder(data);
-                    }
-                  }}
+                  onConfirmOrder={onSubmitOrder}
                 />
               )}
             </motion.div>

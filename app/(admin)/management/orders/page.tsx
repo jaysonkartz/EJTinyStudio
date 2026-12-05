@@ -8,7 +8,7 @@ interface Order {
   order_number: string;
   created_at: string;
   total_amount: number;
-  status: "completed" | "pending" | "cancelled";
+  status: "completed" | "pending" | "processing" | "cancelled";
   customer_email: string;
 }
 

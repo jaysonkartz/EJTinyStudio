@@ -199,6 +199,7 @@
       "total": "Total",
       "status": "Status",
       "pending": "Pending",
+      "processing": "Processing",
       "completed": "Completed",
       "cancelled": "Cancelled",
       "updating": "Updating...",
@@ -399,7 +400,7 @@
     "passwordNeedUppercase": "uppercase letter",
     "passwordNeedNumber": "number",
     "passwordNeedSpecial": "special character",
-    "signupSuccess": "Account created successfully! Please check your email to verify your account. Your login will be enabled after admin approval.",
+    "signupSuccess": "Account created successfully! Please check your email to verify your account.",
     "errors": {
       "customerNotFound": "Customer account not found. Please contact support.",
       "generic": "An error occurred",
