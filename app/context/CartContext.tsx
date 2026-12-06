@@ -15,6 +15,7 @@ import { OrderReviewData } from "@/app/types/common";
 import ProductImage from "@/app/components/ProductImage";
 import { IMAGE_PLACEHOLDER } from "@/app/lib/image";
 import { supabase } from "../lib/supabaseClient";
+import toast from "react-hot-toast";
 
 // ============================================================================
 // TYPES
@@ -243,11 +244,12 @@ const submitOrder = useCallback(
 
       clearOrder();
       checkoutRequest.current = null;
-      window.alert(
-        isEnglish
-          ? `Order #${orderId} has been saved.`
-          : `订单 #${orderId} 已保存。`,
-      );
+     toast.success(
+  isEnglish
+    ? `Order placed successfully. Your order number is #${orderId}.`
+    : `下单成功！您的订单编号为 #${orderId}。`,
+  { duration: 6000 },
+);
       return true;
     } catch (error) {
       const message = error instanceof Error ? error.message : "";

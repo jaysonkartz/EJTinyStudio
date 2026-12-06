@@ -340,13 +340,7 @@ function HomeContent({
               </div>
 
               <div className="flex items-center gap-2">
-                <button
-                  className="rounded-md bg-white px-3 py-1.5 text-sm font-medium text-green-700 shadow-sm hover:bg-green-100"
-                  type="button"
-                  onClick={() => setIsOrderPanelOpen(true)}
-                >
-                  {isEnglish ? "Review Now" : "立即查看"}
-                </button>
+
 
                 <button
                   className="rounded-md bg-white px-3 py-1.5 text-sm font-medium text-green-700 shadow-sm hover:bg-green-100"
